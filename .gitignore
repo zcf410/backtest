@@ -1,0 +1,33 @@
+# secrets -- OWL JWT token, refreshed periodically in chat, never committed
+owl_token.txt
+**/owl_token.txt
+
+# caches / binaries / logs / scratch build output
+__pycache__/
+*.pyc
+*.log
+*.out
+nohup.out
+*.sqlite
+*.tgz
+*.zip
+backup/
+cpapi_mvp/
+
+# real historical GEX cache (~300MB, 1000+ files) -- re-fetchable from OWL's
+# API (see scratch/ic_full_history_realgex_monitor.py), not source code; was
+# the entire payload choking the initial push to GitHub over a slow connection
+scratch/owl_gex_cache/
+
+# OS junk
+.DS_Store
+
+# live bot operational state -- rewritten every poll while bots run, not
+# source code; tracking these just adds noise commits on every restart
+ic/ic_status.json
+ic/ic_live_ledger.jsonl
+ic/ic_trades_log.jsonl
+fade/status.json
+mom10/status_mom10.json
+mom10/live_ledger_data.json
+credit_spread/paper_state.json

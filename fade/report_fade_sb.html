@@ -1,0 +1,372 @@
+<title>Range-Fade S&amp;B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  .viz-root{
+    color-scheme: light;
+    --page:        #f5f7fb;
+    --surface:     #ffffff;
+    --surface-2:   #eef1f7;
+    --surface-3:   #e6eaf2;
+    --border:      rgba(14,18,28,0.10);
+    --border-2:    rgba(14,18,28,0.16);
+    --text-1:      #0e121c;
+    --text-2:      #4a5165;
+    --text-3:      #828a9c;
+    --grid:        #e2e6ee;
+    --axis:        #c2c8d4;
+    --accent:      #2a5fd6;
+    --good:        #0c8a3e;
+    --critical:    #c6362f;
+    --shadow:      0 1px 2px rgba(14,18,28,0.04), 0 8px 24px -12px rgba(14,18,28,0.12);
+    --spx: #2a5fd6; --qqq: #d9711f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .viz-root{
+      color-scheme: dark;
+      --page:        #0b0d12; --surface:     #12151d; --surface-2:   #181c26; --surface-3:   #1f2430;
+      --border:      rgba(255,255,255,0.09); --border-2:    rgba(255,255,255,0.15);
+      --text-1:      #f3f5f9; --text-2:      #aab0c2; --text-3:      #767d90;
+      --grid:        #232838; --axis:        #353c4f; --accent:      #5c8ff0;
+      --good:        #35b56a; --critical:    #e8645c;
+      --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+      --spx: #5c8ff0; --qqq: #f08a42;
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme: dark;
+    --page:        #0b0d12; --surface:     #12151d; --surface-2:   #181c26; --surface-3:   #1f2430;
+    --border:      rgba(255,255,255,0.09); --border-2:    rgba(255,255,255,0.15);
+    --text-1:      #f3f5f9; --text-2:      #aab0c2; --text-3:      #767d90;
+    --grid:        #232838; --axis:        #353c4f; --accent:      #5c8ff0;
+    --good:        #35b56a; --critical:    #e8645c;
+    --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    --spx: #5c8ff0; --qqq: #f08a42;
+  }
+
+  * { box-sizing: border-box; }
+  .viz-root{
+    background: var(--page); color: var(--text-1);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px; line-height: 1.5; padding: 0 0 72px;
+  }
+  .viz-root .wrap{ max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  .viz-root .mono{ font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .viz-root header.masthead{ border-bottom: 1px solid var(--border); padding: 44px 0 28px; margin-bottom: 36px; }
+  .viz-root .kicker{
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-3); margin: 0 0 14px; display: flex; gap: 10px; align-items: center;
+  }
+  .viz-root .kicker .dot{ width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  .viz-root h1{
+    font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(34px, 4.6vw, 52px);
+    letter-spacing: -0.01em; margin: 0 0 14px; text-wrap: balance;
+  }
+  .viz-root .dek{ font-size: 16px; color: var(--text-2); max-width: 760px; margin: 0 0 26px; }
+  .viz-root .rules{
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .viz-root .rules > div{ background: var(--surface); padding: 14px 16px; }
+  .viz-root .rules .label{
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-3); margin-bottom: 6px;
+  }
+  .viz-root .rules .value{ font-size: 13px; color: var(--text-1); }
+  .viz-root .rules .value b{ font-weight: 600; }
+
+  .viz-root section{ margin-bottom: 52px; }
+  .viz-root .section-head{ display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .viz-root .section-head h2{ font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 22px; margin: 0; }
+  .viz-root .section-head p{ font-size: 13px; color: var(--text-3); margin: 0; text-align: right; max-width: 400px; }
+
+  .viz-root .combined-strip{
+    display: flex; gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 24px; box-shadow: var(--shadow); margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .viz-root .combined-strip .cstat{ display: flex; flex-direction: column; gap: 3px; padding-left: 28px; border-left: 1px solid var(--border); }
+  .viz-root .combined-strip .cstat:first-child{ padding-left: 0; border-left: none; }
+  .viz-root .combined-strip .cstat .clabel{ font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+  .viz-root .combined-strip .cstat .cvalue{ font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .viz-root .combined-strip .cstat .cvalue.good{ color: var(--good); }
+  .viz-root .combined-strip .cstat .cvalue.bad{ color: var(--critical); }
+
+  .viz-root .scorecards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .viz-root .scorecard{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .viz-root .scorecard .sym-row{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .viz-root .scorecard .sym{ display: flex; align-items: center; gap: 9px; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 19px; }
+  .viz-root .swatch{ width: 11px; height: 11px; border-radius: 3px; display:inline-block; flex: none; }
+  .viz-root .netpill{
+    display: flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", monospace; font-size: 13px;
+    font-weight: 600; padding: 5px 10px; border-radius: 7px;
+  }
+  .viz-root .netpill.good{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .viz-root .netpill.bad{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .viz-root .metric-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px 8px; }
+  .viz-root .metric .mlabel{ font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+  .viz-root .metric .mvalue{ font-family: "IBM Plex Mono", monospace; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .viz-root .metric .mvalue.good{ color: var(--good); }
+  .viz-root .metric .mvalue.bad{ color: var(--critical); }
+
+  .viz-root .sparkgrid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .viz-root .sparkcard{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px 10px; box-shadow: var(--shadow); }
+  .viz-root .sparkcard .sym-row{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .viz-root .sparkcard .sym{ display: flex; align-items: center; gap: 8px; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13px; }
+  .viz-root .sparkcard .sparksum{ font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; }
+  .viz-root svg text{ font-family: "IBM Plex Mono", monospace; }
+  .viz-root .axis-label{ fill: var(--text-3); font-size: 9.5px; }
+  .viz-root .gridline{ stroke: var(--grid); stroke-width: 1; }
+  .viz-root .axisline{ stroke: var(--axis); stroke-width: 1; }
+
+  .viz-root .seg{ display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+  .viz-root .seg button{
+    appearance: none; border: none; background: transparent; color: var(--text-2); font-family: "IBM Plex Sans", sans-serif;
+    font-size: 12.5px; font-weight: 500; padding: 6px 12px; border-radius: 7px; cursor: pointer;
+  }
+  .viz-root .seg button.active{ background: var(--surface); color: var(--text-1); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .viz-root .seg button:focus-visible, .viz-root button:focus-visible, .viz-root th:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .viz-root .ledger-controls{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .viz-root .count-note{ font-size: 12.5px; color: var(--text-3); margin-left: auto; }
+  .viz-root .ledger-wrap{ border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .viz-root .ledger-scroll{ max-height: 560px; overflow: auto; }
+  .viz-root table{ width: 100%; border-collapse: collapse; font-size: 13px; }
+  .viz-root thead th{
+    position: sticky; top: 0; background: var(--surface-2); text-align: left; font-size: 11px; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--text-3); padding: 11px 14px; border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .viz-root thead th .arrow{ opacity: 0; margin-left: 4px; }
+  .viz-root thead th.sorted .arrow{ opacity: 1; color: var(--accent); }
+  .viz-root thead th:hover{ color: var(--text-1); }
+  .viz-root tbody td{ padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .viz-root tbody tr:last-child td{ border-bottom: none; }
+  .viz-root tbody tr:hover{ background: var(--surface-2); }
+  .viz-root td.num, .viz-root th.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  .viz-root .sym-badge{ display: inline-flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px; }
+  .viz-root .dir-pill{ display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .viz-root .dir-pill.call{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .viz-root .dir-pill.put{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .viz-root .pnl.pos{ color: var(--good); }
+  .viz-root .pnl.neg{ color: var(--critical); }
+
+  footer.viz-root, .viz-root footer{ margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3); }
+
+  @media (max-width: 760px){
+    .viz-root .rules{ grid-template-columns: 1fr 1fr; }
+    .viz-root .scorecards{ grid-template-columns: 1fr; }
+    .viz-root .sparkgrid{ grid-template-columns: 1fr; }
+    .viz-root .metric-grid{ grid-template-columns: repeat(2, 1fr); }
+    .viz-root .section-head{ flex-direction: column; align-items: flex-start; }
+    .viz-root .section-head p{ text-align: left; }
+    .viz-root .combined-strip{ gap: 18px; }
+  }
+</style>
+
+<div class="viz-root">
+  <div class="wrap">
+    <header class="masthead">
+      <p class="kicker"><span class="dot"></span>SPX &amp; QQQ 0DTE &middot; BUY-ONLY VARIANT &middot; OCT 2024 &ndash; NOV 2026</p>
+      <h1>Range-Fade S&amp;B</h1>
+      <p class="dek">Same opening range and breakout detection as the production Range-Fade Spread &mdash; but this variant drops the credit-spread sell leg entirely. On breakout, it simply <b>buys</b> a single ATM call (if price broke above the range) or ATM put (if price broke below), at the same entry moment used for the spread version &mdash; no waiting for a retrace. The position is held flat to a fixed 15:45&nbsp;ET exit. Same sizing (SPX 3&times;, QQQ 6&times;) and OWL last-trade pricing convention as the spread version, so the two are directly comparable trade-for-trade.</p>
+      <div class="rules">
+        <div><div class="label">Range</div><div class="value">High/low of 09:30&ndash;11:00 ET, 1-min bars.</div></div>
+        <div><div class="label">Breakout</div><div class="value">First 1-min close beyond either edge after 11:00, but only if <b>more than 10 min</b> past 11:00 (else skip the day).</div></div>
+        <div><div class="label">Entry</div><div class="value">Immediately at breakout &mdash; <b>no retrace wait</b>. Buy a call (broke high) or put (broke low).</div></div>
+        <div><div class="label">Strike</div><div class="value">ATM &mdash; nearest listed strike to spot, probed for real OWL prints.</div></div>
+        <div><div class="label">Exit</div><div class="value">Flat at 15:45 ET. No early exit &mdash; a bought option has no "decay to zero" win condition.</div></div>
+      </div>
+    </header>
+
+    <section id="sec-scorecards">
+      <div class="section-head">
+        <h2>Scorecard</h2>
+        <p>Same breakout events as the spread version, 0DTE, Oct&nbsp;2024&ndash;Nov&nbsp;2026</p>
+      </div>
+      <div class="combined-strip" id="combined-strip"></div>
+      <div class="scorecards" id="scorecards"></div>
+    </section>
+
+    <section id="sec-equity">
+      <div class="section-head"><h2>Cumulative P&amp;L by symbol</h2><p>Own scale per symbol</p></div>
+      <div class="sparkgrid" id="sparkgrid"></div>
+    </section>
+
+    <section id="sec-ledger">
+      <div class="section-head"><h2>Trade ledger</h2><p>Every breakout the rule fired on</p></div>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPX">SPX</button>
+          <button data-val="QQQ">QQQ</button>
+        </div>
+        <div class="seg" id="seg-outcome"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table>
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="side">Broke<span class="arrow">&darr;</span></th>
+          <th data-key="right">Bought<span class="arrow">&darr;</span></th>
+          <th data-key="strike" class="num">Strike<span class="arrow">&darr;</span></th>
+          <th data-key="entry_time">Entry<span class="arrow">&darr;</span></th>
+          <th data-key="entry_price" class="num">Entry $<span class="arrow">&darr;</span></th>
+          <th data-key="exit_price" class="num">Exit $<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="ledger-body"></tbody>
+      </table></div></div>
+    </section>
+
+    <footer>
+      OWL last-trade pricing on both legs, no NBBO &mdash; real fills (paying the ask to buy, hitting the bid to sell) would run worse than shown. Strikes are discovered by probing OWL for the nearest real print to the ATM target (no live option-chain access in this standalone script). Required-capital for the annualized-return figure is the single costliest trade's premium outlay (100&times;contracts&times;entry price) for that symbol, since a bought option risks only the premium paid, not margin. Max drawdown is the deepest dollar pullback in the cumulative P&amp;L curve from any prior peak.
+    </footer>
+  </div>
+</div>
+
+<script id="fadesb-data" type="application/json">__FADESB_JSON__</script>
+
+<script>
+(function(){
+  const root = document.currentScript.closest('.viz-root') || document.querySelector('.viz-root');
+  const DATA = JSON.parse(document.getElementById('fadesb-data').textContent);
+  const SYMS = ['SPX','QQQ'];
+  const COLOR_VAR = {SPX:'--spx', QQQ:'--qqq'};
+  const cssVar = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  const fmt$ = (v) => (v<0?'-$':'+$') + Math.abs(Math.round(v)).toLocaleString();
+  const fmtPct = (v) => (v>=0?'+':'') + v.toFixed(1) + '%';
+
+  // ---- combined strip ----
+  const c = DATA.combined;
+  document.getElementById('combined-strip').innerHTML = `
+    <div class="cstat"><div class="clabel">Total trades</div><div class="cvalue">${c.n}</div></div>
+    <div class="cstat"><div class="clabel">Blended win rate</div><div class="cvalue ${c.win_rate>=50?'good':'bad'}">${c.win_rate.toFixed(1)}%</div></div>
+    <div class="cstat"><div class="clabel">Combined P&amp;L</div><div class="cvalue ${c.sum>=0?'good':'bad'}">${fmt$(c.sum)}</div></div>
+    <div class="cstat"><div class="clabel">Symbols profitable</div><div class="cvalue">${SYMS.filter(s=>DATA.summaries[s].sum>0).length} / 2</div></div>
+  `;
+
+  // ---- scorecards ----
+  const scEl = document.getElementById('scorecards');
+  scEl.innerHTML = SYMS.map(sym => {
+    const s = DATA.summaries[sym];
+    const good = s.sum >= 0;
+    return `<div class="scorecard">
+      <div class="sym-row">
+        <div class="sym"><span class="swatch" style="background:var(${COLOR_VAR[sym]})"></span>${sym}</div>
+        <div class="netpill ${good?'good':'bad'}">${fmt$(s.sum)}</div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div></div>
+        <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${s.win_rate.toFixed(1)}%</div></div>
+        <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue ${s.avg>=0?'good':'bad'}">${fmt$(s.avg)}</div></div>
+        <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue bad">${fmt$(s.worst)}</div></div>
+        <div class="metric"><div class="mlabel">Best trade</div><div class="mvalue good">${fmt$(s.best)}</div></div>
+        <div class="metric"><div class="mlabel">Max drawdown</div><div class="mvalue ${s.max_dd<0?'bad':''}">${s.max_dd===0?'$0':fmt$(s.max_dd)}</div></div>
+        <div class="metric"><div class="mlabel">Ann. return*</div><div class="mvalue ${s.ann_return>=0?'good':'bad'}">${fmtPct(s.ann_return)}</div></div>
+        <div class="metric"><div class="mlabel">Req. capital*</div><div class="mvalue">$${Math.round(s.required_capital).toLocaleString()}</div></div>
+      </div>
+    </div>`;
+  }).join('') + `<p style="grid-column:1/-1; font-size:11.5px; color:var(--text-3); margin:2px 2px 0;">*Annualized return = total P&amp;L &divide; required capital (costliest single trade's premium) &divide; span in years.</p>`;
+
+  // ---- equity sparklines ----
+  const sgEl = document.getElementById('sparkgrid');
+  const W = 420, H = 150, PAD = {t:10,r:14,b:18,l:14};
+  sgEl.innerHTML = SYMS.map(sym => {
+    const series = DATA.cum_series[sym];
+    const colorVar = COLOR_VAR[sym];
+    const color = cssVar(colorVar);
+    const good = cssVar('--good'), critical = cssVar('--critical'), grid = cssVar('--grid'), text3 = cssVar('--text-3');
+    if (!series.length) return `<div class="sparkcard"><div class="sym-row"><div class="sym"><span class="swatch" style="background:${color}"></span>${sym}</div></div><p style="font-size:12px;color:var(--text-3);">No trades</p></div>`;
+    const vals = series.map(d=>d.cum);
+    const yMin = Math.min(0, ...vals), yMax = Math.max(0, ...vals);
+    const range = (yMax - yMin) || 1;
+    const x = (i) => PAD.l + (i/(series.length-1||1)) * (W-PAD.l-PAD.r);
+    const y = (v) => PAD.t + (1 - (v-yMin)/range) * (H-PAD.t-PAD.b);
+    const pathD = series.map((d,i) => (i===0?'M':'L') + x(i).toFixed(1) + ',' + y(d.cum).toFixed(1)).join(' ');
+    const zeroY = y(0);
+    const areaD = pathD + ` L${x(series.length-1).toFixed(1)},${zeroY.toFixed(1)} L${x(0).toFixed(1)},${zeroY.toFixed(1)} Z`;
+    const last = series[series.length-1];
+    const lastColor = last.cum >= 0 ? good : critical;
+    return `<div class="sparkcard">
+      <div class="sym-row">
+        <div class="sym"><span class="swatch" style="background:${color}"></span>${sym}</div>
+        <div class="sparksum" style="color:${lastColor}">${fmt$(last.cum)}</div>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+        <line class="gridline" x1="${PAD.l}" x2="${W-PAD.r}" y1="${zeroY.toFixed(1)}" y2="${zeroY.toFixed(1)}" stroke="${grid}"/>
+        <path d="${areaD}" fill="${color}" opacity="0.12" stroke="none"/>
+        <path d="${pathD}" fill="none" stroke="${color}" stroke-width="1.8"/>
+        <circle cx="${x(series.length-1).toFixed(1)}" cy="${y(last.cum).toFixed(1)}" r="3" fill="${lastColor}"/>
+        <text class="axis-label" x="${PAD.l}" y="${H-4}" fill="${text3}">${series[0].day.slice(5)}</text>
+        <text class="axis-label" x="${W-PAD.r}" y="${H-4}" fill="${text3}" text-anchor="end">${last.day.slice(5)}</text>
+      </svg>
+    </div>`;
+  }).join('');
+
+  // ---- trade ledger ----
+  const allTrades = [];
+  SYMS.forEach(sym => DATA.trades[sym].forEach(t => allTrades.push(Object.assign({symbol: sym}, t))));
+
+  let state = { symbol: 'all', outcome: 'all', sortKey: 'day', sortDir: -1 };
+
+  function applyFilters(){
+    return allTrades.filter(t => {
+      if (state.symbol !== 'all' && t.symbol !== state.symbol) return false;
+      if (state.outcome === 'win' && t.pnl_dollar <= 0) return false;
+      if (state.outcome === 'loss' && t.pnl_dollar > 0) return false;
+      return true;
+    }).sort((a,b) => {
+      const av = a[state.sortKey], bv = b[state.sortKey];
+      const cmp = (typeof av === 'string') ? av.localeCompare(bv) : (av-bv);
+      return cmp * state.sortDir;
+    });
+  }
+
+  function renderLedger(){
+    const rows = applyFilters();
+    document.getElementById('count-note').textContent = `${rows.length} of ${allTrades.length} trades`;
+    document.getElementById('ledger-body').innerHTML = rows.map(t => {
+      const pnlClass = t.pnl_dollar > 0 ? 'pos' : (t.pnl_dollar < 0 ? 'neg' : '');
+      const dirClass = t.right === 'C' ? 'call' : 'put';
+      const dirLabel = t.right === 'C' ? 'Call' : 'Put';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="swatch" style="background:var(${COLOR_VAR[t.symbol]})"></span>${t.symbol}</span></td>
+        <td>${t.side === 'high' ? 'High' : 'Low'}</td>
+        <td><span class="dir-pill ${dirClass}">${dirLabel}</span></td>
+        <td class="num mono">${t.strike}</td>
+        <td class="mono">${t.entry_time}</td>
+        <td class="num mono">$${t.entry_price.toFixed(2)}</td>
+        <td class="num mono">$${t.exit_price.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmt$(t.pnl_dollar)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('seg-symbol').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const seg = document.getElementById('seg-symbol');
+    seg.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); state.symbol = b.dataset.val; renderLedger();
+  });
+  document.getElementById('seg-outcome').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const seg = document.getElementById('seg-outcome');
+    seg.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); state.outcome = b.dataset.val; renderLedger();
+  });
+  document.querySelectorAll('#sec-ledger thead th[data-key]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      if (state.sortKey === key) state.sortDir *= -1; else { state.sortKey = key; state.sortDir = 1; }
+      document.querySelectorAll('#sec-ledger thead th').forEach(x=>x.classList.remove('sorted'));
+      th.classList.add('sorted');
+      renderLedger();
+    });
+  });
+
+  renderLedger();
+})();
+</script>

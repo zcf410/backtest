@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IC Signal Monitor</title>
+<style>
+  :root{
+    --bg:#f7f5f1; --panel:#ffffff; --border:#e4ded3; --text-1:#1c1a16; --text-2:#5a5447; --text-3:#908a7a;
+    --spx:#2f6fed; --qqq:#d9731c; --good:#1f8a52; --critical:#c23b3b; --warn:#b8860b;
+    --mono: "SF Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+    --sans: -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17160f; --panel:#201e16; --border:#3a362a; --text-1:#f1ede2; --text-2:#b8b09d; --text-3:#7d7764; }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text-1); font-family:var(--sans); padding:28px; }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  h1{ font-size:22px; margin:0 0 4px; }
+  h2{ font-size:15px; margin:28px 0 10px; color:var(--text-2); }
+  .sub{ color:var(--text-2); font-size:13px; margin:0 0 18px; }
+  .banner{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 16px; border-radius:10px; font-size:13.5px; margin-bottom:18px; border:1px solid var(--border); }
+  .banner.mono-only{ background: color-mix(in srgb, var(--good) 10%, transparent); border-color: color-mix(in srgb, var(--good) 30%, var(--border)); }
+  .banner.disconnected{ background: color-mix(in srgb, var(--critical) 12%, transparent); border-color: color-mix(in srgb, var(--critical) 35%, var(--border)); }
+  .banner.live-account{ background: color-mix(in srgb, var(--warn) 14%, transparent); border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
+  .dot{ width:8px; height:8px; border-radius:50%; background: var(--warn); flex-shrink:0; }
+  .dot.ok{ background: var(--good); }
+  .dot.bad{ background: var(--critical); }
+  .pill{ font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; }
+  .pill.paper{ background: color-mix(in srgb, var(--good) 18%, transparent); color:var(--good); }
+  .pill.live{ background: color-mix(in srgb, var(--warn) 22%, transparent); color:var(--warn); }
+  .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+  .card h3{ font-size:16px; margin:0 0 2px; display:flex; align-items:center; gap:8px; }
+  .swatch{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .status-pill{ margin-left:auto; font-size:11.5px; padding:3px 9px; border-radius:999px; font-weight:600; }
+  .status-pill.wait{ background: color-mix(in srgb, var(--text-3) 18%, transparent); color:var(--text-2); }
+  .status-pill.skip{ background: color-mix(in srgb, var(--critical) 16%, transparent); color:var(--critical); }
+  .status-pill.signal{ background: color-mix(in srgb, var(--good) 16%, transparent); color:var(--good); }
+  .row{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px dashed var(--border); font-family:var(--mono); }
+  .row:last-child{ border-bottom:none; }
+  .row .k{ color:var(--text-2); font-family:var(--sans); }
+  .gex-bar{ display:flex; gap:3px; margin:10px 0; }
+  .gex-seg{ flex:1; height:8px; border-radius:3px; background: color-mix(in srgb, var(--text-3) 18%, transparent); }
+  .gex-seg.done-neg{ background: var(--critical); }
+  .gex-seg.done-pos{ background: var(--good); }
+  .position-box{ margin-top:10px; padding:10px 12px; border-radius:10px; background: color-mix(in srgb, var(--good) 8%, transparent); border:1px solid color-mix(in srgb, var(--good) 25%, var(--border)); font-family:var(--mono); font-size:12.5px; line-height:1.6; }
+  .notes{ margin-top:12px; }
+  .notes h4{ font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); margin:0 0 6px; }
+  .note{ font-size:12px; font-family:var(--mono); color:var(--text-2); padding:3px 0; display:flex; gap:8px; }
+  .note .t{ color:var(--text-3); flex-shrink:0; }
+  .empty{ color:var(--text-3); font-size:12.5px; font-style:italic; }
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  thead th{ text-align:left; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-3); padding:9px 12px; border-bottom:1px solid var(--border); background: color-mix(in srgb, var(--text-3) 6%, transparent); }
+  tbody td{ padding:7px 12px; border-bottom:1px solid var(--border); font-family:var(--mono); white-space:nowrap; }
+  tbody tr:last-child td{ border-bottom:none; }
+  .ev-entry{ color:var(--good); font-weight:600; }
+  .ev-exit{ color:var(--critical); font-weight:600; }
+  td.pnl.pos{ color:var(--good); }
+  td.pnl.neg{ color:var(--critical); }
+  .dry-tag{ font-size:10px; color:var(--warn); font-family:var(--sans); }
+  footer{ margin-top:18px; color:var(--text-3); font-size:11.5px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Iron Condor — Signal Monitor</h1>
+  <p class="sub" id="updated">waiting for first update…</p>
+  <div class="banner" id="status-banner"><span class="dot" id="status-dot"></span><span id="status-text">connecting…</span></div>
+  <div class="grid" id="cards"></div>
+
+  <h2>Signal log — every entry/exit signal generated (filled or not)</h2>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr>
+      <th>Time</th><th>Day</th><th>Sym</th><th>Event</th><th>Strikes</th><th class="num">Credit</th><th class="num">P&amp;L</th><th>Reason</th>
+    </tr></thead>
+    <tbody id="log-body"><tr><td colspan="8" class="empty">no events logged yet</td></tr></tbody>
+  </table>
+  </div>
+
+  <h2 style="margin-top:28px;">Live trading ledger — realized (paper) fills only</h2>
+  <p class="sub" style="margin:0 0 10px;">Same column shape as the backtest report's trade ledger, for direct comparison. Only rows with a confirmed IBKR fill appear here.</p>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr>
+      <th>Day</th><th>Sym</th><th class="num">Spot</th><th class="num">EM%</th><th class="num">Put K</th><th class="num">Call K</th><th class="num">Credit</th><th class="num">P&amp;L $</th><th class="num">P&amp;L %</th><th>Exit</th>
+    </tr></thead>
+    <tbody id="ledger-body"><tr><td colspan="10" class="empty">no realized fills yet</td></tr></tbody>
+  </table>
+  </div>
+  <footer>Polls ic_status.json, ic_trades_log.jsonl, and ic_live_ledger.jsonl every 3s. The signal log shows every computed entry/exit regardless of fill status; the live ledger below shows only confirmed IBKR fills on the connected paper account.</footer>
+</div>
+<script>
+const COLORS = {SPX: 'var(--spx)', QQQ: 'var(--qqq)'};
+function fmt(n, d=2){ return (n===null||n===undefined) ? '—' : Number(n).toFixed(d); }
+function fmtDollar(n){ if(n===null||n===undefined) return '—'; return (n>=0?'+$':'-$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+
+function gexBar(st){
+  if(!st.use_gex) return '<div class="empty">no GEX gating (fixed 10:00 entry)</div>';
+  const total = st.gex_checkpoints_total || 5;
+  const done = st.gex_checkpoints_done || 0;
+  let segs = '';
+  for(let i=0;i<total;i++){
+    let cls = '';
+    if(i < done){ cls = (st.gex_cleared && i===done-1) ? 'done-pos' : 'done-neg'; }
+    segs += `<div class="gex-seg ${cls}"></div>`;
+  }
+  return `<div class="gex-bar">${segs}</div>
+  <div class="row"><span class="k">GEX last value</span><span>${fmt(st.gex_last_value)} @ ${st.gex_last_checked||'—'}</span></div>`;
+}
+
+function statusPill(st){
+  if(st.day_skipped) return '<span class="status-pill skip">GEX never cleared — skipped</span>';
+  if(st.entered && !st.closed){
+    const p = st.position || {};
+    if(p.dry_run) return '<span class="status-pill signal">position open (dry run)</span>';
+    return p.entry_filled ? '<span class="status-pill signal">position open (FILLED)</span>'
+                           : '<span class="status-pill wait">entry order pending fill…</span>';
+  }
+  if(st.closed) return '<span class="status-pill wait">closed</span>';
+  if(st.use_gex && !st.gex_cleared) return '<span class="status-pill wait">waiting on GEX</span>';
+  return '<span class="status-pill wait">watching for entry</span>';
+}
+
+function render(data){
+  document.getElementById('updated').textContent = 'last updated ' + (data.updated_at || '—');
+  const banner = document.getElementById('status-banner');
+  const dot = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  banner.className = 'banner' + (!data.connected ? ' disconnected' : (data.dry_run ? ' mono-only' : ' live-account'));
+  dot.className = 'dot ' + (data.connected ? 'ok' : 'bad');
+  const acctPill = data.connected ? `<span class="pill paper">paper</span>` : '';
+  text.innerHTML = (data.connected ? `Connected — account ${data.account || '?'} ` : 'Not connected') + acctPill
+    + (data.dry_run ? '  ·  DRY RUN (no orders placed)' : '  ·  LIVE ORDERS — real (paper) fills')
+    + (data.note ? '  —  ' + data.note : '');
+
+  const cardsEl = document.getElementById('cards');
+  cardsEl.innerHTML = '';
+  const syms = data.symbols || {};
+  ['SPX','QQQ'].forEach(sym=>{
+    const st = syms[sym];
+    if(!st) return;
+    const el = document.createElement('div');
+    el.className = 'card';
+    let posHtml = '';
+    if(st.position){
+      const p = st.position;
+      const fillTag = p.dry_run ? '(dry run)' : (p.entry_filled ? '(filled)' : '(pending fill)');
+      if(p.pnl_dollar !== null && p.pnl_dollar !== undefined){
+        const pnlTag = p.dry_run ? 'theoretical P&amp;L' : (p.exit_filled ? 'realized P&amp;L' : 'P&amp;L (exit fill unconfirmed)');
+        posHtml = `<div class="position-box">
+          Sold ${p.qty}× ${sym} iron condor ${fillTag}: ${p.short_put}/${p.long_put}P + ${p.short_call}/${p.long_call}C<br>
+          credit ${fmt(p.credit)} → exit cost ${fmt(p.exit_cost)} (${p.exit_reason})<br>
+          ${pnlTag}: <b>${fmtDollar(p.pnl_dollar)}</b>
+        </div>`;
+      } else {
+        posHtml = `<div class="position-box">
+          Sold ${p.qty}× ${sym} iron condor ${fillTag}: ${p.short_put}/${p.long_put}P + ${p.short_call}/${p.long_call}C<br>
+          credit ${fmt(p.credit)} · theoretical ${fmtDollar(p.theoretical_dollar)} if fully decayed
+        </div>`;
+      }
+    }
+    let notesHtml = '<div class="empty">no events yet</div>';
+    if(st.notes && st.notes.length){
+      notesHtml = st.notes.slice().reverse().map(n=>`<div class="note"><span class="t">${n[0]}</span><span>${n[1]}</span></div>`).join('');
+    }
+    el.innerHTML = `
+      <h3><span class="swatch" style="background:${COLORS[sym]}"></span>${sym} ${statusPill(st)}</h3>
+      ${gexBar(st)}
+      <div class="row"><span class="k">Last underlying</span><span>${fmt(st.last_underlying)}</span></div>
+      <div class="row"><span class="k">Entry time</span><span>${st.entry_time || '—'}</span></div>
+      ${posHtml}
+      <div class="notes"><h4>Events</h4>${notesHtml}</div>
+    `;
+    cardsEl.appendChild(el);
+  });
+}
+
+function renderLog(lines){
+  const body = document.getElementById('log-body');
+  if(!lines.length){ body.innerHTML = '<tr><td colspan="8" class="empty">no events logged yet</td></tr>'; return; }
+  const rows = lines.slice().reverse().map(r=>{
+    const strikes = r.event==='entry'
+      ? `${r.short_put}/${r.long_put}P + ${r.short_call}/${r.long_call}C`
+      : `${r.short_put}/${r.long_put}P + ${r.short_call}/${r.long_call}C`;
+    const credit = r.event==='entry' ? fmt(r.net_credit) : fmt(r.exit_cost);
+    const pnl = r.event==='exit' ? fmtDollar(r.pnl_dollar) : '—';
+    const reason = r.event==='exit' ? (r.exit_reason||'') : '';
+    return `<tr>
+      <td>${(r.ts||'').split(' ')[1]||r.ts}</td>
+      <td>${r.day||''}</td>
+      <td><span class="swatch" style="background:${COLORS[r.symbol]}"></span> ${r.symbol}</td>
+      <td class="${r.event==='entry'?'ev-entry':'ev-exit'}">${r.event}</td>
+      <td>${strikes}</td>
+      <td class="num">${credit}</td>
+      <td class="num">${pnl}</td>
+      <td>${reason}</td>
+    </tr>`;
+  }).join('');
+  body.innerHTML = rows;
+}
+
+async function pollStatus(){
+  try{
+    const res = await fetch('ic_status.json?' + Date.now());
+    if(res.ok){ render(await res.json()); }
+  }catch(e){
+    document.getElementById('status-text').textContent = 'ic_status.json not found yet — monitor may not be running';
+  }
+  setTimeout(pollStatus, 3000);
+}
+
+async function pollLog(){
+  try{
+    const res = await fetch('ic_trades_log.jsonl?' + Date.now());
+    if(res.ok){
+      const text = await res.text();
+      const lines = text.split('\n').filter(l=>l.trim()).map(l=>{ try{ return JSON.parse(l); } catch(e){ return null; } }).filter(Boolean);
+      renderLog(lines);
+    }
+  }catch(e){ /* file may not exist yet */ }
+  setTimeout(pollLog, 3000);
+}
+
+function renderLedger(rows){
+  const body = document.getElementById('ledger-body');
+  if(!rows.length){ body.innerHTML = '<tr><td colspan="10" class="empty">no realized fills yet</td></tr>'; return; }
+  const trs = rows.slice().reverse().map(r=>{
+    const pnlCls = (r.pnl_dollar!=null && r.pnl_dollar>0) ? 'pnl pos' : (r.pnl_dollar!=null ? 'pnl neg' : '');
+    const exitTxt = r.hit_target ? 'Zeroed out' : (r.exit_reason || '—');
+    const dryTag = r.dry_run ? ' <span class="dry-tag">(dry run)</span>' : (r.confirmed_filled===false ? ' <span class="dry-tag">(fill unconfirmed)</span>' : '');
+    return `<tr>
+      <td>${r.day||''}</td>
+      <td><span class="swatch" style="background:${COLORS[r.symbol]}"></span> ${r.symbol}</td>
+      <td class="num">${fmt(r.spot,2)}</td>
+      <td class="num">${fmt(r.em_pct,2)}</td>
+      <td class="num">${fmt(r.short_put,1)}</td>
+      <td class="num">${fmt(r.short_call,1)}</td>
+      <td class="num">${fmt(r.net_credit,2)}</td>
+      <td class="num ${pnlCls}">${fmtDollar(r.pnl_dollar)}</td>
+      <td class="num ${pnlCls}">${r.pnl_pct!=null ? fmt(r.pnl_pct,1)+'%' : '—'}</td>
+      <td>${exitTxt}${dryTag}</td>
+    </tr>`;
+  }).join('');
+  body.innerHTML = trs;
+}
+
+async function pollLedger(){
+  try{
+    const res = await fetch('ic_live_ledger.jsonl?' + Date.now());
+    if(res.ok){
+      const text = await res.text();
+      const lines = text.split('\n').filter(l=>l.trim()).map(l=>{ try{ return JSON.parse(l); } catch(e){ return null; } }).filter(Boolean);
+      renderLedger(lines);
+    }
+  }catch(e){ /* file may not exist yet */ }
+  setTimeout(pollLedger, 3000);
+}
+
+pollStatus();
+pollLog();
+pollLedger();
+</script>
+</body>
+</html>

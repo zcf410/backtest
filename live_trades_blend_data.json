@@ -1,0 +1,416 @@
+{
+  "trades": [
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "QQQ",
+      "pnl_dollar": -714.0
+    },
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "QQQ",
+      "pnl_dollar": -100.0
+    },
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "QQQ",
+      "pnl_dollar": -32.0
+    },
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "QQQ",
+      "pnl_dollar": 245.0,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -710.0
+    },
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -770.0
+    },
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -450.0
+    },
+    {
+      "day": "2026-11-06",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -70.0
+    },
+    {
+      "day": "2026-11-10",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -5505.0,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-10",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -2200.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-11",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 62.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-11",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 405.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-11",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 60.0,
+      "qty": 6
+    },
+    {
+      "day": "2026-11-12",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 113.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-12",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 595.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-13",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 107.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-13",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 580.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-13",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 18.0,
+      "qty": 6
+    },
+    {
+      "day": "2026-11-16",
+      "strategy": "ATR-Momentum",
+      "symbol": "QQQ",
+      "pnl_dollar": 172.0,
+      "qty": 2
+    },
+    {
+      "day": "2026-11-16",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": 560.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-16",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 129.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-16",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 24.0,
+      "qty": 6
+    },
+    {
+      "day": "2026-11-16",
+      "strategy": "Range-Fade",
+      "symbol": "SPX",
+      "pnl_dollar": 65.0,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-17",
+      "strategy": "ATR-Momentum",
+      "symbol": "QQQ",
+      "pnl_dollar": 200.0,
+      "qty": 2
+    },
+    {
+      "day": "2026-11-17",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": 550.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-17",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 121.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-17",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 655.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-18",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 126.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-18",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 162.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-18",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 348.0,
+      "qty": 6
+    },
+    {
+      "day": "2026-11-18",
+      "strategy": "Range-Fade",
+      "symbol": "SPX",
+      "pnl_dollar": 190.0,
+      "qty": 2
+    },
+    {
+      "day": "2026-11-19",
+      "strategy": "ATR-Momentum",
+      "symbol": "QQQ",
+      "pnl_dollar": -836.0,
+      "qty": 2
+    },
+    {
+      "day": "2026-11-19",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -2670.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-19",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": -864.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-19",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": -4147.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-19",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 42.0,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-19",
+      "strategy": "Range-Fade",
+      "symbol": "SPX",
+      "pnl_dollar": -30.0,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-20",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 1648.38,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-23",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 74.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-23",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 430.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-24",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": -2453.17,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-24",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 78.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-25",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": 816.74,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-25",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 85.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-25",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 28.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-25",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 222.0,
+      "qty": 6
+    },
+    {
+      "day": "2026-11-25",
+      "strategy": "Range-Fade",
+      "symbol": "SPX",
+      "pnl_dollar": 90.0,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-27",
+      "strategy": "Bull-Put",
+      "symbol": "SPX",
+      "pnl_dollar": 975.36,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-27",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": -406.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-27",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 6.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-27",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 24.0,
+      "qty": 6
+    },
+    {
+      "day": "2026-11-27",
+      "strategy": "Range-Fade",
+      "symbol": "SPX",
+      "pnl_dollar": -15.0,
+      "qty": 3
+    },
+    {
+      "day": "2026-11-30",
+      "strategy": "ATR-Momentum",
+      "symbol": "SPX",
+      "pnl_dollar": 520.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-30",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 53.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-30",
+      "strategy": "Iron-Condor",
+      "symbol": "QQQ",
+      "pnl_dollar": 16.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-30",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 155.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-30",
+      "strategy": "Iron-Condor",
+      "symbol": "SPX",
+      "pnl_dollar": 225.0,
+      "qty": 1
+    },
+    {
+      "day": "2026-11-30",
+      "strategy": "Range-Fade",
+      "symbol": "QQQ",
+      "pnl_dollar": 226.0,
+      "qty": 6
+    },
+    {
+      "day": "2026-11-30",
+      "strategy": "Range-Fade",
+      "symbol": "SPX",
+      "pnl_dollar": 105.0,
+      "qty": 3
+    }
+  ],
+  "summary": {
+    "n": 59,
+    "win_rate": 0.711864406779661,
+    "sum_pnl_dollar": -10665.69,
+    "note": "2026-11-06: 8 ATR-Momentum trades, net -$2,601 (a startup-reconciliation gap caused same-day re-entries, one later win on a real +20% target). Contract counts for the first 7 of those (the manual incident-closes) can no longer be verified -- IBKR only retains same-day execution records and the bot's own CSV ledger didn't capture them -- shown as \u2014 rather than guessed; the 8th (QQQ 661P, +$245) is confirmed 3x from live_trades.csv. 2026-11-10: 2 more ATR-Momentum trades (SPX 7540C -$5,505 3x, SPX 7535C -$2,200 1x, net -$7,705) -- a single CALL signal got quadrupled by an entry-retry bug, then an exit-side duplicate-prevention gap flipped the flatten into a naked short that IBKR's margin engine caught -- manually bought back to flat and the exit-side bug fixed the same day. Range-Fade (SPX 6x 7555/7575C, QQQ 15x 681/701C) and Iron Condor (QQQ 1x 686/696C+671/661P) positions still open as of 2026-11-10 close all expired worthless overnight (clean $0 settlement, no assignment) -- their exact per-leg settlement P&L isn't separately recoverable (same same-day-only IBKR execution limit) so they aren't individually re-added here. 2026-11-11: first clean, bug-free completions since the entry/exit fixes landed -- Iron Condor QQQ (+$62, net credit $0.62) and SPX (+$405, net credit $4.05) both entered and then expired fully worthless; Range-Fade QQQ (+$60, net credit $0.10 x6) same pattern -- all three settled via IBKR's automatic $0 expiration fills, not a bot-submitted flatten. 2026-11-12: a multi-hour OWL token outage blocked Range-Fade and ATR-Momentum all day, but Iron Condor had already entered both legs before the outage -- SPX (+$595) and QQQ (+$113) both expired fully OTM, confirmed against IBKR's historical close prices. 2026-11-13: Iron Condor QQQ (+$107, credit $1.07) and SPX (+$580, credit $5.80) both expired fully OTM (confirmed vs. close); Range-Fade QQQ (+$18, credit $0.03 x6) also expired safely, but its own flatten order never actually confirmed -- it hit the Error-10349 false-cancel, got a genuinely resting MarketOrder with zero liquidity to fill against (a worthless option has no counterparty), and sat 'Submitted' for the rest of the day before IBKR auto-cancelled it as an expired DAY order at close; the bot's own ledger never recorded the exit, this entry is reconstructed from the confirmed 6x entry fill + IBKR's historical close vs. the 689/709 strikes. 2026-11-16: ATR-Momentum won both (SPX +$560 confirmed exact fill-to-fill; QQQ +$172, exit price is an estimate from last quote, no confirmed fill) -- the +20% target logic is now 2-for-2 clean days running. Iron Condor QQQ (+$129, credit $1.29) expired fully OTM; its SPX leg generated a signal (credit $5.53) but never actually filled despite the bot believing it had entered -- excluded here, not a real trade. Range-Fade QQQ (+$24, credit $0.04 x6) and SPX (+$65, credit $0.25 x3 at entry) both closed; SPX's own exit attempt hit the same unmanaged-partial-fill bug fixed this day (its intended 3x got misread as a confirmed 1x fill mid-day, logged a $15 partial-close that doesn't reconcile with the 3x still shown open after hours). This was corrected 2026-11-18 using IBKR's own Performance & Reports trade log, which shows it was a real close, not an expiration: short 7525C opened @0.55/closed @0.05 (+$150) and long 7545C opened @0.30/closed @0.02 (-$85), net +$65. Both of 11/16's unresolved-exit root causes (a partial real-fill never cancelling the order's resting remainder; EOD-triggered flattens starting too close to the 16:00 hard market close to survive an Error 10349 retry cycle) were fixed in the bots' code that evening. 2026-11-17: ATR-Momentum won both again (SPX +$550, corrected 2026-11-18 from a $530 estimate once IBKR's trade report showed the real exit fill was $26.60 not the bot's estimated $26.40; QQQ +$200 still an estimated exit) -- third straight clean day for this strategy. Iron Condor also won both -- QQQ (+$121, credit $1.21, close 656.99 inside 654/671) and SPX (+$655, credit $6.55 -- independently confirmed leg-by-leg via IBKR's trade report: short_call 7410 +$50, long_call 7460 -$15, short_put 7270 +$940, long_put 7220 -$320) -- both expired fully OTM. A clean 4-for-4 day across both active strategies; Range-Fade had no breakout and didn't trade. Bull Put Spread's SPY position from 2026-11-06 closed profitably on 2026-11-09 (+$189, not shown in this per-strategy table); since then it has repeatedly found a qualifying IVP/VRP signal on SPY and SPX but can't resolve a tradeable short-put strike from OWL's chain, so it keeps skipping without entering. 2026-11-18: Range-Fade SPX (+$190, 2x, confirmed exact -- the bot's own exit logged a broker-verified-flat close at this exact quantity, so despite the 2026-11-16-style partial-fill race being a live risk that day, this particular position closed cleanly at 2x with nothing left resting) and QQQ (+$348, 6x credit $0.58, expired fully OTM) both won; Iron Condor QQQ (+$126, credit $1.26) and SPX (+$162, credit $1.62) both also expired fully OTM. A clean sweep, no issues. The cancel-race fix (re-verify fill count after cancel, waiting for the order to actually report nothing resting before trusting any quantity) was deployed in the bots' code the evening of 2026-11-18, after this day's trades had already settled. 2026-11-19: a sharp market selloff (SPX 7380->7176, QQQ 672->645 intraday) hit every directional/short-premium position hard. Range-Fade still came out mixed (SPX -$30 on a quick reversal before the crash accelerated; QQQ +$42, far enough OTM at 675/695 to survive even this drop). ATR-Momentum lost both legs outright (SPX -$2,670, QQQ -$836) -- both were CALL positions (betting on continuation higher) bought right before the reversal, expired fully worthless. Iron Condor took the worst of it: SPX (-$4,147, credit $7.70 at 7380/7430C+7225/7175P) settled just $0.83 short of its long put protecting it -- short put 7225 finished $49.17 ITM, long put 7175 finished just OTM, so almost the full theoretical max loss on that side; QQQ (-$864, credit $1.36 at 682/692C+661/651P) closed below both put strikes, taking the complete max loss on that spread. 2026-11-20: Iron Condor QQQ entered again (credit $1.40, 643/653C+618/608P) but the market kept falling (QQQ closed 608.45) -- the short 618P finished deep ITM and was ASSIGNED (100 shares of QQQ bought at the 618 strike), while the long 608P finished just $0.45 OTM and did NOT auto-exercise to offset it, leaving a real, unhedged 100-share QQQ long position in the account. That stock position is still open as of this update (confirmed via a direct IBKR positions check on 2026-11-22) -- the bot itself has no idea this happened (its own state still shows the position as an unclosed iron condor, not a stock assignment) and this is not yet reflected as a ledger entry since the final P&L depends on when/at what price those 100 shares eventually get sold. Needs manual attention once the market reopens Monday 2026-11-23: most likely just sell the 100 shares at the open to close out the stray position. No Range-Fade or ATR-Momentum trades on 2026-11-20 (Range-Fade's breakout on both symbols landed inside the 10-minute dead zone and was skipped; ATR-Momentum missed its entry window both days due to bot restarts earlier that morning). 2026-11-23: the OWL JWT had quietly expired the previous afternoon (2026-11-22 14:48 UTC), breaking live data for all four bots to varying degrees -- trade_fade.py hard-gates on token validity at startup and was exiting immediately; trade_ivp_BS.py and trade_mom10.py were alive but every OWL call 401'd; trade_ic.py hadn't hit its next call yet. Fixed with a fresh token. While restarting Iron Condor, also found and fixed a long-standing bug behind its recurring Error 10349 (\"Order TIF was set to DAY based on order preset\") cancellations: trade_ic.py's combo orders never set order.tif explicitly, so TWS silently overrode it and cancelled the order outright, same as credit_spread/trade_ivp_BS.py already guarded against by setting tif=\"DAY\". Adding an entry-retry (cancel-and-resubmit-at-a-lower-credit) on top of that same day introduced a new bug: it trusted the order's \"Cancelled\" status after an Error 10349 without re-verifying against real broker positions, and an SPX entry that actually filled moments after being reported cancelled left a second, real, unmanaged condor open (double the intended size) -- caught via a TWS Summary-tab screenshot showing two SPX condors side by side. Manually closed the duplicate (4-leg combo, filled at $3.20 debit, net +$115 on that cleanup leg -- not counted in this ledger since it was incident remediation, not a strategy-generated trade) and fixed the root cause with a _combo_is_open() broker-position recheck mirroring the exit-side protection already in place. With both fixes live, SPX (credit $4.30) and QQQ (credit $0.75) both entered cleanly and expired fully worthless by end of day: SPX +$430, QQQ +$74. Range-Fade had no breakout on either symbol all day (SPX/QQQ both stayed inside their opening range) -- no trade. ATR-Momentum's 10:04 ET entry-window check read displacement 4.84 vs threshold 8.67 (0.5xATR) -- below the bar, no signal, no trade. Bull Put Spread found no entry either (QQQ VRP=0.87<=1 all day; SPX kept hitting \"signal qualified but width doesn't cover the credit\") -- traced to try_open_position()'s underlying/VIX fetch (a bare limit=400 call with no from_/to) silently returning data stale by 17 days (truncated at 2026-11-06), which fed the signal calc a spot price from three weeks ago and produced a nonsensical entry credit. Fixed with the same chunked deep_history() fetch already used elsewhere. The same stale-fetch pattern turned out to be copy-pasted into the Bull-Put *backtest* scripts too (run_spx.py, backtest.py's main() for QQQ specifically, width_sweep.py, backtest_multi.py, market_corr.py all shared the bare-limit call) -- fixed and reran, which also surfaced a second, independent bug: a vertical spread's value can never exceed its strike width, but one 2020 COVID-crash-era SPX trade's exit read $92.51 against a $20-wide spread (a stale/bad last-trade print on one leg), inflating its loss from a real ~$3,418 to a reported $17,872. Added a sanity cap (exit value capped at width) and rebuilt the Bull-Put dataset end to end: SPX n=88 (was 48, truncated to 2024-2026), SPY n=72 (was 70), QQQ n=56 (was 33, truncated to 2023-2026) -- republished as its own standalone report. The 2026-11-20 QQQ 100-share assignment (see above) is still open and unresolved as of this update. UPDATE 2026-11-27 (filling the 11-20/11-24/11-25/11-27 gaps, reconstructed from trade_ic.log/trade_fade.log/trade_mom10.log orderRef-filtered lines plus IBKR's own account-wide updatePortfolio/position broadcasts, since no live IB query was possible from this reconstruction session -- the IB gateway port was unreachable from here, so everything below is log-derived, not a fresh broker poll): 2026-11-20's QQQ Iron Condor assignment (618P short, 643/653C+608P long, credit $1.40) was finally resolved on 2026-11-25 20:34 ET when the stray +100-share QQQ stock position was sold -- IBKR's own realizedPNL broadcast for that stock leg reads exactly $1,648.38, which already nets the entire saga (entry credit, assignment, and the eventual sale) into one number; booked here under 2026-11-20 (the entry day) since that's this ledger's convention for a single option-structure trade, even though its real-world resolution took 5 days. 2026-11-24: Iron Condor QQQ entered (real fill credit $0.78, not the originally-quoted $0.88 -- confirmed via the bot's own broker-reconciliation log line after a restart) and all 4 legs (655/665C+627/617P) confirmed expired fully OTM overnight (QQQ closed 638.10) for +$78; ATR-Momentum's SPX 7220C long call (entered $24.60) lost -$2,453.17 -- this exact figure is IBKR's own realizedPNL broadcast, not an estimate (the bot's own flatten-fill log guessed $0.15/-$2,445, off by about $8). 2026-11-25: Iron Condor QQQ main sleeve (633/642C+603/594P, real credit $0.85 not quoted $0.87) and its 13:00 overlay (635/645C, real credit $0.28) both expired fully OTM (QQQ closed 612.95) for +$85 and +$28; ATR-Momentum's SPX 7060C (entered $34.00, IBKR confirms via realizedPNL broadcast) hit its +20% target for +$816.74 (the bot's own rough closed-estimate was +$890, off by about $73); Range-Fade's QQQ 608/588P (real credit $0.37, not the logged -$0.37 -- this day predates the sign-bug fix) rode to a worthless OTM expiry overnight for +$222 (no bot-logged exit exists -- OWL 401'd all through the 11-26 holiday -- inferred from confirmed flat position the next morning plus QQQ's 612.95 close vs the 608 short strike); Range-Fade's SPX 6960/6940P (real credit $0.60, also pre-fix) DID get a real confirmed exit fill at $0.30 debit, giving a true +$90 -- this directly CORRECTS the bot's own trades.log entry, which (using the same pre-fix negative credit in its own arithmetic) logged this as a -$270 LOSS; it was actually a small win. 2026-11-27 (today): Bull-Put closed its 11-25-opened SPX 6350/6300P (3x, credit $6.10) at $2.80 debit for a gross +$990.00 (per credit_spread/paper_trades.csv, the authoritative live ledger for this strategy) -- net +$975.36 after an estimated $14.64 commission (this project's own empirical SPX rate of $1.22/contract/leg x 4 legs x 3 contracts from apply_commission.py; not a directly-logged commission figure for this specific fill). Iron Condor SPX main sleeve and SPX overlay both signaled but never filled after 3 retry attempts each (confirmed via trade_ic.log) -- correctly zero, not missing trades. Iron Condor QQQ main sleeve entered (real credit $0.56, raw log shows the sign-bug-era -0.56 again -- this specific bug was NOT yet fully fixed in every trade_ic.py code path as of today) and was never closed by the bot (OWL was timing out repeatedly all afternoon, freezing exit checks) -- the short 646C leg finished ITM and was AUTO-EXERCISED/ASSIGNED, leaving a real, currently OPEN -100-share QQQ stock position in the account (confirmed via trade_mom10.log's shared updatePortfolio broadcast, same mechanism as the 11-20 incident) that still needs to be sold; reconstructed settlement uses IBKR's own broker mark for the exercised leg ($4.62, consistent with the stock's own 650.62 after-hours mark) giving cost-to-close $4.62 and pnl -$406.00 -- flagged as an ESTIMATE, not a confirmed broker-realized figure, since the stock leg hasn't been sold yet (unlike 11-20's now-closed case). Iron Condor QQQ's 13:00 overlay (653/663C, credit $0.07) exited at a confirmed real $0.01 for a true +$6.00, correcting the bot's own -$8 log line (same sign-bug-on-display issue, already present in the task brief). Range-Fade's two 11-27 trades (QQQ 637/617P +$24, SPX 7200/7180P -$15) are both clean, bug-free, bot-confirmed fills -- no correction needed. ATR-Momentum had a genuine no-signal day (displacement 1.07 vs 4.43 threshold). NEW OUTSTANDING ISSUE as of this update: the account now holds a SECOND unresolved stray QQQ stock position (-100 shares, from today's 646C assignment) in addition to whatever remains from 11-20's saga (that one is now closed) -- needs manual attention/sale, same as before. 2026-11-30: full clean day across all 4 strategies -- ATR-Momentum SPX 7325C +$520 (20% target), Iron-Condor SPX main +$225 + SPX overlay +$155 + QQQ main +$53 + QQQ overlay +$16 (the SPX main fill was initially misreported as never-filled by a now-fixed entry-retry race -- confirmed filled and correctly ledgered via broker reconciliation), Range-Fade SPX +$105 + QQQ +$226, Bull-Put no entry (VRP below threshold). Note: this day's total does NOT include the -$863 realized loss from covering Friday 11/27's stray assignment-driven short QQQ stock position -- that was a cleanup of a prior day's incident, not a strategy trade."
+  }
+}

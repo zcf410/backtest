@@ -1,0 +1,1591 @@
+<title>Bull Put Spread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  .viz-root{
+    color-scheme: light;
+    --page:        #f5f7fb;
+    --surface:     #ffffff;
+    --surface-2:   #eef1f7;
+    --surface-3:   #e6eaf2;
+    --border:      rgba(14,18,28,0.10);
+    --border-2:    rgba(14,18,28,0.16);
+    --text-1:      #0e121c;
+    --text-2:      #4a5165;
+    --text-3:      #828a9c;
+    --grid:        #e2e6ee;
+    --axis:        #c2c8d4;
+    --accent:      #2a5fd6;
+    --spy:         #2a5fd6;
+    --qqq:         #d9711f;
+    --spx:         #1baf7a;
+    --good:        #0c8a3e;
+    --critical:    #c6362f;
+    --shadow:      0 1px 2px rgba(14,18,28,0.04), 0 8px 24px -12px rgba(14,18,28,0.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .viz-root{
+      color-scheme: dark;
+      --page:        #0b0d12;
+      --surface:     #12151d;
+      --surface-2:   #181c26;
+      --surface-3:   #1f2430;
+      --border:      rgba(255,255,255,0.09);
+      --border-2:    rgba(255,255,255,0.15);
+      --text-1:      #f3f5f9;
+      --text-2:      #aab0c2;
+      --text-3:      #767d90;
+      --grid:        #232838;
+      --axis:        #353c4f;
+      --accent:      #5c8ff0;
+      --spy:         #5c8ff0;
+      --qqq:         #f08a42;
+      --spx:         #199e70;
+      --good:        #35b56a;
+      --critical:    #e8645c;
+      --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme: dark;
+    --page:        #0b0d12;
+    --surface:     #12151d;
+    --surface-2:   #181c26;
+    --surface-3:   #1f2430;
+    --border:      rgba(255,255,255,0.09);
+    --border-2:    rgba(255,255,255,0.15);
+    --text-1:      #f3f5f9;
+    --text-2:      #aab0c2;
+    --text-3:      #767d90;
+    --grid:        #232838;
+    --axis:        #353c4f;
+    --accent:      #5c8ff0;
+    --spy:         #5c8ff0;
+    --qqq:         #f08a42;
+    --spx:         #199e70;
+    --good:        #35b56a;
+    --critical:    #e8645c;
+    --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; }
+  .viz-root{
+    background: var(--page);
+    color: var(--text-1);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 0 0 72px;
+  }
+  .viz-root .wrap{ max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  .viz-root .mono{ font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  header.masthead{
+    border-bottom: 1px solid var(--border);
+    padding: 44px 0 28px;
+    margin-bottom: 36px;
+  }
+  .kicker{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 0 0 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .kicker .dot{ width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  h1{
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(34px, 4.6vw, 52px);
+    letter-spacing: -0.01em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .dek{
+    font-size: 16.5px;
+    color: var(--text-2);
+    max-width: 700px;
+    margin: 0 0 26px;
+  }
+  .rules{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .rules > div{ background: var(--surface); padding: 14px 16px; }
+  .rules .label{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .rules .value{ font-size: 13px; color: var(--text-1); line-height: 1.45; }
+  .rules .value b{ font-weight: 600; }
+
+  section{ margin-bottom: 52px; }
+  .section-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .section-head h2{
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0;
+  }
+  .section-head p{
+    font-size: 13px;
+    color: var(--text-3);
+    margin: 0;
+    text-align: right;
+    max-width: 360px;
+  }
+
+  .scorecards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .scorecard{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .scorecard .sym-row{
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;
+  }
+  .scorecard .sym{
+    display: flex; align-items: center; gap: 9px;
+    font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 20px;
+  }
+  .swatch{ width: 11px; height: 11px; border-radius: 3px; }
+  .netpill{
+    display: flex; align-items: center; gap: 6px;
+    font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600;
+    padding: 5px 10px; border-radius: 7px;
+  }
+  .netpill.good{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .netpill.bad{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .metric-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 14px 10px; }
+  .metric .mlabel{
+    font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 5px;
+  }
+  .metric .mvalue{
+    font-family: "IBM Plex Mono", monospace; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .metric .msub{ font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  .chartcard{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px 14px; box-shadow: var(--shadow);
+  }
+  .legend{ display: flex; gap: 18px; margin-bottom: 6px; font-size: 12.5px; color: var(--text-2); }
+  .legend .item{ display:flex; align-items:center; gap:7px; }
+  .legend .swatch2{ width: 16px; height: 3px; border-radius: 2px; }
+  svg text{ font-family: "IBM Plex Mono", monospace; }
+  .axis-label{ fill: var(--text-3); font-size: 10.5px; }
+  .gridline{ stroke: var(--grid); stroke-width: 1; }
+  .axisline{ stroke: var(--axis); stroke-width: 1; }
+
+  .tooltip{
+    position: absolute; pointer-events: none; background: var(--surface);
+    border: 1px solid var(--border-2); border-radius: 9px; padding: 9px 11px;
+    font-size: 12px; box-shadow: var(--shadow); min-width: 150px; opacity: 0;
+    transition: opacity 0.08s; z-index: 5;
+  }
+  .tooltip.show{ opacity: 1; }
+  .tooltip .t-day{ font-family:"IBM Plex Mono",monospace; color: var(--text-3); font-size: 11px; margin-bottom: 6px; }
+  .tooltip .t-row{ display:flex; justify-content:space-between; gap: 14px; margin-top: 3px; }
+  .tooltip .t-row .k{ display:flex; align-items:center; gap:6px; color: var(--text-2); }
+  .tooltip .t-row .k .dot{ width:7px; height:7px; border-radius:50%; }
+  .tooltip .t-row .v{ font-family:"IBM Plex Mono",monospace; font-weight:600; }
+
+  .hist-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .hist-note{
+    font-size: 12.5px; color: var(--text-2); margin: 10px 2px 0;
+    padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .bar-hover{ cursor: pointer; }
+
+  .seg{
+    display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 3px; gap: 2px;
+  }
+  .seg button{
+    appearance: none; border: none; background: transparent; color: var(--text-2);
+    font-family: "IBM Plex Sans", sans-serif; font-size: 12.5px; font-weight: 500;
+    padding: 6px 13px; border-radius: 7px; cursor: pointer;
+  }
+  .seg button.active{ background: var(--surface); color: var(--text-1); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .seg button:focus-visible, button:focus-visible, th:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .ledger-controls{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .count-note{ font-size: 12.5px; color: var(--text-3); margin-left: auto; }
+  .ledger-wrap{
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .ledger-scroll{ max-height: 560px; overflow: auto; }
+  table{ width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th{
+    position: sticky; top: 0; background: var(--surface-2); text-align: left;
+    font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3);
+    padding: 11px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+    user-select: none; white-space: nowrap;
+  }
+  thead th .arrow{ opacity: 0; margin-left: 4px; }
+  thead th.sorted .arrow{ opacity: 1; color: var(--accent); }
+  thead th:hover{ color: var(--text-1); }
+  tbody td{ padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody tr:last-child td{ border-bottom: none; }
+  tbody tr:hover{ background: var(--surface-2); }
+  td.num, th.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  .sym-badge{ display: inline-flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px; }
+  .sym-badge .dot{ width: 7px; height: 7px; border-radius: 50%; }
+  .pill-tag{ display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .pill-tag.profit{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .pill-tag.time{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .pill-tag.hedge{ color: var(--critical); background: color-mix(in srgb, var(--critical) 10%, transparent); font-size:10px; margin-left:6px; }
+  .pnl.pos{ color: var(--good); }
+  .pnl.neg{ color: var(--critical); }
+
+  footer{
+    margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-3);
+  }
+
+  @media (max-width: 760px){
+    .rules{ grid-template-columns: 1fr 1fr; }
+    .scorecards{ grid-template-columns: 1fr; }
+    .hist-grid{ grid-template-columns: 1fr; }
+    .section-head{ flex-direction: column; align-items: flex-start; }
+    .section-head p{ text-align: left; }
+  }
+</style>
+
+<div class="viz-root">
+  <div class="wrap">
+    <header class="masthead">
+      <p class="kicker"><span class="dot"></span>OPTIONS INCOME &middot; SPY vs QQQ vs SPX &middot; 45&nbsp;DTE BULL PUT SPREAD</p>
+      <h1>Bull Put Spread</h1>
+      <p class="dek">Sell a ~16&Delta; put, buy a further-OTM put to cap risk, collect the credit. Enter at ~45 days to expiry when IV percentile and the IV/HV premium both favor selling; take profit at 50% of max credit, or force-close at 21 DTE either way.</p>
+      <div class="rules">
+        <div>
+          <div class="label">Entry filter</div>
+          <div class="value">IVP tiers size: <b>&gt;65&rarr;1.25x, 45&ndash;65&rarr;1.0x, 30&ndash;45&rarr;0.65x, &lt;30&rarr;skip</b> (hard stop). Also requires <b>VRP = IV/HV30 &gt; 1</b>. Macro calendar (FOMC/CPI/NFP) is advisory-only in the spec &mdash; not modeled, doesn't change entries.</div>
+        </div>
+        <div>
+          <div class="label">Sizing</div>
+          <div class="value">Contracts = <b>min(5% account risk cap, 16%&times;IVP-mult Kelly margin)</b> &divide; margin-per-spread. $100,000 account, one position open at a time per symbol.</div>
+        </div>
+        <div>
+          <div class="label">Exit</div>
+          <div class="value">Close at <b>+50%</b> of max credit captured, else <b>force-close at 21 DTE</b> regardless of P&amp;L.</div>
+        </div>
+        <div>
+          <div class="label">Known gaps</div>
+          <div class="value">No real bid/ask anywhere available &mdash; priced on <b>last trade</b>. IV = <b>VIX</b> for all three (flat-skew proxy, no real per-strike surface). SPX spread width is a <b>fixed 20 points</b>, not the 1%-of-spot rule SPY/QQQ use. Hedge advisor is a flag only, no order placed.</div>
+        </div>
+      </div>
+    </header>
+
+    <section id="sec-scorecards">
+      <div class="section-head">
+        <h2>Scorecard</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <p style="text-align:left; max-width:none;">$100,000 account, sized per-trade by the rule above</p>
+          <div class="seg" id="seg-units">
+            <button data-val="dollar" class="active">$</button>
+            <button data-val="pct">%</button>
+          </div>
+        </div>
+      </div>
+      <div class="scorecards" id="scorecards"></div>
+      <p class="hist-note" style="grid-column:unset; margin-top:14px;">Three different "annualized return" bases shown above, smallest to largest: against the full $100k account (conservative, assumes the rest sits idle); against 3&times; the worst historical drawdown (a common sizing rule of thumb &mdash; the account itself would be that capital, not $100k); and against only the capital actually tied up in a trade at any moment, time-weighted (capital-efficiency ceiling, ignores that idle capital and real-world size scaling aren't free). None of these compound. The 3&times;DD and margin-based figures lean on this backtest's own worst drawdown and holding patterns holding up in the future, which a small trade count (as low as n=33-48) can't really promise.</p>
+    </section>
+
+    <section id="sec-equity">
+      <div class="section-head">
+        <h2>Cumulative P&amp;L</h2>
+        <p id="equity-sub">Running total in dollars, by trade exit date</p>
+      </div>
+      <div class="chartcard">
+        <div class="legend" id="equity-legend"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart" viewBox="0 0 1040 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-monthly">
+      <div class="section-head">
+        <h2>P&amp;L by month</h2>
+        <p>Net $ by trade exit month &mdash; only months with at least one exit shown</p>
+      </div>
+      <div class="legend" style="margin-bottom:6px;">
+        <span class="item"><span class="swatch2" style="background:var(--spy)"></span>SPY</span>
+        <span class="item"><span class="swatch2" style="background:var(--qqq)"></span>QQQ</span>
+        <span class="item"><span class="swatch2" style="background:var(--spx)"></span>SPX &mdash; 20pt fixed width, not the 1%-of-spot rule</span>
+      </div>
+      <div class="chartcard">
+        <div style="position:relative;">
+          <svg id="monthly-chart" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="monthly-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-pf-time">
+      <div class="section-head">
+        <h2>Profit factor over time</h2>
+        <p>Gross win $ &divide; gross loss $, by year and by month</p>
+      </div>
+      <div class="legend" style="margin-bottom:6px;">
+        <span class="item"><span class="swatch2" style="background:var(--spy)"></span>SPY</span>
+        <span class="item"><span class="swatch2" style="background:var(--qqq)"></span>QQQ</span>
+        <span class="item"><span class="swatch2" style="background:var(--spx)"></span>SPX</span>
+      </div>
+      <div class="chartcard">
+        <div style="font-size:12.5px; color:var(--text-3); margin-bottom:4px;">By year</div>
+        <div style="position:relative;">
+          <svg id="pf-year-chart" viewBox="0 0 1040 300" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="pf-year-tooltip"></div>
+        </div>
+      </div>
+      <div class="chartcard" style="margin-top:16px;">
+        <div style="font-size:12.5px; color:var(--text-3); margin-bottom:4px;">By month &mdash; most months carry only 0-1 trades per symbol, so this is mostly all-win or all-loss months rather than a real ratio</div>
+        <div style="position:relative;">
+          <svg id="pf-month-chart" viewBox="0 0 1040 260" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="pf-month-tooltip"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="pf-time-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-hist">
+      <div class="section-head">
+        <h2>Outcome distribution</h2>
+        <p>Per-trade P&amp;L in dollars, $500 buckets</p>
+      </div>
+      <div class="hist-grid" id="hist-grid"></div>
+    </section>
+
+    <section id="sec-ivp">
+      <div class="section-head">
+        <h2>Does the IVP sizing tier earn its keep?</h2>
+        <p>Win rate &amp; avg P&amp;L by entry IVP tier</p>
+      </div>
+      <div class="hist-grid" id="ivp-grid"></div>
+      <p class="hist-note" id="ivp-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-corr">
+      <div class="section-head">
+        <h2>Market correlation</h2>
+        <p>Monthly strategy $P&amp;L vs. that symbol's own monthly market return &amp; VIX's monthly change</p>
+      </div>
+      <div class="hist-grid" id="corr-grid"></div>
+      <p class="hist-note" id="corr-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-variants">
+      <div class="section-head">
+        <h2>Exit rule variants</h2>
+        <p>Same entries each gets, but a true sequential re-run &mdash; not the same fixed trades, since hold length changes how often a new position can open</p>
+      </div>
+      <div class="legend" style="margin-bottom:10px;">
+        <span class="item"><span class="swatch2" style="background:var(--spy)"></span>SPY</span>
+        <span class="item"><span class="swatch2" style="background:var(--qqq)"></span>QQQ</span>
+      </div>
+      <div class="hist-grid" id="variant-grid"></div>
+      <p class="hist-note" id="variant-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-width">
+      <div class="section-head">
+        <h2>Spread width variants</h2>
+        <p>Same signal/entries, same risk-cap/Kelly sizing &mdash; only the short-to-long strike gap changes</p>
+      </div>
+      <div class="legend" style="margin-bottom:6px;">
+        <span class="item"><span class="swatch2" style="background:var(--spy)"></span>SPY</span>
+        <span class="item"><span class="swatch2" style="background:var(--qqq)"></span>QQQ</span>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-3); margin:0 0 10px;">SPY/QQQ width is swept as a % of spot (current default: 1%) so it stays comparable across spot moving $290&rarr;$740 over the backtest; the starred bar is the current default.</p>
+      <div class="hist-grid" id="width-spyqqq-grid"></div>
+      <div class="legend" style="margin:18px 0 6px;">
+        <span class="item"><span class="swatch2" style="background:var(--spx)"></span>SPX</span>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-3); margin:0 0 10px;">SPX already uses a fixed point width (current default: 20pt) instead of the % rule, swept directly here.</p>
+      <div class="hist-grid" id="width-spx-grid"></div>
+      <p class="hist-note" id="width-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-multi">
+      <div class="section-head">
+        <h2>Concurrent position variants</h2>
+        <p>Currently only one position per symbol at a time &mdash; this tests relaxing that cap</p>
+      </div>
+      <div class="legend" style="margin-bottom:6px;">
+        <span class="item"><span class="swatch2" style="background:var(--spy)"></span>SPY</span>
+        <span class="item"><span class="swatch2" style="background:var(--qqq)"></span>QQQ</span>
+        <span class="item"><span class="swatch2" style="background:var(--spx)"></span>SPX</span>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-3); margin:0 0 10px;">Same signal/entries/sizing/exit rule as the 1-position baseline (&#9733;) &mdash; each NEW position is still sized independently off the same 5%-of-$100k risk cap / Kelly formula, so it does NOT shrink to account for what else is already open. "Peak margin outstanding" is the actual largest dollar amount ever tied up across all open positions at once &mdash; the real risk-exposure number, not the account's notional $100k.</p>
+      <div class="hist-grid" id="multi-grid"></div>
+      <p class="hist-note" id="multi-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-multi-ledger">
+      <div class="section-head">
+        <h2>Concurrent position ledger</h2>
+        <p>Every trade from the concurrent-position test above, across all cap levels</p>
+      </div>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-cap-multi">
+          <button data-val="all" class="active">All caps</button>
+          <button data-val="1">cap=1</button>
+          <button data-val="2">cap=2</button>
+          <button data-val="3">cap=3</button>
+          <button data-val="5">cap=5</button>
+          <button data-val="unlimited">unlimited</button>
+        </div>
+        <div class="seg" id="seg-symbol-multi">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPY">SPY</button>
+          <button data-val="QQQ">QQQ</button>
+          <button data-val="SPX">SPX</button>
+        </div>
+        <div class="seg" id="seg-reason-multi">
+          <button data-val="all" class="active">All</button>
+          <button data-val="profit_target">Profit target</button>
+          <button data-val="time_stop">Time stop</button>
+        </div>
+        <div class="seg" id="seg-outcome-multi">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note-multi"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="max_concurrent">Cap<span class="arrow">&darr;</span></th>
+                <th data-key="entry_date">Entry<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="expiry" class="num">Expiry<span class="arrow">&darr;</span></th>
+                <th data-key="short_strike" class="num">Short&nbsp;K<span class="arrow">&darr;</span></th>
+                <th data-key="long_strike" class="num">Long&nbsp;K<span class="arrow">&darr;</span></th>
+                <th data-key="entry_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+                <th data-key="contracts" class="num">Contracts<span class="arrow">&darr;</span></th>
+                <th data-key="dte_held" class="num">Held<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_total" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="exit_reason">Exit</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-multi"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-ledger">
+      <div class="section-head">
+        <h2>Trade ledger</h2>
+        <p>Every spread opened under the rule</p>
+      </div>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPY">SPY</button>
+          <button data-val="QQQ">QQQ</button>
+          <button data-val="SPX">SPX</button>
+        </div>
+        <div class="seg" id="seg-reason">
+          <button data-val="all" class="active">All</button>
+          <button data-val="profit_target">Profit target</button>
+          <button data-val="time_stop">Time stop</button>
+        </div>
+        <div class="seg" id="seg-outcome">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="entry_date">Entry<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="expiry" class="num">Expiry<span class="arrow">&darr;</span></th>
+                <th data-key="short_strike" class="num">Short&nbsp;K<span class="arrow">&darr;</span></th>
+                <th data-key="long_strike" class="num">Long&nbsp;K<span class="arrow">&darr;</span></th>
+                <th data-key="entry_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+                <th data-key="contracts" class="num">Contracts<span class="arrow">&darr;</span></th>
+                <th data-key="ivp" class="num">IVP<span class="arrow">&darr;</span></th>
+                <th data-key="dte_held" class="num">Held<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_total" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="exit_reason">Exit</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-live-ledger">
+      <div class="section-head">
+        <h2>Live trading ledger</h2>
+        <p>Real orders on an IB paper account, run forward from today &mdash; not backtest trades</p>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Signal and strike targeting still come from OWL (same rules as the backtest above); execution is a real
+        combo order on IB's paper account, with a GTC limit order resting for the +50% profit target and a
+        force-close at 21 DTE. Run via <code class="mono">trade_ivp_BS.py</code>, which stays up and polls during market hours. This section fills in
+        as trades close &mdash; it's empty until the first one does.
+      </p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-live">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPY">SPY</button>
+          <button data-val="QQQ">QQQ</button>
+          <button data-val="SPX">SPX</button>
+        </div>
+        <div class="seg" id="seg-reason-live">
+          <button data-val="all" class="active">All</button>
+          <button data-val="profit_target">Profit target</button>
+          <button data-val="time_stop">Time stop</button>
+        </div>
+        <div class="seg" id="seg-outcome-live">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note-live"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="entry_date">Entry<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="expiry" class="num">Expiry<span class="arrow">&darr;</span></th>
+                <th data-key="short_strike" class="num">Short&nbsp;K<span class="arrow">&darr;</span></th>
+                <th data-key="long_strike" class="num">Long&nbsp;K<span class="arrow">&darr;</span></th>
+                <th data-key="entry_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+                <th data-key="contracts" class="num">Contracts<span class="arrow">&darr;</span></th>
+                <th data-key="ivp" class="num">IVP<span class="arrow">&darr;</span></th>
+                <th data-key="dte_held" class="num">Held<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_total" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="exit_reason">Exit</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-live"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Backtest via OWL History Bars API (last-trade OHLCV, VIX as flat IV proxy) &middot; $100,000 account, one position per symbol at a time &middot; no real bid/ask, no real per-strike IV surface &mdash; treat returns as directional, not tradable P&amp;L.
+    </footer>
+  </div>
+</div>
+
+<script id="report-data" type="application/json">__DATA_JSON__</script>
+<script id="variant-data" type="application/json">__VARIANT_JSON__</script>
+<script id="width-data" type="application/json">__WIDTH_JSON__</script>
+<script id="multi-data" type="application/json">__MULTI_JSON__</script>
+<script id="monthly-data" type="application/json">__MONTHLY_JSON__</script>
+<script id="pf-data" type="application/json">__PF_JSON__</script>
+<script id="live-ledger-data" type="application/json">__LIVE_LEDGER_JSON__</script>
+<script id="multi-ledger-data" type="application/json">__MULTI_LEDGER_JSON__</script>
+<script id="corr-data" type="application/json">__CORR_JSON__</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('report-data').textContent);
+  const SYMBOLS = Object.keys(DATA.summaries); // e.g. ['SPY','QQQ','SPX']
+
+  const fmtPct = (v, digits=1) => (v>0?'+':'') + v.toFixed(digits) + '%';
+  const fmtDollar = (v) => (v>=0?'+$':'-$') + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const fmtDollarPlain = (v) => '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+
+  let currentUnit = 'dollar';
+  function scaledVals(s, unit){
+    return unit==='dollar'
+      ? {avg:s.avg_pnl_dollar, worst:s.worst_pnl_dollar, best:s.best_pnl_dollar, sum:s.sum_pnl_dollar}
+      : {avg:s.avg_pnl_dollar/1000, worst:s.worst_pnl_dollar/1000, best:s.best_pnl_dollar/1000, sum:s.sum_pnl_pct};
+  }
+  function fmtU(v, unit){ return unit==='dollar' ? fmtDollar(v) : fmtPct(v); }
+
+  // ---------------- Scorecards ----------------
+  const scWrap = document.getElementById('scorecards');
+  function renderScorecards(unit){
+    scWrap.innerHTML = '';
+    SYMBOLS.forEach(sym=>{
+      const s = DATA.summaries[sym];
+      const v = scaledVals(s, unit);
+      const good = v.sum >= 0;
+      const el = document.createElement('div');
+      el.className = 'scorecard';
+      el.innerHTML = `
+        <div class="sym-row">
+          <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+          <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div><div class="msub">${s.date_start} &rarr; ${s.date_end}</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${s.n_win}W / ${s.n_loss}L</div></div>
+          <div class="metric"><div class="mlabel">Profit factor</div><div class="mvalue">${s.profit_factor?s.profit_factor.toFixed(2):'—'}</div><div class="msub">${fmtDollarPlain(s.sum_win_dollar)} total win / -${fmtDollarPlain(s.sum_loss_dollar)} total loss</div></div>
+          <div class="metric"><div class="mlabel">Avg win / loss</div><div class="mvalue" style="font-size:14px;">${fmtDollarPlain(s.avg_win_dollar)} / -${fmtDollarPlain(s.avg_loss_dollar)}</div><div class="msub">avg/trade ${fmtU(unit==='dollar'?s.avg_pnl_dollar:s.avg_pnl_dollar, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Avg hold</div><div class="mvalue">${s.avg_hold.toFixed(0)}d</div><div class="msub">avg ${s.avg_contracts.toFixed(1)} contracts</div></div>
+          <div class="metric"><div class="mlabel">Annualized return</div><div class="mvalue">${fmtU(unit==='dollar'?s.annualized_dollar:s.annualized_pct, unit)}<span style="font-size:12px; font-weight:500; color:var(--text-3);">/yr</span></div><div class="msub">over ${((new Date(s.date_end)-new Date(s.date_start))/(365.25*86400000)).toFixed(1)}y, not compounded</div></div>
+          <div class="metric"><div class="mlabel">Max drawdown</div><div class="mvalue" style="color:var(--critical);">-${fmtU(unit==='dollar'?s.max_dd_dollar:s.max_dd_pct, unit).replace(/^[+-]/,'')}</div><div class="msub">Calmar (ann.ret &divide; DD): ${s.calmar_ratio?s.calmar_ratio.toFixed(2):'—'}</div></div>
+          <div class="metric"><div class="mlabel">Return on 3&times;DD capital</div><div class="mvalue">${s.annualized_pct_on_3dd!==null?fmtPct(s.annualized_pct_on_3dd):'—'}<span style="font-size:12px; font-weight:500; color:var(--text-3);">/yr</span></div><div class="msub">capital = ${fmtDollarPlain(s.capital_3dd_dollar)} (3&times; observed max DD), not $100k</div></div>
+          <div class="metric"><div class="mlabel">Return on margin deployed</div><div class="mvalue">${fmtPct(s.annualized_pct_on_margin)}<span style="font-size:12px; font-weight:500; color:var(--text-3);">/yr</span></div><div class="msub">avg capital actually in a trade: ${fmtDollarPlain(s.avg_margin_deployed_dollar)}, time-weighted</div></div>
+        </div>`;
+      scWrap.appendChild(el);
+    });
+  }
+
+  // ---------------- Equity chart ----------------
+  const legend = document.getElementById('equity-legend');
+  const svg = document.getElementById('equity-chart');
+  const W = 1040, H = 360, padL = 68, padR = 20, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  function dayToTs(d){ return new Date(d+'T00:00:00Z').getTime(); }
+  const seriesRaw = {};
+  SYMBOLS.forEach(sym=> seriesRaw[sym] = DATA.cum_series[sym]);
+  const allDates = Array.from(new Set(
+    [].concat(...SYMBOLS.map(sym=> seriesRaw[sym].map(p=>p.day)))
+  )).sort();
+  const t0 = dayToTs(allDates[0]), t1 = dayToTs(allDates[allDates.length-1]);
+  const xScale = (t) => padL + (t-t0)/(t1-t0) * plotW;
+
+  function seriesVal(p, unit){ return unit==='dollar' ? p.cum_dollar : p.cum_pct; }
+  function stepValueAt(sym, ts, unit){
+    const pts = seriesRaw[sym];
+    let v = 0;
+    for(let i=0;i<pts.length;i++){
+      if(dayToTs(pts[i].day) <= ts){ v = seriesVal(pts[i], unit); } else break;
+    }
+    return v;
+  }
+  function fmtMonth(ts){ return new Date(ts).toLocaleDateString('en-US', {month:'short', year:'2-digit', timeZone:'UTC'}); }
+  function fmtDay(d){ const dt = new Date(d+'T00:00:00Z'); return dt.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}); }
+  function fmtAxis(v, unit){ return unit==='dollar' ? ('$'+Math.round(v).toLocaleString('en-US')) : (v.toFixed(0)+'%'); }
+
+  function renderEquityChart(unit){
+    legend.innerHTML = SYMBOLS.map(sym=>`<span class="item"><span class="swatch2" style="background:var(--${sym.toLowerCase()})"></span>${sym} cumulative</span>`).join('');
+    document.getElementById('equity-sub').textContent = unit==='dollar'
+      ? 'Running total in dollars, by trade exit date'
+      : 'Running return on $100,000 account, by trade exit date';
+
+    let yMin = 0, yMax = 0;
+    SYMBOLS.forEach(sym=> seriesRaw[sym].forEach(p=>{ const v=seriesVal(p,unit); yMin=Math.min(yMin,v); yMax=Math.max(yMax,v); }));
+    const yPad = (yMax-yMin)*0.08 || 5;
+    yMin -= yPad; yMax += yPad;
+    const yS = (v) => padT + (1 - (v-yMin)/(yMax-yMin)) * plotH;
+
+    function buildPath(sym){
+      const pts = seriesRaw[sym];
+      let d = `M ${xScale(t0).toFixed(1)} ${yS(0).toFixed(1)} `;
+      let lastY = yS(0);
+      pts.forEach(p=>{
+        const x = xScale(dayToTs(p.day));
+        const y = yS(seriesVal(p, unit));
+        d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+        lastY = y;
+      });
+      d += `L ${xScale(t1).toFixed(1)} ${lastY.toFixed(1)} `;
+      return d;
+    }
+
+    let html = '';
+    const yTickCount = 5;
+    for(let i=0;i<=yTickCount;i++){
+      const v = yMin + (yMax-yMin)*i/yTickCount;
+      const y = yS(v);
+      html += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtAxis(v, unit)}</text>`;
+    }
+    const xTickCount = 7;
+    for(let i=0;i<=xTickCount;i++){
+      const t = t0 + (t1-t0)*i/xTickCount;
+      const x = xScale(t);
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yS(0).toFixed(1)}" y2="${yS(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    SYMBOLS.forEach(sym=>{
+      html += `<path d="${buildPath(sym)}" fill="none" stroke="var(--${sym.toLowerCase()})" stroke-width="2"/>`;
+    });
+    SYMBOLS.forEach(sym=>{
+      const end = seriesRaw[sym][seriesRaw[sym].length-1];
+      html += `<circle cx="${xScale(t1).toFixed(1)}" cy="${yS(seriesVal(end,unit)).toFixed(1)}" r="3.5" fill="var(--${sym.toLowerCase()})"/>`;
+    });
+    html += `<g id="crosshair" style="opacity:0;">
+      <line id="ch-line" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+      ${SYMBOLS.map(sym=>`<circle id="ch-${sym.toLowerCase()}" r="4.5" fill="var(--${sym.toLowerCase()})" stroke="var(--surface)" stroke-width="2"/>`).join('')}
+    </g>`;
+    html += `<rect id="hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+    svg.innerHTML = html;
+
+    const tooltip = document.getElementById('equity-tooltip');
+    const hitArea = document.getElementById('hit-area');
+    const chGroup = document.getElementById('crosshair');
+    const chLine = document.getElementById('ch-line');
+    const chDots = {};
+    SYMBOLS.forEach(sym=> chDots[sym] = document.getElementById(`ch-${sym.toLowerCase()}`));
+
+    hitArea.addEventListener('mousemove', (ev)=>{
+      const rect = svg.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const t = t0 + (mx-padL)/plotW * (t1-t0);
+      let nearest = allDates[0], best = Infinity;
+      allDates.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+      const nts = dayToTs(nearest);
+      const x = xScale(nts);
+      chGroup.style.opacity = 1;
+      chLine.setAttribute('x1', x); chLine.setAttribute('x2', x);
+      let rows = '';
+      SYMBOLS.forEach(sym=>{
+        const v = stepValueAt(sym, nts, unit);
+        chDots[sym].setAttribute('cx', x); chDots[sym].setAttribute('cy', yS(v));
+        rows += `<div class="t-row"><span class="k"><span class="dot" style="background:var(--${sym.toLowerCase()})"></span>${sym}</span><span class="v">${fmtU(v, unit)}</span></div>`;
+      });
+      tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>` + rows;
+      const leftPx = (x/W)*rect.width;
+      tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-160) + 'px';
+      tooltip.style.top = '6px';
+      tooltip.classList.add('show');
+    });
+    hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity = 0; tooltip.classList.remove('show'); });
+  }
+
+  renderScorecards(currentUnit);
+  renderEquityChart(currentUnit);
+  document.querySelectorAll('#seg-units button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentUnit = btn.dataset.val;
+      renderScorecards(currentUnit);
+      renderEquityChart(currentUnit);
+    });
+  });
+
+  // ---------------- P&L by month ----------------
+  const MONTHLY = JSON.parse(document.getElementById('monthly-data').textContent);
+  const monthlySvg = document.getElementById('monthly-chart');
+  const months = MONTHLY.months;
+
+  function fmtMonth2(m){
+    const [y,mo] = m.split('-');
+    return new Date(Number(y), Number(mo)-1, 1).toLocaleDateString('en-US',{month:'short', year:'2-digit'});
+  }
+
+  function renderMonthlyChart(){
+    const W2 = 1040, H2 = 380, padL2 = 68, padR2 = 16, padT2 = 16, padB2 = 34;
+    const pw = W2 - padL2 - padR2, ph = H2 - padT2 - padB2;
+    const n = months.length;
+    const slot = pw / n;
+    const barW = Math.max(1.5, slot * (SYMBOLS.length>=3 ? 0.24 : 0.36));
+
+    const nSym = SYMBOLS.length;
+    const groupW = barW * nSym + (nSym - 1) * 1;
+
+    let vMax = 0;
+    MONTHLY.data.forEach(row=>{
+      SYMBOLS.forEach(sym=> vMax = Math.max(vMax, Math.abs((row[sym]&&row[sym].sum_pnl)||0)));
+    });
+    vMax = vMax * 1.15 || 1;
+    const yZero = padT2 + ph/2;
+    const yScaleM = (v) => yZero - (v/vMax) * (ph/2);
+
+    let html = '';
+    const yTicks = 4;
+    for(let i=-yTicks/2;i<=yTicks/2;i++){
+      const v = vMax*(i/(yTicks/2));
+      const y = yScaleM(v);
+      html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL2-8}" y="${(y+3).toFixed(1)}" text-anchor="end">$${Math.round(v).toLocaleString('en-US')}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL2}" x2="${W2-padR2}" y1="${yZero.toFixed(1)}" y2="${yZero.toFixed(1)}"/>`;
+
+    MONTHLY.data.forEach((row,i)=>{
+      const cx = padL2 + i*slot + slot/2;
+      SYMBOLS.forEach((sym,si)=>{
+        const r = row[sym] || {n:0, sum_pnl:0, win_rate:0};
+        if(!r.n) return;
+        const v = r.sum_pnl||0;
+        const y = yScaleM(v);
+        const x = cx - groupW/2 + si*(barW+1);
+        html += `<g class="bar-hover" data-month="${row.month}" data-sym="${sym}" data-val="${v}" data-n="${r.n}" data-win="${(r.win_rate*100).toFixed(0)}">
+          <rect class="bar-rect" x="${x.toFixed(1)}" y="${Math.min(y,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-y).toFixed(1)}" fill="var(--${sym.toLowerCase()})" rx="2"/>
+          <rect x="${x.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+        </g>`;
+      });
+      if(i%4===0){
+        html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">${fmtMonth2(row.month)}</text>`;
+      }
+    });
+
+    monthlySvg.innerHTML = html;
+    const tip = document.getElementById('monthly-tooltip');
+    monthlySvg.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        const v = parseFloat(g.dataset.val);
+        tip.innerHTML = `<div class="t-day">${fmtMonth2(g.dataset.month)} &middot; ${g.dataset.sym}</div>
+          <div class="t-row"><span class="k">net</span><span class="v">${(v>=0?'+$':'-$')+Math.round(Math.abs(v)).toLocaleString('en-US')}</span></div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${g.dataset.n}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${g.dataset.win}%</span></div>`;
+        const rect = monthlySvg.getBoundingClientRect();
+        const scaleX = W2/rect.width;
+        const bx = g.querySelector('rect').getBBox().x / scaleX;
+        tip.style.left = Math.min(Math.max(bx-60,0), rect.width-160)+'px';
+        tip.style.top = '6px';
+        tip.classList.add('show');
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+  renderMonthlyChart();
+
+  const monthlyNoteParts = SYMBOLS.map(sym=>{
+    const rows = MONTHLY.data.filter(r=> r[sym] && r[sym].n);
+    if(!rows.length) return `${sym}: no exits yet`;
+    const best = rows.reduce((b,r)=> r[sym].sum_pnl>b[sym].sum_pnl?r:b, rows[0]);
+    const worst = rows.reduce((w,r)=> r[sym].sum_pnl<w[sym].sum_pnl?r:w, rows[0]);
+    return `${sym}: best month ${fmtMonth2(best.month)} (+$${Math.round(best[sym].sum_pnl).toLocaleString('en-US')}), worst ${fmtMonth2(worst.month)} ($${Math.round(worst[sym].sum_pnl).toLocaleString('en-US')})`;
+  });
+  document.getElementById('monthly-note').textContent =
+    monthlyNoteParts.join('. ') + '. ' +
+    `Hover a bar for that month's trade count and win rate. Most months have at most one exit per symbol, since positions run ~2-3 weeks and only one is open at a time.`;
+
+  // ---------------- Profit factor over time ----------------
+  const PF = JSON.parse(document.getElementById('pf-data').textContent);
+
+  function pfCapped(row, cap){
+    if(row.kind==='all_wins') return cap;
+    if(row.kind==='all_losses' || row.kind==='empty') return 0;
+    return Math.min(row.pf, cap);
+  }
+  function pfLabel(row){
+    if(row.kind==='all_wins') return `all wins (${row.n_win}/${row.n_win})`;
+    if(row.kind==='all_losses') return `all losses (0/${row.n_loss})`;
+    if(row.kind==='empty') return 'no trades';
+    return `${row.pf.toFixed(2)} (${row.n_win}W/${row.n_loss}L)`;
+  }
+
+  function renderPfYearChart(){
+    const years = Array.from(new Set([].concat(...SYMBOLS.map(s=>PF.yearly[s].map(r=>r.year))))).sort();
+    const svgEl = document.getElementById('pf-year-chart');
+    const W2 = 1040, H2 = 300, padL2 = 50, padR2 = 16, padT2 = 16, padB2 = 36;
+    const pw = W2-padL2-padR2, ph = H2-padT2-padB2;
+    const n = years.length;
+    const slot = pw/n;
+    const nSym = SYMBOLS.length;
+    const barW = Math.max(3, slot*0.24);
+    const groupW = barW*nSym + (nSym-1)*2;
+
+    const CAP = 10;
+    let html = '';
+    const yTicks = [0, CAP/2, CAP];
+    yTicks.forEach(v=>{
+      const y = padT2 + (1-v/CAP)*ph;
+      html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL2-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${v===CAP?CAP+'+':v}</text>`;
+    });
+    html += `<line class="axisline" x1="${padL2}" x2="${W2-padR2}" y1="${padT2+ph}" y2="${padT2+ph}"/>`;
+    html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${(padT2+(1-1/CAP)*ph).toFixed(1)}" y2="${(padT2+(1-1/CAP)*ph).toFixed(1)}" stroke-dasharray="3,3"/>`;
+
+    years.forEach((yr,i)=>{
+      const cx = padL2 + i*slot + slot/2;
+      SYMBOLS.forEach((sym,si)=>{
+        const row = PF.yearly[sym].find(r=>r.year===yr);
+        if(!row) return;
+        const v = pfCapped(row, CAP);
+        const y = padT2 + (1-v/CAP)*ph;
+        const x = cx - groupW/2 + si*(barW+2);
+        html += `<g class="bar-hover" data-sym="${sym}" data-year="${yr}" data-label="${pfLabel(row)}" data-sum="${row.sum_pnl.toFixed(0)}">
+          <rect class="bar-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(padT2+ph-y).toFixed(1)}" rx="2" fill="var(--${sym.toLowerCase()})" opacity="${row.kind==='normal'?0.85:0.45}"/>
+          <rect x="${x.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+        </g>`;
+      });
+      html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">${yr}</text>`;
+    });
+    svgEl.innerHTML = html;
+    wireBarTooltips(svgEl, document.getElementById('pf-year-tooltip'), (g)=>
+      `<div class="t-day">${g.dataset.sym} &middot; ${g.dataset.year}</div>
+       <div class="t-row"><span class="k">profit factor</span><span class="v">${g.dataset.label}</span></div>
+       <div class="t-row"><span class="k">net</span><span class="v">$${g.dataset.sum}</span></div>`
+    );
+  }
+
+  function renderPfMonthChart(){
+    const months = Array.from(new Set([].concat(...SYMBOLS.map(s=>PF.monthly[s].map(r=>r.month))))).sort();
+    const svgEl = document.getElementById('pf-month-chart');
+    const W2 = 1040, H2 = 260, padL2 = 50, padR2 = 16, padT2 = 16, padB2 = 34;
+    const pw = W2-padL2-padR2, ph = H2-padT2-padB2;
+    const n = months.length;
+    const slot = pw/n;
+    const CAP = 10;
+
+    let html = '';
+    const yTicks = [0, CAP/2, CAP];
+    yTicks.forEach(v=>{
+      const y = padT2 + (1-v/CAP)*ph;
+      html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL2-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${v===CAP?CAP+'+':v}</text>`;
+    });
+    html += `<line class="axisline" x1="${padL2}" x2="${W2-padR2}" y1="${padT2+ph}" y2="${padT2+ph}"/>`;
+    html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${(padT2+(1-1/CAP)*ph).toFixed(1)}" y2="${(padT2+(1-1/CAP)*ph).toFixed(1)}" stroke-dasharray="3,3"/>`;
+
+    months.forEach((mo,i)=>{
+      const cx = padL2 + i*slot + slot/2;
+      SYMBOLS.forEach((sym,si)=>{
+        const row = PF.monthly[sym].find(r=>r.month===mo);
+        if(!row) return;
+        const v = pfCapped(row, CAP);
+        const y = padT2 + (1-v/CAP)*ph;
+        const dx = cx + (si - (SYMBOLS.length-1)/2) * 6;
+        html += `<circle class="bar-hover" data-sym="${sym}" data-month="${mo}" data-label="${pfLabel(row)}" data-sum="${row.sum_pnl.toFixed(0)}"
+          cx="${dx.toFixed(1)}" cy="${y.toFixed(1)}" r="${row.kind==='normal'?3.2:2.2}" fill="var(--${sym.toLowerCase()})" opacity="${row.kind==='normal'?0.95:0.4}"/>`;
+      });
+      if(i%4===0){
+        html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">${fmtMonth2(mo)}</text>`;
+      }
+    });
+    svgEl.innerHTML = html;
+    wireBarTooltips(svgEl, document.getElementById('pf-month-tooltip'), (g)=>
+      `<div class="t-day">${g.dataset.sym} &middot; ${fmtMonth2(g.dataset.month)}</div>
+       <div class="t-row"><span class="k">profit factor</span><span class="v">${g.dataset.label}</span></div>
+       <div class="t-row"><span class="k">net</span><span class="v">$${g.dataset.sum}</span></div>`
+    );
+  }
+
+  function wireBarTooltips(svgEl, tip, buildHtml){
+    svgEl.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        tip.innerHTML = buildHtml(g);
+        tip.style.left = '8px'; tip.style.top = '6px';
+        tip.classList.add('show');
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+
+  renderPfYearChart();
+  renderPfMonthChart();
+  document.getElementById('pf-time-note').textContent =
+    `Faint bars/dots are degenerate months or years with zero losses (shown pinned at the 10+ cap) or zero wins (pinned at 0) — not a real ratio, just not enough trades to divide by. `+
+    `Solid ones have both a win and a loss in that period, so the ratio actually means something. The yearly view is the one worth trusting; monthly profit factor mostly isn't meaningful at 0-1 trades per symbol per month.`;
+
+  // ---------------- Outcome distribution ----------------
+  const histGrid = document.getElementById('hist-grid');
+  const bins = DATA.hist.bins;
+  const binWidth = 500;
+  const maxCount = Math.max(...[].concat(...SYMBOLS.map(s=>DATA.hist.counts[s])), 1);
+
+  function renderHist(sym){
+    const counts = DATA.hist.counts[sym];
+    const hw = 460, hh = 260, hpL = 40, hpR = 14, hpT = 14, hpB = 40;
+    const pw = hw - hpL - hpR, ph = hh - hpT - hpB;
+    const n = bins.length;
+    const bw = pw / n;
+    const yMax = Math.ceil(maxCount/5)*5 || 5;
+    const yS = (c) => hpT + (1 - c/yMax) * ph;
+    let html = '';
+    [0, Math.round(yMax/2), yMax].forEach(c=>{
+      const y = yS(c);
+      html += `<line class="gridline" x1="${hpL}" x2="${hw-hpR}" y1="${y}" y2="${y}"/>`;
+      html += `<text class="axis-label" x="${hpL-7}" y="${y+3}" text-anchor="end">${c}</text>`;
+    });
+    counts.forEach((c,i)=>{
+      const x = hpL + i*bw + 2;
+      const barW = bw - 4;
+      const y = yS(c);
+      const lo = parseInt(bins[i]), hi = lo + binWidth;
+      const zeroIdx = bins.findIndex(b=>parseInt(b)===0 || (parseInt(b)<0 && parseInt(b)+binWidth>0));
+      const color = lo < 0 ? 'var(--critical)' : 'var(--good)';
+      html += `<g class="bar-hover" data-label="\$${lo} to \$${hi}" data-count="${c}">
+        <rect class="bar-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(hh-hpB-y).toFixed(1)}" rx="3" fill="${color}" opacity="0.78"/>
+        <rect x="${x.toFixed(1)}" y="${hpT}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      if(i%2===0){
+        html += `<text class="axis-label" x="${(x+barW/2).toFixed(1)}" y="${hh-hpB+16}" text-anchor="middle">${lo>=0?'+':''}${lo}</text>`;
+      }
+    });
+    html += `<line class="axisline" x1="${hpL}" x2="${hw-hpR}" y1="${hh-hpB}" y2="${hh-hpB}"/>`;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend"><span class="item"><span class="swatch2" style="background:var(--${sym.toLowerCase()})"></span>${sym} &middot; ${DATA.summaries[sym].n} trades</span></div>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${hw} ${hh}" style="width:100%; height:auto; display:block;">${html}</svg>
+        <div class="tooltip hist-tip"></div>
+      </div>`;
+    histGrid.appendChild(wrap);
+    const tip = wrap.querySelector('.hist-tip');
+    wrap.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        tip.innerHTML = `<div class="t-day">${g.dataset.label}</div><div class="t-row"><span class="k">trades</span><span class="v">${g.dataset.count}</span></div>`;
+        tip.classList.add('show'); tip.style.left='8px'; tip.style.top='8px';
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+  SYMBOLS.forEach(renderHist);
+
+  // ---------------- IVP tier breakdown ----------------
+  const ivpGrid = document.getElementById('ivp-grid');
+  const tierOrder = ['30-45','45-65','>65'];
+  const tierLabel = {'30-45':'30–45 (0.65x)', '45-65':'45–65 (1.0x)', '>65':'>65 (1.25x)'};
+
+  function renderIvpChart(sym){
+    const stats = DATA.ivp_tier_stats[sym];
+    const hw = 460, hh = 260, hpL = 44, hpR = 14, hpT = 14, hpB = 40;
+    const pw = hw - hpL - hpR, ph = hh - hpT - hpB;
+    const n = tierOrder.length;
+    const slot = pw / n;
+    const barW = slot * 0.5;
+    const vals = tierOrder.map(t=> stats[t] ? stats[t].avg_pnl : 0);
+    const vMax = Math.max(...vals.map(Math.abs), 1) * 1.25;
+    const yZero = hpT + ph/2;
+    const yS = (v) => yZero - (v/vMax) * (ph/2);
+    let html = '';
+    [-vMax/1.25, 0, vMax/1.25].forEach(v=>{
+      const y = yS(v);
+      html += `<line class="gridline" x1="${hpL}" x2="${hw-hpR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${hpL-7}" y="${y+3}" text-anchor="end">$${Math.round(v)}</text>`;
+    });
+    html += `<line class="axisline" x1="${hpL}" x2="${hw-hpR}" y1="${yZero.toFixed(1)}" y2="${yZero.toFixed(1)}"/>`;
+    tierOrder.forEach((t,i)=>{
+      const cx = hpL + i*slot + slot/2;
+      const v = vals[i];
+      const y = yS(v);
+      const n_t = stats[t] ? stats[t].n : 0;
+      const win_t = stats[t] ? (stats[t].win_rate*100).toFixed(0) : '0';
+      html += `<g class="bar-hover" data-label="${tierLabel[t]}" data-n="${n_t}" data-win="${win_t}" data-avg="${v.toFixed(0)}">
+        <rect class="bar-rect" x="${(cx-barW/2).toFixed(1)}" y="${Math.min(y,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-y).toFixed(1)}" rx="3" fill="var(--${sym.toLowerCase()})" opacity="0.85"/>
+        <rect x="${(cx-slot/2).toFixed(1)}" y="${hpT}" width="${slot.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${hh-hpB+16}" text-anchor="middle">${t}</text>`;
+      html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${hh-hpB+28}" text-anchor="middle">n=${n_t}</text>`;
+    });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend"><span class="item"><span class="swatch2" style="background:var(--${sym.toLowerCase()})"></span>${sym} &middot; avg P&amp;L per trade by IVP tier</span></div>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${hw} ${hh}" style="width:100%; height:auto; display:block;">${html}</svg>
+        <div class="tooltip ivp-tip"></div>
+      </div>`;
+    ivpGrid.appendChild(wrap);
+    const tip = wrap.querySelector('.ivp-tip');
+    wrap.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        tip.innerHTML = `<div class="t-day">IVP ${g.dataset.label}</div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${g.dataset.n}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${g.dataset.win}%</span></div>
+          <div class="t-row"><span class="k">avg P&amp;L</span><span class="v">$${g.dataset.avg}</span></div>`;
+        tip.classList.add('show'); tip.style.left='8px'; tip.style.top='8px';
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+  SYMBOLS.forEach(renderIvpChart);
+  const tierBestBySymbol = SYMBOLS.map(sym=>{
+    const tiers = DATA.ivp_tier_stats[sym];
+    const best = Object.entries(tiers).reduce((b,kv)=> kv[1].avg_pnl>b[1].avg_pnl?kv:b);
+    return {sym, tier: best[0]};
+  });
+  const agreeWithSizing = tierBestBySymbol.filter(t=>t.tier==='>65').map(t=>t.sym);
+  const disagreeWithSizing = tierBestBySymbol.filter(t=>t.tier!=='>65');
+  document.getElementById('ivp-note').textContent =
+    `The >65 tier gets the biggest size multiplier (1.25x) on the theory that high IV percentile is the best time to sell premium. That holds up for ${agreeWithSizing.join(' and ')||'none of these'} — it's their best-performing tier by avg P&L too, so sizing and edge point the same way. `+
+    (disagreeWithSizing.length
+      ? `${disagreeWithSizing.map(t=>`${t.sym}'s best tier is actually ${t.tier}`).join(', ')} — sizing is heaviest where the edge isn't strongest there.`
+      : '');
+
+  // ---------------- Market correlation ----------------
+  const CORR = JSON.parse(document.getElementById('corr-data').textContent);
+  const corrGrid = document.getElementById('corr-grid');
+
+  function fmtCorr(v){ return (v>=0?'+':'') + v.toFixed(3); }
+  function corrColor(v){ return Math.abs(v) < 0.2 ? 'var(--text-2)' : (v>0 ? 'var(--good)' : 'var(--critical)'); }
+
+  SYMBOLS.forEach(sym=>{
+    const c = CORR[sym];
+    if(!c) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend"><span class="item"><span class="swatch2" style="background:var(--${sym.toLowerCase()})"></span>${sym} &middot; ${c.n_months} months with both series</span></div>
+      <div class="metric-grid" style="margin-top:10px;">
+        <div class="metric"><div class="mlabel">Corr vs own market ret.</div><div class="mvalue" style="color:${corrColor(c.corr_market_return)}">${fmtCorr(c.corr_market_return)}</div></div>
+        <div class="metric"><div class="mlabel">Corr vs |market ret.|</div><div class="mvalue" style="color:${corrColor(c.corr_abs_market_return)}">${fmtCorr(c.corr_abs_market_return)}</div></div>
+        <div class="metric"><div class="mlabel">Corr vs VIX &Delta;</div><div class="mvalue" style="color:${corrColor(c.corr_vix_change)}">${fmtCorr(c.corr_vix_change)}</div></div>
+        <div class="metric"><div class="mlabel">Down-month win rate</div><div class="mvalue">${c.down_months_win_rate!==null?(c.down_months_win_rate*100).toFixed(0)+'%':'—'}</div><div class="msub">n=${c.down_months_n}</div></div>
+        <div class="metric"><div class="mlabel">Down-month avg P&amp;L</div><div class="mvalue" style="color:${c.down_months_avg_pnl>=0?'var(--good)':'var(--critical)'}">${c.down_months_avg_pnl!==null?fmtDollar(c.down_months_avg_pnl):'—'}</div></div>
+      </div>`;
+    corrGrid.appendChild(wrap);
+  });
+
+  document.getElementById('corr-note').textContent =
+    `All three symbols show a positive (not market-neutral) correlation between the strategy's monthly $P&L and that symbol's own monthly market return — selling puts is a net-bullish-delta trade, so it does better when the market does better. SPY/SPX also show a negative correlation to VIX's monthly change (a vol spike hurts short-premium positions, as expected); QQQ's is close to zero, likely just noise at this sample size. All three still average a net-positive P&L in down months, but QQQ's down-month win rate (35%) is much lower than SPY/SPX (67% each) — its down-month profitability leans on a few large winners rather than consistency.`;
+
+  // ---------------- Exit rule variants ----------------
+  const VARIANT = JSON.parse(document.getElementById('variant-data').textContent);
+  const variantGrid = document.getElementById('variant-grid');
+  const variantOrder = ['baseline','profit_only','time_only','hold_to_exp'];
+  const variantLabel = {
+    baseline: 'Both rules', profit_only: 'Profit only', time_only: 'Time only', hold_to_exp: 'Hold to exp.'
+  };
+
+  function renderVariantChart(metricKey, title, fmt){
+    const hw = 460, hh = 260, hpL = 48, hpR = 14, hpT = 16, hpB = 44;
+    const pw = hw - hpL - hpR, ph = hh - hpT - hpB;
+    const n = variantOrder.length;
+    const slot = pw / n;
+    const barW = slot * 0.32;
+
+    let vMax = 0;
+    variantOrder.forEach(v=>{
+      ['SPY','QQQ'].forEach(sym=>{
+        const val = VARIANT[v][sym][metricKey];
+        if(val!==null) vMax = Math.max(vMax, Math.abs(val));
+      });
+    });
+    vMax *= 1.15;
+    const yS = (val) => hpT + (1 - val/vMax) * ph;
+
+    let html = '';
+    [0, vMax/2, vMax].forEach(val=>{
+      const y = yS(val);
+      html += `<line class="gridline" x1="${hpL}" x2="${hw-hpR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${hpL-7}" y="${y+3}" text-anchor="end">${fmt(val)}</text>`;
+    });
+    html += `<line class="axisline" x1="${hpL}" x2="${hw-hpR}" y1="${(hh-hpB)}" y2="${(hh-hpB)}"/>`;
+
+    variantOrder.forEach((v,i)=>{
+      const cx = hpL + i*slot + slot/2;
+      ['SPY','QQQ'].forEach((sym,si)=>{
+        const val = VARIANT[v][sym][metricKey];
+        const x = cx + (si===0 ? -barW-1 : 1);
+        const y = yS(val||0);
+        const stat = VARIANT[v][sym];
+        html += `<g class="bar-hover" data-variant="${v}" data-sym="${sym}" data-val="${val}" data-n="${stat.n}" data-win="${(stat.win_rate*100).toFixed(0)}">
+          <rect class="bar-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(hh-hpB-y).toFixed(1)}" rx="3" fill="var(--${sym.toLowerCase()})" opacity="0.85"/>
+          <rect x="${x.toFixed(1)}" y="${hpT}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+        </g>`;
+      });
+      html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${hh-hpB+16}" text-anchor="middle">${variantLabel[v]}</text>`;
+    });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend"><span class="item" style="color:var(--text-3);">${title}</span></div>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${hw} ${hh}" style="width:100%; height:auto; display:block;">${html}</svg>
+        <div class="tooltip variant-tip"></div>
+      </div>`;
+    variantGrid.appendChild(wrap);
+    const tip = wrap.querySelector('.variant-tip');
+    wrap.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        tip.innerHTML = `<div class="t-day">${g.dataset.sym} &middot; ${variantLabel[g.dataset.variant]}</div>
+          <div class="t-row"><span class="k">${title}</span><span class="v">${fmt(parseFloat(g.dataset.val))}</span></div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${g.dataset.n}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${g.dataset.win}%</span></div>`;
+        tip.classList.add('show'); tip.style.left='8px'; tip.style.top='8px';
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+  renderVariantChart('win_rate', 'Win rate', v=>(v*100).toFixed(0)+'%');
+  renderVariantChart('profit_factor', 'Profit factor', v=>v.toFixed(2));
+  renderVariantChart('sum_pnl', 'Net $ (true trade count)', v=>'$'+Math.round(v).toLocaleString('en-US'));
+
+  document.getElementById('variant-note').textContent =
+    `Trade counts fall sharply for the longer-hold variants (SPY ${VARIANT.baseline.SPY.n}→${VARIANT.hold_to_exp.SPY.n}, QQQ ${VARIANT.baseline.QQQ.n}→${VARIANT.hold_to_exp.QQQ.n} for hold-to-expiration) because a position has to close before a new one can open, and avg hold roughly triples (~17d → ~43d). `+
+    `That's why "hold to expiration" looks strong per-trade but loses on total $ — fewer compounding opportunities in the same calendar window. Net result: the baseline (both rules) is still best for SPY; QQQ genuinely does better dropping the 21-DTE cap (profit-target-only), even after this correction.`;
+
+  // ---------------- Spread width variants ----------------
+  const WIDTH = JSON.parse(document.getElementById('width-data').textContent);
+
+  function renderWidthChart(container, categories, series, metricKey, title, fmt, baselineVal, labelFn){
+    const hw = 460, hh = 260, hpL = 52, hpR = 14, hpT = 16, hpB = 44;
+    const pw = hw - hpL - hpR, ph = hh - hpT - hpB;
+    const n = categories.length;
+    const slot = pw / n;
+    const nSeries = series.length;
+    const barW = (slot * 0.62) / nSeries;
+
+    let vMax = 0;
+    series.forEach(s=>{
+      s.data.forEach(stat=>{
+        if(stat && stat[metricKey]!==null && isFinite(stat[metricKey])) vMax = Math.max(vMax, Math.abs(stat[metricKey]));
+      });
+    });
+    vMax = vMax * 1.15 || 1;
+    const yS = (val) => hpT + (1 - val/vMax) * ph;
+
+    let html = '';
+    [0, vMax/2, vMax].forEach(val=>{
+      const y = yS(val);
+      html += `<line class="gridline" x1="${hpL}" x2="${hw-hpR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${hpL-7}" y="${y+3}" text-anchor="end">${fmt(val)}</text>`;
+    });
+    html += `<line class="axisline" x1="${hpL}" x2="${hw-hpR}" y1="${(hh-hpB)}" y2="${(hh-hpB)}"/>`;
+
+    categories.forEach((cat,i)=>{
+      const cx = hpL + i*slot + slot/2;
+      const isBaseline = Math.abs(cat - baselineVal) < 1e-9;
+      series.forEach((s,si)=>{
+        const stat = s.data[i];
+        const val = (stat && isFinite(stat[metricKey])) ? stat[metricKey] : 0;
+        const x = cx - (nSeries*barW)/2 + si*barW;
+        const y = yS(val);
+        html += `<g class="bar-hover" data-sym="${s.sym}" data-cat="${labelFn(cat)}" data-val="${stat&&isFinite(stat[metricKey])?stat[metricKey]:''}" data-n="${stat?stat.n:0}" data-win="${stat&&stat.win_rate!==null?(stat.win_rate*100).toFixed(0):'—'}">
+          <rect class="bar-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(hh-hpB-y).toFixed(1)}" rx="3" fill="var(--${s.sym.toLowerCase()})" opacity="0.85"/>
+          <rect x="${x.toFixed(1)}" y="${hpT}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+        </g>`;
+      });
+      html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${hh-hpB+16}" text-anchor="middle"${isBaseline?' font-weight="700"':''}>${labelFn(cat)}${isBaseline?' ★':''}</text>`;
+    });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend"><span class="item" style="color:var(--text-3);">${title}</span></div>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${hw} ${hh}" style="width:100%; height:auto; display:block;">${html}</svg>
+        <div class="tooltip width-tip"></div>
+      </div>`;
+    container.appendChild(wrap);
+    const tip = wrap.querySelector('.width-tip');
+    wrap.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        const valText = g.dataset.val==='' ? 'no trades' : fmt(parseFloat(g.dataset.val));
+        tip.innerHTML = `<div class="t-day">${g.dataset.sym} &middot; width ${g.dataset.cat}</div>
+          <div class="t-row"><span class="k">${title}</span><span class="v">${valText}</span></div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${g.dataset.n}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${g.dataset.win}%</span></div>`;
+        tip.classList.add('show'); tip.style.left='8px'; tip.style.top='8px';
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+
+  const pctLabel = (v) => (v*100).toFixed(2).replace(/\.?0+$/,'')+'%';
+  const ptLabel = (v) => v+'pt';
+
+  const spyQqqGrid = document.getElementById('width-spyqqq-grid');
+  const spyQqqCats = WIDTH.SPY.map(s=>s.width_param);
+  const spyQqqSeries = [{sym:'SPY', data:WIDTH.SPY}, {sym:'QQQ', data:WIDTH.QQQ}];
+  renderWidthChart(spyQqqGrid, spyQqqCats, spyQqqSeries, 'win_rate', 'Win rate', v=>(v*100).toFixed(0)+'%', 0.01, pctLabel);
+  renderWidthChart(spyQqqGrid, spyQqqCats, spyQqqSeries, 'profit_factor', 'Profit factor', v=>v.toFixed(2), 0.01, pctLabel);
+  renderWidthChart(spyQqqGrid, spyQqqCats, spyQqqSeries, 'sum_pnl', 'Net $', v=>'$'+Math.round(v).toLocaleString('en-US'), 0.01, pctLabel);
+
+  const spxGrid = document.getElementById('width-spx-grid');
+  const spxCats = WIDTH.SPX.map(s=>s.width_param);
+  const spxSeries = [{sym:'SPX', data:WIDTH.SPX}];
+  renderWidthChart(spxGrid, spxCats, spxSeries, 'win_rate', 'Win rate', v=>(v*100).toFixed(0)+'%', 20, ptLabel);
+  renderWidthChart(spxGrid, spxCats, spxSeries, 'profit_factor', 'Profit factor', v=>v.toFixed(2), 20, ptLabel);
+  renderWidthChart(spxGrid, spxCats, spxSeries, 'sum_pnl', 'Net $', v=>'$'+Math.round(v).toLocaleString('en-US'), 20, ptLabel);
+
+  function bestByPF(arr, cats){
+    let best = null;
+    arr.forEach((s,i)=>{
+      if(s && s.n>0 && isFinite(s.profit_factor) && (best===null || s.profit_factor>best.val)){
+        best = {idx:i, val:s.profit_factor, cat:cats[i]};
+      }
+    });
+    return best;
+  }
+  const spyBest = bestByPF(WIDTH.SPY, spyQqqCats);
+  const qqqBest = bestByPF(WIDTH.QQQ, spyQqqCats);
+  const spxBest = bestByPF(WIDTH.SPX, spxCats);
+
+  document.getElementById('width-note').textContent =
+    `Best profit factor by width: SPY ${pctLabel(spyBest.cat)} (pf=${spyBest.val.toFixed(2)}), QQQ ${pctLabel(qqqBest.cat)} (pf=${qqqBest.val.toFixed(2)}), SPX ${ptLabel(spxBest.cat)} (pf=${spxBest.val.toFixed(2)}). `+
+    `SPY and SPX both land close to their current defaults (1% / 20pt) — narrower spreads mostly just add contracts (max loss per spread shrinks, so sizing scales up) without a cleaner edge, and much wider ones start eating into the credit's cushion. QQQ's profit factor keeps climbing a little past 1% before turning over, so there may be modest room there. Trade counts thin out at the edges (as low as 26-39 per bucket) — treat this as directional, not precise.`;
+
+  // ---------------- Concurrent position variants ----------------
+  const MULTI = JSON.parse(document.getElementById('multi-data').textContent);
+  const multiGrid = document.getElementById('multi-grid');
+  const multiCats = MULTI.SPY.map(s=>s.max_concurrent);
+  const multiSeries = [{sym:'SPY', data:MULTI.SPY}, {sym:'QQQ', data:MULTI.QQQ}, {sym:'SPX', data:MULTI.SPX}];
+  const capLabel = (v) => v===null ? '∞' : String(v);
+
+  renderWidthChart(multiGrid, multiCats, multiSeries, 'profit_factor', 'Profit factor', v=>v.toFixed(2), 1, capLabel);
+  renderWidthChart(multiGrid, multiCats, multiSeries, 'sum_pnl', 'Net $', v=>'$'+Math.round(v).toLocaleString('en-US'), 1, capLabel);
+  renderWidthChart(multiGrid, multiCats, multiSeries, 'max_margin', 'Peak margin outstanding', v=>'$'+Math.round(v).toLocaleString('en-US'), 1, capLabel);
+  renderWidthChart(multiGrid, multiCats, multiSeries, 'annualized_pct_on_peak_margin', 'Annualized return on peak margin', v=>v.toFixed(0)+'%', 1, capLabel);
+  renderWidthChart(multiGrid, multiCats, multiSeries, 'max_dd_dollar', 'Max drawdown', v=>'$'+Math.round(v).toLocaleString('en-US'), 1, capLabel);
+  renderWidthChart(multiGrid, multiCats, multiSeries, 'calmar_ratio', 'Calmar (ann.ret &divide; DD, on $100k)', v=>v.toFixed(2), 1, capLabel);
+
+  const multiBaseline = Object.fromEntries(['SPY','QQQ','SPX'].map(sym=>[sym, MULTI[sym][0]]));
+  const multiBest = Object.fromEntries(['SPY','QQQ','SPX'].map(sym=>{
+    let best = null;
+    MULTI[sym].forEach(s=>{ if(s.annualized_pct_on_peak_margin!==null && (best===null || s.annualized_pct_on_peak_margin>best.v)) best = {cap:s.max_concurrent, v:s.annualized_pct_on_peak_margin}; });
+    return [sym, best];
+  }));
+  document.getElementById('multi-note').textContent =
+    `Total $ scales up with more concurrent positions for all three (as expected — more capital at risk), but capital EFFICIENCY (return on peak margin actually deployed) tells a different story: SPY and QQQ peak right at the 1-position baseline (${multiBaseline.SPY.annualized_pct_on_peak_margin.toFixed(0)}% / ${multiBaseline.QQQ.annualized_pct_on_peak_margin.toFixed(0)}%/yr) and decline monotonically as more positions stack, meaning the marginal position added is lower quality than the first. SPX is the exception — its efficiency peaks at cap=${multiBest.SPX.cap} (${multiBest.SPX.v.toFixed(0)}%/yr) before falling off at higher caps. The real constraint in practice is peak margin outstanding, not profit factor: at unlimited stacking SPY alone can tie up over $75,000 of a $100,000 account at once — running all three symbols unconstrained simultaneously could plausibly exceed total account capital. Max drawdown grows with every cap step for all three (SPY $${Math.round(multiBaseline.SPY.max_dd_dollar).toLocaleString('en-US')}→$${Math.round(MULTI.SPY[MULTI.SPY.length-1].max_dd_dollar).toLocaleString('en-US')} baseline→unlimited), but Calmar ratio (return ÷ drawdown) tells the same efficiency story as margin return: SPY's Calmar roughly halves past cap=3, QQQ stays fairly flat near 1.0 throughout, and SPX's Calmar actually improves through cap=3-5 before easing off at unlimited. Caps of 2-3 look like the more realistic middle ground across all three symbols.`;
+
+  // ---------------- Ledger ----------------
+  const trades = DATA.trades;
+  let filterSymbol = 'all', filterReason = 'all', filterOutcome = 'all';
+  let sortKey = 'entry_date', sortDir = -1;
+
+  function applyFilters(){
+    return trades.filter(t=>{
+      if(filterSymbol!=='all' && t.symbol!==filterSymbol) return false;
+      if(filterReason!=='all' && t.exit_reason!==filterReason) return false;
+      if(filterOutcome==='win' && t.pnl_total<=0) return false;
+      if(filterOutcome==='loss' && t.pnl_total>0) return false;
+      return true;
+    });
+  }
+  function cmp(a,b,key){
+    let av=a[key], bv=b[key];
+    if(typeof av==='string') return av.localeCompare(bv);
+    return av-bv;
+  }
+  function renderLedger(){
+    let rows = applyFilters();
+    rows.sort((a,b)=> sortDir * cmp(a,b,sortKey));
+    const body = document.getElementById('ledger-body');
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_total>0?'pos':'neg';
+      const reasonClass = t.exit_reason==='profit_target'?'profit':'time';
+      const reasonText = t.exit_reason==='profit_target'?'Profit target':(t.exit_reason==='time_stop'?'21 DTE stop':'Data end');
+      const hedgeTag = t.hedge_suggested ? '<span class="pill-tag hedge">HEDGE</span>' : '';
+      return `<tr>
+        <td class="mono">${t.entry_date}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td class="num mono">${t.expiry}</td>
+        <td class="num mono">${t.short_strike}</td>
+        <td class="num mono">${t.long_strike}</td>
+        <td class="num mono">${t.entry_credit.toFixed(2)}</td>
+        <td class="num mono">${t.contracts}</td>
+        <td class="num mono">${t.ivp.toFixed(0)}</td>
+        <td class="num mono">${t.dte_held}d</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_total)}</td>
+        <td><span class="pill-tag ${reasonClass}">${reasonText}</span>${hedgeTag}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note').textContent = `${rows.length} of ${trades.length} trades`;
+    document.querySelectorAll('#sec-ledger thead th').forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKey);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKey) arrow.innerHTML = sortDir===1? '&uarr;' : '&darr;';
+    });
+  }
+  function wireSeg(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLedger();
+      });
+    });
+  }
+  wireSeg('seg-symbol', v=>filterSymbol=v);
+  wireSeg('seg-reason', v=>filterReason=v);
+  wireSeg('seg-outcome', v=>filterOutcome=v);
+  document.querySelectorAll('#sec-ledger thead th').forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKey===key){ sortDir *= -1; } else { sortKey=key; sortDir=-1; }
+      renderLedger();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+  renderLedger();
+
+  // ---------------- Live trading ledger ----------------
+  const LIVE = JSON.parse(document.getElementById('live-ledger-data').textContent);
+  const liveTrades = LIVE.trades.map(t=>({
+    ...t,
+    dte_held: Math.round((new Date(t.exit_date) - new Date(t.entry_date)) / 86400000),
+  }));
+  let liveFilterSymbol = 'all', liveFilterReason = 'all', liveFilterOutcome = 'all';
+  let liveSortKey = 'entry_date', liveSortDir = -1;
+
+  function applyLiveFilters(){
+    return liveTrades.filter(t=>{
+      if(liveFilterSymbol!=='all' && t.symbol!==liveFilterSymbol) return false;
+      if(liveFilterReason!=='all' && t.exit_reason!==liveFilterReason) return false;
+      if(liveFilterOutcome==='win' && t.pnl_total<=0) return false;
+      if(liveFilterOutcome==='loss' && t.pnl_total>0) return false;
+      return true;
+    });
+  }
+  function renderLiveLedger(){
+    const body = document.getElementById('ledger-body-live');
+    if(liveTrades.length===0){
+      body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--text-3); padding:28px 14px;">No live paper trades yet &mdash; this fills in once <code class="mono">trade_ivp_BS.py</code> closes its first position.</td></tr>`;
+      document.getElementById('count-note-live').textContent = '0 of 0 trades';
+      return;
+    }
+    let rows = applyLiveFilters();
+    rows.sort((a,b)=> liveSortDir * cmp(a,b,liveSortKey));
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_total>0?'pos':'neg';
+      const reasonClass = t.exit_reason==='profit_target'?'profit':'time';
+      const reasonText = t.exit_reason==='profit_target'?'Profit target':(t.exit_reason==='time_stop'?'21 DTE stop':'Data end');
+      return `<tr>
+        <td class="mono">${t.entry_date}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td class="num mono">${t.expiry}</td>
+        <td class="num mono">${t.short_strike}</td>
+        <td class="num mono">${t.long_strike}</td>
+        <td class="num mono">${Number(t.entry_credit).toFixed(2)}</td>
+        <td class="num mono">${t.contracts}</td>
+        <td class="num mono">${Number(t.ivp).toFixed(0)}</td>
+        <td class="num mono">${t.dte_held}d</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_total)}</td>
+        <td><span class="pill-tag ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note-live').textContent = `${rows.length} of ${liveTrades.length} trades`;
+    document.querySelectorAll('#sec-live-ledger thead th').forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===liveSortKey);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===liveSortKey) arrow.innerHTML = liveSortDir===1? '&uarr;' : '&darr;';
+    });
+  }
+  function wireLiveSeg(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLiveLedger();
+      });
+    });
+  }
+  wireLiveSeg('seg-symbol-live', v=>liveFilterSymbol=v);
+  wireLiveSeg('seg-reason-live', v=>liveFilterReason=v);
+  wireLiveSeg('seg-outcome-live', v=>liveFilterOutcome=v);
+  document.querySelectorAll('#sec-live-ledger thead th').forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(liveSortKey===key){ liveSortDir *= -1; } else { liveSortKey=key; liveSortDir=-1; }
+      renderLiveLedger();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+  renderLiveLedger();
+
+  // ---------------- Concurrent position ledger ----------------
+  const MULTI_LEDGER = JSON.parse(document.getElementById('multi-ledger-data').textContent);
+  const multiTrades = MULTI_LEDGER.trades.map(t=>({
+    ...t,
+    dte_held: Math.round((new Date(t.exit_date) - new Date(t.entry_date)) / 86400000),
+  }));
+  const capOrder = ['1','2','3','5','unlimited'];
+  let multiFilterCap = 'all', multiFilterSymbol = 'all', multiFilterReason = 'all', multiFilterOutcome = 'all';
+  let multiSortKey = 'entry_date', multiSortDir = -1;
+
+  function applyMultiFilters(){
+    return multiTrades.filter(t=>{
+      if(multiFilterCap!=='all' && t.max_concurrent!==multiFilterCap) return false;
+      if(multiFilterSymbol!=='all' && t.symbol!==multiFilterSymbol) return false;
+      if(multiFilterReason!=='all' && t.exit_reason!==multiFilterReason) return false;
+      if(multiFilterOutcome==='win' && t.pnl_total<=0) return false;
+      if(multiFilterOutcome==='loss' && t.pnl_total>0) return false;
+      return true;
+    });
+  }
+  function multiCmp(a,b,key){
+    if(key==='max_concurrent') return capOrder.indexOf(a.max_concurrent) - capOrder.indexOf(b.max_concurrent);
+    return cmp(a,b,key);
+  }
+  function renderMultiLedger(){
+    const body = document.getElementById('ledger-body-multi');
+    let rows = applyMultiFilters();
+    rows.sort((a,b)=> multiSortDir * multiCmp(a,b,multiSortKey));
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_total>0?'pos':'neg';
+      const reasonClass = t.exit_reason==='profit_target'?'profit':(t.exit_reason==='time_stop'?'time':'');
+      const reasonText = t.exit_reason==='profit_target'?'Profit target':(t.exit_reason==='time_stop'?'21 DTE stop':'Data end');
+      return `<tr>
+        <td class="mono">${t.max_concurrent}</td>
+        <td class="mono">${t.entry_date}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td class="num mono">${t.expiry}</td>
+        <td class="num mono">${t.short_strike}</td>
+        <td class="num mono">${t.long_strike}</td>
+        <td class="num mono">${Number(t.entry_credit).toFixed(2)}</td>
+        <td class="num mono">${t.contracts}</td>
+        <td class="num mono">${t.dte_held}d</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_total)}</td>
+        <td><span class="pill-tag ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note-multi').textContent = `${rows.length} of ${multiTrades.length} trades`;
+    document.querySelectorAll('#sec-multi-ledger thead th').forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===multiSortKey);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===multiSortKey) arrow.innerHTML = multiSortDir===1? '&uarr;' : '&darr;';
+    });
+  }
+  function wireMultiSeg(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderMultiLedger();
+      });
+    });
+  }
+  wireMultiSeg('seg-cap-multi', v=>multiFilterCap=v);
+  wireMultiSeg('seg-symbol-multi', v=>multiFilterSymbol=v);
+  wireMultiSeg('seg-reason-multi', v=>multiFilterReason=v);
+  wireMultiSeg('seg-outcome-multi', v=>multiFilterOutcome=v);
+  document.querySelectorAll('#sec-multi-ledger thead th').forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(multiSortKey===key){ multiSortDir *= -1; } else { multiSortKey=key; multiSortDir=-1; }
+      renderMultiLedger();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+  renderMultiLedger();
+})();
+</script>

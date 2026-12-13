@@ -1,0 +1,3 @@
+day,right,strike,entry_ask,exit_price,exit_time,hit_target,pnl_dollar
+2026-11-24,C,7215,32.3,0.2,2026-11-24 15:30:40,False,-3209.9999999999995
+2026-11-25,C,7055,38.0,45.9,2026-11-25 12:09:10,True,789.9999999999999

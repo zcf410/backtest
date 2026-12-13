@@ -1,0 +1,248 @@
+[
+  {
+    "day": "2026-11-02",
+    "entry_time": "10:00",
+    "net_credit": 3.3,
+    "exit_val": 1.75,
+    "exit_reason": "gex_stop",
+    "exit_time": "11:10",
+    "gex_stop_info": [
+      "11:10",
+      -41.77071235089984
+    ],
+    "pnl_dollar": 155.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": -1988.0
+  },
+  {
+    "day": "2026-11-03",
+    "entry_time": "10:00",
+    "net_credit": 3.95,
+    "exit_val": 0.0,
+    "exit_reason": "zeroed_out",
+    "exit_time": "14:38",
+    "gex_stop_info": null,
+    "pnl_dollar": 395.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 395.0
+  },
+  {
+    "day": "2026-11-04",
+    "entry_time": "10:00",
+    "net_credit": 3.45,
+    "exit_val": 2.7,
+    "exit_reason": "gex_stop",
+    "exit_time": "11:20",
+    "gex_stop_info": [
+      "11:20",
+      -308.9089143599371
+    ],
+    "pnl_dollar": 75.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 345.0
+  },
+  {
+    "day": "2026-11-06",
+    "entry_time": "10:00",
+    "net_credit": 4.65,
+    "exit_val": 3.95,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:30",
+    "gex_stop_info": [
+      "10:30",
+      -38.716876711251764
+    ],
+    "pnl_dollar": 70.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 465.0
+  },
+  {
+    "day": "2026-11-09",
+    "entry_time": "10:00",
+    "net_credit": 3.52,
+    "exit_val": 1.949999999999818,
+    "exit_reason": "eod_flatten",
+    "exit_time": "15:45",
+    "gex_stop_info": null,
+    "pnl_dollar": 157.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": 157.0
+  },
+  {
+    "day": "2026-11-10",
+    "entry_time": "10:00",
+    "net_credit": 4.02,
+    "exit_val": 2.97,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:30",
+    "gex_stop_info": [
+      "10:30",
+      -5.679397071936133
+    ],
+    "pnl_dollar": 105.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": 402.0
+  },
+  {
+    "day": "2026-11-11",
+    "entry_time": "10:00",
+    "net_credit": 2.95,
+    "exit_val": 7.0200000000000005,
+    "exit_reason": "gex_stop",
+    "exit_time": "12:00",
+    "gex_stop_info": [
+      "12:00",
+      -76.55836767559197
+    ],
+    "pnl_dollar": -407.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": 295.0
+  },
+  {
+    "day": "2026-11-12",
+    "entry_time": "10:00",
+    "net_credit": 3.9,
+    "exit_val": 2.7800000000000002,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:30",
+    "gex_stop_info": [
+      "10:30",
+      -115.32515084212203
+    ],
+    "pnl_dollar": 112.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 390.0
+  },
+  {
+    "day": "2026-11-16",
+    "entry_time": "11:30",
+    "net_credit": 3.22,
+    "exit_val": 2.92,
+    "exit_reason": "gex_stop",
+    "exit_time": "11:40",
+    "gex_stop_info": [
+      "11:40",
+      -95.84832215180055
+    ],
+    "pnl_dollar": 30.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": -117.0
+  },
+  {
+    "day": "2026-11-17",
+    "entry_time": "10:00",
+    "net_credit": 4.4,
+    "exit_val": 4.3,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:10",
+    "gex_stop_info": [
+      "10:10",
+      -160.6508634644353
+    ],
+    "pnl_dollar": 10.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": 440.0
+  },
+  {
+    "day": "2026-11-18",
+    "entry_time": "10:00",
+    "net_credit": 4.75,
+    "exit_val": 5.6000000000000005,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:10",
+    "gex_stop_info": [
+      "10:10",
+      -12.402861809430702
+    ],
+    "pnl_dollar": -85.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 475.0
+  },
+  {
+    "day": "2026-11-19",
+    "entry_time": "10:00",
+    "net_credit": 5.0,
+    "exit_val": 6.499999999999999,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:21",
+    "gex_stop_info": [
+      "10:20",
+      -166.35923660873922
+    ],
+    "pnl_dollar": -150.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": -4500.0
+  },
+  {
+    "day": "2026-11-20",
+    "entry_time": "10:00",
+    "net_credit": 5.12,
+    "exit_val": 8.37,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:21",
+    "gex_stop_info": [
+      "10:20",
+      -15.701545475827354
+    ],
+    "pnl_dollar": -325.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": -811.0
+  },
+  {
+    "day": "2026-11-23",
+    "entry_time": "10:00",
+    "net_credit": 5.77,
+    "exit_val": 1.9499999999999997,
+    "exit_reason": "gex_stop",
+    "exit_time": "11:40",
+    "gex_stop_info": [
+      "11:40",
+      -247.69506924629235
+    ],
+    "pnl_dollar": 382.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 577.0
+  },
+  {
+    "day": "2026-11-24",
+    "entry_time": "10:00",
+    "net_credit": 4.75,
+    "exit_val": 4.47,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:30",
+    "gex_stop_info": [
+      "10:30",
+      -141.45332486120475
+    ],
+    "pnl_dollar": 28.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 475.0
+  },
+  {
+    "day": "2026-11-25",
+    "entry_time": "10:00",
+    "net_credit": 5.4,
+    "exit_val": 5.350000000000001,
+    "exit_reason": "gex_stop",
+    "exit_time": "10:20",
+    "gex_stop_info": [
+      "10:20",
+      -155.8286231166955
+    ],
+    "pnl_dollar": 5.0,
+    "old_exit_reason": "eod_flatten",
+    "old_pnl_dollar": -314.0
+  },
+  {
+    "day": "2026-11-27",
+    "entry_time": "10:30",
+    "net_credit": 3.3,
+    "exit_val": 0.0,
+    "exit_reason": "zeroed_out",
+    "exit_time": "12:58",
+    "gex_stop_info": null,
+    "pnl_dollar": 330.0,
+    "old_exit_reason": "zeroed_out",
+    "old_pnl_dollar": 330.0
+  }
+]

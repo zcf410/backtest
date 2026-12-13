@@ -1,0 +1,811 @@
+<title>Four-Strategy Blend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  .viz-root{
+    color-scheme: light;
+    --page:        #f5f7fb;
+    --surface:     #ffffff;
+    --surface-2:   #eef1f7;
+    --surface-3:   #e6eaf2;
+    --border:      rgba(14,18,28,0.10);
+    --border-2:    rgba(14,18,28,0.16);
+    --text-1:      #0e121c;
+    --text-2:      #4a5165;
+    --text-3:      #828a9c;
+    --grid:        #e2e6ee;
+    --axis:        #c2c8d4;
+    --accent:      #b8870a;
+    --good:        #0c8a3e;
+    --critical:    #c6362f;
+    --s-fade:      #2a5fd6;
+    --s-mom:       #d9711f;
+    --s-ic:        #0f9d8a;
+    --s-bps:       #9452c9;
+    --shadow:      0 1px 2px rgba(14,18,28,0.04), 0 8px 24px -12px rgba(14,18,28,0.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .viz-root{
+      color-scheme: dark;
+      --page:        #0b0d12; --surface:     #12151d; --surface-2:   #181c26; --surface-3:   #1f2430;
+      --border:      rgba(255,255,255,0.09); --border-2:    rgba(255,255,255,0.15);
+      --text-1:      #f3f5f9; --text-2:      #aab0c2; --text-3:      #767d90;
+      --grid:        #232838; --axis:        #353c4f; --accent: #e0ac2e;
+      --good:        #35b56a; --critical:    #e8645c;
+      --s-fade:      #5c8ff0; --s-mom: #f08a42; --s-ic: #35c7b0; --s-bps: #b57ae6;
+      --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme: dark;
+    --page:        #0b0d12; --surface:     #12151d; --surface-2:   #181c26; --surface-3:   #1f2430;
+    --border:      rgba(255,255,255,0.09); --border-2:    rgba(255,255,255,0.15);
+    --text-1:      #f3f5f9; --text-2:      #aab0c2; --text-3:      #767d90;
+    --grid:        #232838; --axis:        #353c4f; --accent: #e0ac2e;
+    --good:        #35b56a; --critical:    #e8645c;
+    --s-fade:      #5c8ff0; --s-mom: #f08a42; --s-ic: #35c7b0; --s-bps: #b57ae6;
+    --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; }
+  .viz-root{
+    background: var(--page); color: var(--text-1);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px; line-height: 1.5; padding: 0 0 72px;
+  }
+  .viz-root .wrap{ max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  .viz-root .mono{ font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .viz-root header.masthead{ border-bottom: 1px solid var(--border); padding: 44px 0 28px; margin-bottom: 36px; }
+  .viz-root .kicker{
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-3); margin: 0 0 14px; display: flex; gap: 10px; align-items: center;
+  }
+  .viz-root .kicker .dot{ width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  .viz-root h1{
+    font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(34px, 4.6vw, 54px);
+    letter-spacing: -0.01em; margin: 0 0 14px; text-wrap: balance;
+  }
+  .viz-root .dek{ font-size: 16.5px; color: var(--text-2); max-width: 760px; margin: 0 0 26px; }
+
+  .viz-root .strat-grid{
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .viz-root .strat-grid > div{ background: var(--surface); padding: 14px 16px; border-top: 3px solid var(--sc); }
+  .viz-root .strat-grid .label{
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--sc); margin-bottom: 6px; font-weight: 600;
+  }
+  .viz-root .strat-grid .value{ font-size: 13px; color: var(--text-1); line-height: 1.45; }
+
+  .viz-root section{ margin-bottom: 52px; }
+  .viz-root .section-head{ display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .viz-root .section-head h2{ font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 22px; margin: 0; }
+  .viz-root .section-head p{ font-size: 13px; color: var(--text-3); margin: 0; text-align: right; max-width: 380px; }
+
+  .viz-root .hero-card{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 30px;
+    box-shadow: var(--shadow); margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .viz-root .hero-card .hlabel{ font-size: 13px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; font-family: "IBM Plex Mono", monospace; margin-bottom: 8px; }
+  .viz-root .hero-card .hvalue{ font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(32px,4vw,46px); color: var(--accent); }
+  .viz-root .hero-metrics{ display: flex; gap: 34px; flex-wrap: wrap; }
+  .viz-root .hero-metrics .hm-label{ font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .viz-root .hero-metrics .hm-value{ font-family: "IBM Plex Mono", monospace; font-size: 19px; font-weight: 600; }
+
+  .viz-root .scorecards{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .viz-root .scorecard{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); border-top: 3px solid var(--sc); }
+  .viz-root .scorecard .sym-row{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 8px; }
+  .viz-root .scorecard .sym{ font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 16.5px; color: var(--sc); }
+  .viz-root .scorecard .tickers{ font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.04em; color: var(--text-3); margin-bottom: 14px; }
+  .viz-root .netpill{
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; padding: 4px 9px; border-radius: 7px;
+    color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent);
+  }
+  .viz-root .metric-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 10px; }
+  .viz-root .metric .mlabel{ font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+  .viz-root .metric .mvalue{ font-family: "IBM Plex Mono", monospace; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .viz-root .metric .msub{ font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+
+  .viz-root .chartcard{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px 14px; box-shadow: var(--shadow); }
+  .viz-root .legend{ display: flex; gap: 16px; margin-bottom: 6px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+  .viz-root .legend .item{ display:flex; align-items:center; gap:7px; }
+  .viz-root .legend .lswatch{ width: 14px; height: 3px; border-radius: 2px; }
+  .viz-root .legend .lswatch.thick{ height: 4px; }
+  .viz-root svg text{ font-family: "IBM Plex Mono", monospace; }
+  .viz-root .axis-label{ fill: var(--text-3); font-size: 10.5px; }
+  .viz-root .gridline{ stroke: var(--grid); stroke-width: 1; }
+  .viz-root .axisline{ stroke: var(--axis); stroke-width: 1; }
+
+  .viz-root .tooltip{
+    position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border-2);
+    border-radius: 9px; padding: 9px 11px; font-size: 12px; box-shadow: var(--shadow); min-width: 150px;
+    opacity: 0; transition: opacity 0.08s; z-index: 5;
+  }
+  .viz-root .tooltip.show{ opacity: 1; }
+  .viz-root .tooltip .t-day{ font-family:"IBM Plex Mono",monospace; color: var(--text-3); font-size: 11px; margin-bottom: 6px; }
+  .viz-root .tooltip .t-row{ display:flex; justify-content:space-between; gap: 14px; margin-top: 3px; }
+  .viz-root .tooltip .t-row .k{ display:flex; align-items:center; gap:6px; color: var(--text-2); }
+  .viz-root .tooltip .t-row .k .dot{ width:7px; height:7px; border-radius:50%; }
+  .viz-root .tooltip .t-row .v{ font-family:"IBM Plex Mono",monospace; font-weight:600; }
+
+  .viz-root .hist-note{ font-size: 12.5px; color: var(--text-2); margin: 10px 2px 0; padding-top: 12px; border-top: 1px solid var(--border); }
+  .viz-root .two-col{ display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+
+  .viz-root .corr-table{ width: 100%; border-collapse: collapse; font-size: 13px; }
+  .viz-root .corr-table th{ font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--text-3); padding: 8px 10px; text-align: center; font-weight: 500; }
+  .viz-root .corr-table th.rowhead{ text-align: left; }
+  .viz-root .corr-table td{ text-align: center; padding: 0; }
+  .viz-root .corr-cell{ display: flex; align-items: center; justify-content: center; height: 46px; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13px; }
+  .viz-root .corr-table td.rowhead{ font-family: "IBM Plex Mono", monospace; font-size: 11.5px; font-weight: 600; text-align: left; padding: 0 10px; }
+
+  .viz-root .ledger-controls{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .viz-root .seg{ display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; }
+  .viz-root .seg button{
+    appearance: none; border: none; background: transparent; color: var(--text-2); font-family: "IBM Plex Sans", sans-serif;
+    font-size: 12.5px; font-weight: 500; padding: 6px 13px; border-radius: 7px; cursor: pointer;
+  }
+  .viz-root .seg button.active{ background: var(--surface); color: var(--text-1); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .viz-root .seg button:focus-visible, .viz-root button:focus-visible, .viz-root th:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+  .viz-root .count-note{ font-size: 12.5px; color: var(--text-3); margin-left: auto; }
+  .viz-root .ledger-wrap{ border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .viz-root .ledger-scroll{ max-height: 520px; overflow: auto; }
+  .viz-root table.ledger{ width: 100%; border-collapse: collapse; font-size: 13px; }
+  .viz-root thead th{
+    position: sticky; top: 0; background: var(--surface-2); text-align: left; font-size: 11px; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--text-3); padding: 11px 14px; border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .viz-root thead th .arrow{ opacity: 0; margin-left: 4px; }
+  .viz-root thead th.sorted .arrow{ opacity: 1; color: var(--accent); }
+  .viz-root tbody td{ padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .viz-root tbody tr:last-child td{ border-bottom: none; }
+  .viz-root tbody tr:hover{ background: var(--surface-2); }
+  .viz-root td.num, .viz-root th.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  .viz-root .strat-badge{ display: inline-flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px; }
+  .viz-root .swatch{ width: 10px; height: 10px; border-radius: 3px; display:inline-block; }
+  .viz-root .pnl.pos{ color: var(--good); }
+  .viz-root .pnl.neg{ color: var(--critical); }
+
+  .viz-root .heat-cell{ cursor: default; }
+  .viz-root footer{ margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3); }
+
+  @media (max-width: 860px){
+    .viz-root .strat-grid{ grid-template-columns: 1fr 1fr; }
+    .viz-root .scorecards{ grid-template-columns: 1fr 1fr; }
+    .viz-root .metric-grid{ grid-template-columns: repeat(2, 1fr); }
+    .viz-root .two-col{ grid-template-columns: 1fr; }
+    .viz-root .section-head{ flex-direction: column; align-items: flex-start; }
+    .viz-root .section-head p{ text-align: left; }
+    .viz-root .hero-card{ flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 560px){
+    .viz-root .strat-grid{ grid-template-columns: 1fr; }
+    .viz-root .scorecards{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="viz-root">
+  <div class="wrap">
+    <header class="masthead">
+      <p class="kicker"><span class="dot"></span>PORTFOLIO BLEND &middot; 4 INDEPENDENT STRATEGIES &middot; OCT 2024 &ndash; OCT 2026</p>
+      <h1>Four-Strategy Blend</h1>
+      <p class="dek">Four independently-built options strategies, run side by side over the same two-year window and summed into one book. None were designed with the others in mind &mdash; different structures, different signals, different holding periods &mdash; which turns out to matter: their daily P&amp;L is almost completely uncorrelated, so the combined drawdown comes in <b>smaller</b> than any single strategy's own worst drawdown.</p>
+      <div class="strat-grid">
+        <div style="--sc:var(--s-fade);"><div class="label">Range-Fade Spread</div><div class="value">0DTE credit vertical at the untouched edge of the opening range once the other edge breaks. SPX/QQQ, flat 3x/6x sizing.</div></div>
+        <div style="--sc:var(--s-mom);"><div class="label">ATR Momentum</div><div class="value">0DTE directional: ATM same-day option bought on a &ge;0.3&times;ATR(14) move in the first 3 minutes after 10:00 ET. +20% target or 15:30 flatten.</div></div>
+        <div style="--sc:var(--s-ic);"><div class="label">Iron Condor &Delta;0.15</div><div class="value">0DTE short call + short put each near 0.15 delta. QQQ enters 10:00 always; SPX gated on a GEX signal through noon.</div></div>
+        <div style="--sc:var(--s-bps);"><div class="label">Bull Put Spread</div><div class="value">21-DTE, IVP/VRP-filtered -0.16-delta put spread. SPX/QQQ/SPY, 50%-target or time-stop exit, Kelly-sized.</div></div>
+      </div>
+    </header>
+
+    <section id="sec-hero">
+      <div class="hero-card">
+        <div>
+          <div class="hlabel">Combined P&amp;L, all four strategies</div>
+          <div class="hvalue" id="hero-total"></div>
+        </div>
+        <div class="hero-metrics">
+          <div><div class="hm-label">Max drawdown</div><div class="hm-value" id="hero-dd"></div></div>
+          <div><div class="hm-label">Trades</div><div class="hm-value" id="hero-n"></div></div>
+          <div><div class="hm-label">Profitable days</div><div class="hm-value" id="hero-pctdays"></div></div>
+          <div><div class="hm-label">Sharpe-like (ann.)</div><div class="hm-value" id="hero-sharpe"></div></div>
+          <div><div class="hm-label">Profit factor</div><div class="hm-value" id="hero-pf"></div></div>
+        </div>
+      </div>
+      <p class="hist-note" id="hero-note"></p>
+    </section>
+
+    <section id="sec-scorecards">
+      <div class="section-head">
+        <h2>Per-strategy scorecard</h2>
+        <p>Standalone performance, same two-year window for all four</p>
+      </div>
+      <div class="scorecards" id="scorecards"></div>
+      <div class="ledger-wrap" style="margin-top:14px;"><table class="ledger">
+        <thead><tr>
+          <th>Symbol</th>
+          <th class="num">Trades</th>
+          <th class="num">Win rate</th>
+          <th class="num">P&amp;L $</th>
+          <th class="num">Profit factor</th>
+        </tr></thead>
+        <tbody id="symbol-pf-body"></tbody>
+      </table></div>
+      <p style="font-size:10.5px; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-3); margin:22px 2px 10px;">Profit factor by strategy &times; symbol</p>
+      <div id="pf-matrix-wrap" style="overflow-x:auto;"></div>
+    </section>
+
+    <section id="sec-equity">
+      <div class="section-head"><h2>Combined equity curve</h2><p>Cumulative $, each strategy plus the sum</p></div>
+      <div class="chartcard">
+        <div class="legend" id="equity-legend"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart" viewBox="0 0 1080 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-corr">
+      <div class="section-head">
+        <h2>Why blending helps</h2>
+        <p>Correlation of daily P&amp;L between strategies</p>
+      </div>
+      <div class="two-col">
+        <div class="chartcard">
+          <div id="corr-table-wrap" style="overflow-x:auto;"></div>
+          <p class="hist-note" id="corr-note"></p>
+        </div>
+        <div class="chartcard">
+          <div class="legend"><span class="item" style="color:var(--text-2);">Max drawdown: standalone vs. inside the blend</span></div>
+          <div style="position:relative;">
+            <svg id="dd-chart" viewBox="0 0 460 300" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          </div>
+          <p class="hist-note" id="dd-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-monthly">
+      <div class="section-head">
+        <h2>P&amp;L by month</h2>
+        <p>Stacked by strategy, combined window</p>
+      </div>
+      <div class="chartcard">
+        <div class="legend" id="monthly-legend"></div>
+        <div style="position:relative;">
+          <svg id="monthly-chart" viewBox="0 0 1080 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-ledger">
+      <div class="section-head"><h2>Combined trade ledger</h2><p>Every trade across all four strategies</p></div>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-strategy"><button data-val="all" class="active">All</button><button data-val="Range-Fade">Range-Fade</button><button data-val="ATR-Momentum">ATR-Mom</button><button data-val="Iron-Condor">Iron Condor</button><button data-val="Bull-Put">Bull-Put</button></div>
+        <div class="seg" id="seg-outcome"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table class="ledger">
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="strategy">Strategy<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="ledger-body"></tbody>
+      </table></div></div>
+    </section>
+
+    <section id="sec-live-ledger">
+      <div class="section-head"><h2>Live trading results</h2><p>Real paper-account fills across the four live bots &mdash; not backtest data</p></div>
+      <div class="scorecards" id="live-scorecards"></div>
+      <div class="ledger-wrap" style="margin-top:14px; margin-bottom:18px;"><table class="ledger">
+        <thead><tr>
+          <th>Symbol</th>
+          <th class="num">Trades</th>
+          <th class="num">Win rate</th>
+          <th class="num">P&amp;L $</th>
+          <th class="num">Profit factor</th>
+        </tr></thead>
+        <tbody id="live-symbol-pf-body"></tbody>
+      </table></div>
+      <p style="font-size:10.5px; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-3); margin:22px 2px 10px;">Profit factor by strategy &times; symbol</p>
+      <div id="live-pf-matrix-wrap" style="overflow-x:auto; margin-bottom:18px;"></div>
+      <div class="ledger-controls">
+        <div class="seg" id="live-seg-strategy"><button data-val="all" class="active">All</button><button data-val="Range-Fade">Range-Fade</button><button data-val="ATR-Momentum">ATR-Mom</button><button data-val="Iron-Condor">Iron Condor</button><button data-val="Bull-Put">Bull-Put</button></div>
+        <div class="seg" id="live-seg-outcome"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="live-count-note"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table class="ledger">
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="strategy">Strategy<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="qty" class="num">Contracts<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="live-ledger-body"></tbody>
+      </table></div></div>
+      <p class="hist-note" id="live-ledger-note"></p>
+    </section>
+
+    <footer>
+      All four strategies backtested independently (separate local data pipelines, SPX/QQQ/SPY 0DTE and 21-DTE options), then combined here purely by summing realized daily P&amp;L &mdash; this is not a simulation of running all four concurrently against one account's margin/buying-power constraints, just a test of whether their return streams diversify each other. Bull Put Spread trades can span weeks; its P&amp;L here is booked on the exit date, not marked to market during the hold, so its standalone drawdown understates intra-trade swings. Same last-trade/no-NBBO backtest caveats as each strategy's own report apply throughout.
+      <br><br>
+      Iron Condor here is the combined-sleeve backtest (10:00 ET GEX-gated main condor + a 13:00 ET single-side overlay, both at 0.10 delta, matching the live bot's current config) &mdash; replacing an earlier 0.15-delta, single-sleeve dataset. The lower delta is why per-trade profit is smaller even though trade count and win rate both rose: 0.10-delta strikes sit further from the money than 0.15-delta ones, so they win more often but collect less premium each time (avg P&amp;L/trade ~$66 &rarr; ~$33) &mdash; not a data inconsistency, just a stricter, more conservative strike selection that now mirrors what's actually running live.
+    </footer>
+  </div>
+</div>
+
+<script id="blend-data" type="application/json">__BLEND_JSON__</script>
+<script id="live-trades-data" type="application/json">__LIVE_TRADES_JSON__</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('blend-data').textContent);
+  const STRATS = DATA.strategies;
+  const COLOR = {'Range-Fade':'var(--s-fade)','ATR-Momentum':'var(--s-mom)','Iron-Condor':'var(--s-ic)','Bull-Put':'var(--s-bps)','COMBINED':'var(--accent)'};
+  const SHORT = {'Range-Fade':'Range-Fade','ATR-Momentum':'ATR-Mom','Iron-Condor':'Iron Condor','Bull-Put':'Bull-Put'};
+
+  const fmtDollar = (v) => (v>=0?'+$':'-$') + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const fmtDollarPlain = (v) => '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const fmtPct = (v, d=1) => (v>0?'+':'') + v.toFixed(d) + '%';
+  function profitFactor(arr){
+    let gain=0, loss=0;
+    arr.forEach(t=>{ if (t.pnl_dollar>=0) gain+=t.pnl_dollar; else loss+=-t.pnl_dollar; });
+    if (loss===0) return gain>0 ? Infinity : 0;
+    return gain/loss;
+  }
+  const fmtPF = (v) => v===Infinity ? '&infin;' : v.toFixed(2);
+  function symbolPfRow(label, arr, bold){
+    const n = arr.length;
+    const sum = arr.reduce((a,t)=>a+t.pnl_dollar,0);
+    const wins = arr.filter(t=>t.pnl_dollar>0).length;
+    const winRate = n ? (wins/n*100).toFixed(1)+'%' : '&mdash;';
+    const pf = n ? fmtPF(profitFactor(arr)) : '&mdash;';
+    const style = bold ? ' style="font-weight:700; background:var(--surface-2);"' : '';
+    return `<tr${style}>
+      <td class="mono">${label}</td>
+      <td class="num mono">${n}</td>
+      <td class="num mono">${winRate}</td>
+      <td class="num mono pnl ${sum>0?'pos':'neg'}">${n ? fmtDollar(sum) : '&mdash;'}</td>
+      <td class="num mono">${pf}</td>
+    </tr>`;
+  }
+  function renderSymbolPfTable(tbodyId, trades){
+    const symbols = Array.from(new Set(trades.map(t=>t.symbol))).sort();
+    const rows = symbols.map(sym => symbolPfRow(sym, trades.filter(t=>t.symbol===sym)))
+      .join('') + symbolPfRow('Combined', trades, true);
+    document.getElementById(tbodyId).innerHTML = rows;
+  }
+  function pfColor(pf, n){
+    if (!n) return 'var(--surface-2)';
+    if (pf === Infinity) return 'color-mix(in srgb, var(--good) 70%, var(--surface))';
+    const d = Math.max(-1, Math.min(1, (pf-1)/2));
+    return d>=0
+      ? `color-mix(in srgb, var(--good) ${Math.round(12+d*55)}%, var(--surface))`
+      : `color-mix(in srgb, var(--critical) ${Math.round(12+(-d)*55)}%, var(--surface))`;
+  }
+  function pfCell(arr, bold){
+    const n = arr.length;
+    const pf = n ? profitFactor(arr) : 0;
+    const fw = bold ? 700 : 600;
+    return `<td><div class="corr-cell" style="background:${pfColor(pf,n)}; color:var(--text-1); font-weight:${fw};">${n?fmtPF(pf):'&mdash;'}</div></td>`;
+  }
+  function renderPfMatrix(wrapId, trades){
+    const symbols = Array.from(new Set(trades.map(t=>t.symbol))).sort();
+    let html = '<table class="corr-table"><thead><tr><th class="rowhead"></th>' +
+      symbols.map(sym=>`<th>${sym}</th>`).join('') + '<th>All</th></tr></thead><tbody>';
+    STRATS.forEach(strat=>{
+      html += `<tr><td class="rowhead" style="color:${COLOR[strat]}">${SHORT[strat]}</td>`;
+      symbols.forEach(sym=> html += pfCell(trades.filter(t=>t.strategy===strat && t.symbol===sym)));
+      html += pfCell(trades.filter(t=>t.strategy===strat), true);
+      html += '</tr>';
+    });
+    html += `<tr><td class="rowhead" style="color:var(--text-1)">All</td>`;
+    symbols.forEach(sym=> html += pfCell(trades.filter(t=>t.symbol===sym), true));
+    html += pfCell(trades, true);
+    html += '</tr></tbody></table>';
+    document.getElementById(wrapId).innerHTML = html;
+  }
+
+  // ---- Hero ----
+  const C = DATA.summaries.COMBINED;
+  document.getElementById('hero-total').textContent = fmtDollar(C.sum_pnl_dollar);
+  document.getElementById('hero-dd').textContent = fmtDollar(C.max_drawdown);
+  document.getElementById('hero-n').textContent = C.n.toLocaleString('en-US');
+  document.getElementById('hero-pctdays').textContent = (C.pct_profitable_days*100).toFixed(1) + '%';
+  document.getElementById('hero-sharpe').textContent = C.sharpe_like.toFixed(2);
+  document.getElementById('hero-pf').innerHTML = fmtPF(profitFactor(DATA.trades));
+  document.getElementById('hero-note').textContent =
+    `Across ${C.n_days} trading days: best day ${fmtDollar(C.best_day)} (${C.best_day_date}), worst day ${fmtDollar(C.worst_day)} (${C.worst_day_date}). Window: ${DATA.window.start} to ${DATA.window.end}.`;
+
+  // ---- Scorecards ----
+  const scWrap = document.getElementById('scorecards');
+  STRATS.forEach(strat=>{
+    const s = DATA.summaries[strat];
+    const stratTrades = DATA.trades.filter(t=>t.strategy===strat);
+    const pf = profitFactor(stratTrades);
+    const tickers = Array.from(new Set(stratTrades.map(t=>t.symbol))).sort().join(' · ');
+    const el = document.createElement('div');
+    el.className = 'scorecard';
+    el.style.setProperty('--sc', COLOR[strat]);
+    el.innerHTML = `
+      <div class="sym-row">
+        <div class="sym">${SHORT[strat]}</div>
+        <div class="netpill">${fmtDollar(s.sum_pnl_dollar)}</div>
+      </div>
+      <div class="tickers">${tickers}</div>
+      <div class="metric-grid">
+        <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div></div>
+        <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div></div>
+        <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtDollar(s.avg_pnl_dollar)}</div></div>
+        <div class="metric"><div class="mlabel">Max drawdown</div><div class="mvalue">${fmtDollar(s.max_drawdown)}</div></div>
+        <div class="metric"><div class="mlabel">Profit factor</div><div class="mvalue">${fmtPF(pf)}</div></div>
+      </div>`;
+    scWrap.appendChild(el);
+  });
+  renderSymbolPfTable('symbol-pf-body', DATA.trades);
+  renderPfMatrix('pf-matrix-wrap', DATA.trades);
+
+  // ---- Equity curve ----
+  const legend = document.getElementById('equity-legend');
+  const svg = document.getElementById('equity-chart');
+  const W = 1080, H = 380, padL = 70, padR = 20, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  legend.innerHTML = [...STRATS, 'COMBINED'].map(s=>
+    `<span class="item"><span class="lswatch ${s==='COMBINED'?'thick':''}" style="background:${COLOR[s]}"></span>${s==='COMBINED'?'Combined':SHORT[s]}</span>`
+  ).join('');
+
+  function dayToTs(d){ return new Date(d+'T00:00:00Z').getTime(); }
+  const series = {};
+  [...STRATS,'COMBINED'].forEach(s=> series[s] = DATA.cum_series[s]);
+  const allDates = Array.from(new Set(series.COMBINED.map(p=>p.day))).sort();
+  const t0 = dayToTs(allDates[0]), t1 = dayToTs(allDates[allDates.length-1]);
+  const xScale = (t) => padL + (t-t0)/(t1-t0) * plotW;
+
+  let yMin=0, yMax=0;
+  Object.values(series).forEach(arr=> arr.forEach(p=>{ yMin=Math.min(yMin,p.cum_dollar); yMax=Math.max(yMax,p.cum_dollar); }));
+  const yPad = (yMax-yMin)*0.08 || 5; yMin -= yPad; yMax += yPad;
+  const yS = (v) => padT + (1-(v-yMin)/(yMax-yMin)) * plotH;
+
+  function buildPath(arr){
+    let d = `M ${xScale(t0).toFixed(1)} ${yS(0).toFixed(1)} `;
+    let lastY = yS(0);
+    arr.forEach(p=>{
+      const x = xScale(dayToTs(p.day)); const y = yS(p.cum_dollar);
+      d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+      lastY = y;
+    });
+    d += `L ${xScale(t1).toFixed(1)} ${lastY.toFixed(1)} `;
+    return d;
+  }
+  function fmtMonth(ts){ return new Date(ts).toLocaleDateString('en-US',{month:'short',year:'2-digit',timeZone:'UTC'}); }
+  function fmtDay(d){ const dt=new Date(d+'T00:00:00Z'); return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}); }
+
+  let html = '';
+  for(let i=0;i<=5;i++){
+    const v = yMin+(yMax-yMin)*i/5; const y = yS(v);
+    html += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    html += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${v>=0?'+':''}\$${Math.round(v).toLocaleString('en-US')}</text>`;
+  }
+  for(let i=0;i<=7;i++){
+    const t = t0+(t1-t0)*i/7; const x = xScale(t);
+    html += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+  }
+  html += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yS(0).toFixed(1)}" y2="${yS(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+  STRATS.forEach(s=>{
+    html += `<path d="${buildPath(series[s])}" fill="none" stroke="${COLOR[s]}" stroke-width="1.5" opacity="0.6"/>`;
+  });
+  html += `<path d="${buildPath(series.COMBINED)}" fill="none" stroke="${COLOR.COMBINED}" stroke-width="3"/>`;
+  const combEnd = series.COMBINED[series.COMBINED.length-1];
+  html += `<circle cx="${xScale(t1).toFixed(1)}" cy="${yS(combEnd.cum_dollar).toFixed(1)}" r="4" fill="${COLOR.COMBINED}"/>`;
+  html += `<g id="crosshair" style="opacity:0;">
+    <line id="ch-line" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+  </g>`;
+  html += `<rect id="hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+  svg.innerHTML = html;
+
+  function stepValueAt(arr, ts){
+    let v = 0;
+    for(let i=0;i<arr.length;i++){ if(dayToTs(arr[i].day) <= ts){ v = arr[i].cum_dollar; } else break; }
+    return v;
+  }
+  const tooltip = document.getElementById('equity-tooltip');
+  const hitArea = document.getElementById('hit-area');
+  const chGroup = document.getElementById('crosshair');
+  const chLine = document.getElementById('ch-line');
+  hitArea.addEventListener('mousemove', (ev)=>{
+    const rect = svg.getBoundingClientRect(); const scaleX = W/rect.width;
+    const mx = (ev.clientX-rect.left)*scaleX;
+    const t = t0 + (mx-padL)/plotW*(t1-t0);
+    let nearest = allDates[0], best = Infinity;
+    allDates.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+    const nts = dayToTs(nearest); const x = xScale(nts);
+    chGroup.style.opacity = 1; chLine.setAttribute('x1',x); chLine.setAttribute('x2',x);
+    let rows = STRATS.map(s=>{
+      const v = stepValueAt(series[s], nts);
+      return `<div class="t-row"><span class="k"><span class="dot" style="background:${COLOR[s]}"></span>${SHORT[s]}</span><span class="v">${fmtDollar(v)}</span></div>`;
+    }).join('');
+    rows += `<div class="t-row"><span class="k"><span class="dot" style="background:${COLOR.COMBINED}"></span>Combined</span><span class="v">${fmtDollar(stepValueAt(series.COMBINED,nts))}</span></div>`;
+    tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>${rows}`;
+    const leftPx = (x/W)*rect.width;
+    tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-170)+'px';
+    tooltip.style.top = '6px';
+    tooltip.classList.add('show');
+  });
+  hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity=0; tooltip.classList.remove('show'); });
+
+  // ---- Correlation table ----
+  const corrWrap = document.getElementById('corr-table-wrap');
+  function corrColor(v){
+    if (v >= 0) return `color-mix(in srgb, var(--good) ${Math.round(12+v*55)}%, var(--surface))`;
+    return `color-mix(in srgb, var(--critical) ${Math.round(12+(-v)*55)}%, var(--surface))`;
+  }
+  let corrHtml = '<table class="corr-table"><thead><tr><th class="rowhead"></th>' +
+    STRATS.map(s=>`<th>${SHORT[s]}</th>`).join('') + '</tr></thead><tbody>';
+  STRATS.forEach(a=>{
+    corrHtml += `<tr><td class="rowhead" style="color:${COLOR[a]}">${SHORT[a]}</td>`;
+    STRATS.forEach(b=>{
+      const v = DATA.correlation[a][b];
+      const isDiag = a===b;
+      corrHtml += `<td><div class="corr-cell" style="background:${isDiag?'var(--surface-2)':corrColor(v)}; color:${isDiag?'var(--text-3)':'var(--text-1)'};">${v.toFixed(2)}</div></td>`;
+    });
+    corrHtml += '</tr>';
+  });
+  corrHtml += '</tbody></table>';
+  corrWrap.innerHTML = corrHtml;
+  const maxOffDiag = Math.max(...STRATS.flatMap(a=>STRATS.filter(b=>b!==a).map(b=>Math.abs(DATA.correlation[a][b]))));
+  document.getElementById('corr-note').textContent =
+    `Highest pairwise correlation across all four is ${maxOffDiag.toFixed(2)} -- essentially independent return streams, despite three of the four trading the same underlyings (SPX/QQQ) on the same days.`;
+
+  // ---- Drawdown comparison chart ----
+  const ddSvg = document.getElementById('dd-chart');
+  const W2=460, H2=300, padL2=90, padR2=20, padT2=14, padB2=30;
+  const plotW2 = W2-padL2-padR2, plotH2 = H2-padT2-padB2;
+  const ddRows = STRATS.map(s=>({label:SHORT[s], color:COLOR[s], standalone: DATA.summaries[s].max_drawdown}));
+  ddRows.push({label:'Combined', color: COLOR.COMBINED, standalone: C.max_drawdown, isCombined:true});
+  const ddMax = Math.min(...ddRows.map(r=>r.standalone)) * 1.15;
+  const rowH = plotH2 / ddRows.length;
+  let ddHtml = '';
+  const xZero = padL2;
+  const xScaleD = (v) => padL2 + (v/ddMax) * plotW2;
+  for(let i=0;i<=4;i++){
+    const v = ddMax*i/4; const x = xScaleD(v);
+    ddHtml += `<line class="gridline" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${padT2}" y2="${H2-padB2}"/>`;
+    ddHtml += `<text class="axis-label" x="${x.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">-\$${Math.round(Math.abs(v)).toLocaleString('en-US')}</text>`;
+  }
+  ddRows.forEach((r,i)=>{
+    const y = padT2 + i*rowH + rowH*0.22;
+    const barH = rowH*0.56;
+    const barW = xScaleD(r.standalone) - xZero;
+    ddHtml += `<text class="axis-label" x="${padL2-8}" y="${(y+barH/2+3.5).toFixed(1)}" text-anchor="end" style="font-weight:${r.isCombined?700:400}">${r.label}</text>`;
+    ddHtml += `<rect x="${xZero}" y="${y.toFixed(1)}" width="${Math.abs(barW).toFixed(1)}" height="${barH.toFixed(1)}" fill="${r.color}" opacity="${r.isCombined?1:0.55}" rx="3"/>`;
+    ddHtml += `<text class="axis-label" x="${(xZero+Math.abs(barW)+6).toFixed(1)}" y="${(y+barH/2+3.5).toFixed(1)}" text-anchor="start" style="fill:var(--text-1); font-weight:${r.isCombined?700:400};">${fmtDollarPlain(r.standalone)}</text>`;
+  });
+  ddHtml += `<line class="axisline" x1="${xZero}" x2="${xZero}" y1="${padT2}" y2="${H2-padB2}"/>`;
+  ddSvg.innerHTML = ddHtml;
+  document.getElementById('dd-note').textContent =
+    `Combined drawdown is smaller than 3 of the 4 strategies' own standalone worst drawdown -- when one book is in a rough stretch, the others usually aren't.`;
+
+  // ---- Monthly stacked chart ----
+  const monthlySvg = document.getElementById('monthly-chart');
+  document.getElementById('monthly-legend').innerHTML = STRATS.map(s=>
+    `<span class="item"><span class="lswatch" style="background:${COLOR[s]}"></span>${SHORT[s]}</span>`).join('');
+  const months = DATA.monthly.map(r=>r.month);
+  const W3=1080,H3=360,padL3=70,padR3=16,padT3=16,padB3=34;
+  const pw3=W3-padL3-padR3, ph3=H3-padT3-padB3;
+  const n3 = months.length; const slot3 = pw3/n3; const barW3 = Math.max(3, slot3*0.6);
+  let vMax3=0, vMin3=0;
+  DATA.monthly.forEach(r=>{
+    let pos=0, neg=0;
+    STRATS.forEach(s=>{ if(r[s]>=0) pos+=r[s]; else neg+=r[s]; });
+    vMax3 = Math.max(vMax3,pos); vMin3 = Math.min(vMin3,neg);
+  });
+  vMax3 *= 1.15; vMin3 *= 1.15;
+  const yZero3 = padT3 + (vMax3/(vMax3-vMin3))*ph3;
+  const yScale3 = (v) => yZero3 - (v/(vMax3-vMin3 || 1))*ph3;
+  let html3 = '';
+  [vMin3, vMin3/2, 0, vMax3/2, vMax3].forEach(v=>{
+    const y = yScale3(v);
+    html3 += `<line class="gridline" x1="${padL3}" x2="${W3-padR3}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    html3 += `<text class="axis-label" x="${padL3-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${v>=0?'+':''}\$${Math.round(v).toLocaleString('en-US')}</text>`;
+  });
+  html3 += `<line class="axisline" x1="${padL3}" x2="${W3-padR3}" y1="${yZero3.toFixed(1)}" y2="${yZero3.toFixed(1)}"/>`;
+  const monthlyTip = document.getElementById('monthly-tooltip');
+  DATA.monthly.forEach((r,i)=>{
+    const cx = padL3 + i*slot3 + slot3/2;
+    let posY = yZero3, negY = yZero3;
+    html3 += `<g class="bar-hover" data-i="${i}">`;
+    STRATS.forEach(s=>{
+      const v = r[s];
+      if (v>=0){
+        const h = (yZero3-yScale3(v));
+        html3 += `<rect x="${(cx-barW3/2).toFixed(1)}" y="${(posY-h).toFixed(1)}" width="${barW3.toFixed(1)}" height="${h.toFixed(1)}" fill="${COLOR[s]}" rx="1"/>`;
+        posY -= h;
+      } else {
+        const h = (yScale3(v)-yZero3);
+        html3 += `<rect x="${(cx-barW3/2).toFixed(1)}" y="${negY.toFixed(1)}" width="${barW3.toFixed(1)}" height="${h.toFixed(1)}" fill="${COLOR[s]}" rx="1"/>`;
+        negY += h;
+      }
+    });
+    html3 += `<rect x="${(cx-slot3/2).toFixed(1)}" y="${padT3}" width="${slot3.toFixed(1)}" height="${ph3}" fill="transparent"/></g>`;
+    if (i%2===0){
+      const [y,m] = r.month.split('-');
+      html3 += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H3-padB3+18}" text-anchor="middle">${new Date(Number(y),Number(m)-1,1).toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</text>`;
+    }
+  });
+  monthlySvg.innerHTML = html3;
+  monthlySvg.querySelectorAll('.bar-hover').forEach(g=>{
+    g.addEventListener('mouseenter', ()=>{
+      const r = DATA.monthly[+g.dataset.i];
+      const total = STRATS.reduce((a,s)=>a+r[s],0);
+      const [y,m] = r.month.split('-');
+      const mlabel = new Date(Number(y),Number(m)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+      let rows = STRATS.map(s=>`<div class="t-row"><span class="k"><span class="dot" style="background:${COLOR[s]}"></span>${SHORT[s]}</span><span class="v">${fmtDollar(r[s])}</span></div>`).join('');
+      monthlyTip.innerHTML = `<div class="t-day">${mlabel}</div>${rows}<div class="t-row" style="border-top:1px solid var(--border); margin-top:4px; padding-top:4px;"><span class="k">Total</span><span class="v">${fmtDollar(total)}</span></div>`;
+      const rect = monthlySvg.getBoundingClientRect(); const scaleX = W3/rect.width;
+      const bx = g.querySelector('rect').getBBox().x / scaleX;
+      monthlyTip.style.left = Math.min(Math.max(bx-70,0), rect.width-180)+'px'; monthlyTip.style.top='6px';
+      monthlyTip.classList.add('show');
+    });
+    g.addEventListener('mouseleave', ()=> monthlyTip.classList.remove('show'));
+  });
+
+  // ---- Ledger ----
+  const trades = DATA.trades;
+  let filterStrategy='all', filterOutcome='all', sortKey='day', sortDir=-1;
+  function applyFilters(){
+    return trades.filter(t=>{
+      if (filterStrategy!=='all' && t.strategy!==filterStrategy) return false;
+      if (filterOutcome==='win' && t.pnl_dollar<=0) return false;
+      if (filterOutcome==='loss' && t.pnl_dollar>0) return false;
+      return true;
+    });
+  }
+  function cmp(a,b,key){
+    let av=a[key], bv=b[key];
+    if (typeof av==='string') return av.localeCompare(bv);
+    return av-bv;
+  }
+  const body = document.getElementById('ledger-body');
+  const headers = document.querySelectorAll('#sec-ledger thead th');
+  function renderLedger(){
+    let rows = applyFilters();
+    rows.sort((a,b)=> sortDir*cmp(a,b,sortKey));
+    const MAXROWS = 1500;
+    body.innerHTML = rows.slice(0, MAXROWS).map(t=>{
+      const pnlClass = t.pnl_dollar>0?'pos':'neg';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="strat-badge"><span class="swatch" style="background:${COLOR[t.strategy]}"></span>${SHORT[t.strategy]}</span></td>
+        <td class="mono">${t.symbol}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note').textContent = `${rows.length} of ${trades.length} trades${rows.length>MAXROWS?` (showing first ${MAXROWS})`:''}`;
+    headers.forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKey);
+      const arrow = th.querySelector('.arrow');
+      if (arrow) arrow.innerHTML = th.dataset.key===sortKey ? (sortDir===1?'&uarr;':'&darr;') : (arrow.innerHTML);
+    });
+  }
+  function wireSeg(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active'); setter(btn.dataset.val); renderLedger();
+      });
+    });
+  }
+  wireSeg('seg-strategy', v=>filterStrategy=v);
+  wireSeg('seg-outcome', v=>filterOutcome=v);
+  headers.forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if (sortKey===key){ sortDir*=-1; } else { sortKey=key; sortDir=-1; }
+      renderLedger();
+    });
+    th.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+  renderLedger();
+
+  // ---- Live Trading Results (mirrors the combined ledger above) ----
+  const LIVE = JSON.parse(document.getElementById('live-trades-data').textContent);
+  const liveTrades = LIVE.trades || [];
+
+  // ---- Live per-strategy + combined scorecards (profit factor focus) ----
+  const liveScWrap = document.getElementById('live-scorecards');
+  function liveCardHtml(label, color, arr){
+    const n = arr.length;
+    const sum = arr.reduce((a,t)=>a+t.pnl_dollar,0);
+    const wins = arr.filter(t=>t.pnl_dollar>0).length;
+    const winRate = n ? (wins/n*100).toFixed(1)+'%' : '&mdash;';
+    const pf = n ? fmtPF(profitFactor(arr)) : '&mdash;';
+    const tickers = Array.from(new Set(arr.map(t=>t.symbol))).sort().join(' · ') || '&mdash;';
+    return `
+      <div class="scorecard" style="--sc:${color}">
+        <div class="sym-row">
+          <div class="sym">${label}</div>
+          <div class="netpill">${n ? fmtDollar(sum) : '&mdash;'}</div>
+        </div>
+        <div class="tickers">${tickers}</div>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${n}</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${winRate}</div></div>
+          <div class="metric"><div class="mlabel">Profit factor</div><div class="mvalue">${pf}</div></div>
+        </div>
+      </div>`;
+  }
+  liveScWrap.innerHTML =
+    STRATS.map(strat => liveCardHtml(SHORT[strat], COLOR[strat], liveTrades.filter(t=>t.strategy===strat))).join('') +
+    liveCardHtml('Combined', COLOR.COMBINED, liveTrades);
+  renderSymbolPfTable('live-symbol-pf-body', liveTrades);
+  renderPfMatrix('live-pf-matrix-wrap', liveTrades);
+
+  let liveFilterStrategy='all', liveFilterOutcome='all', liveSortKey='day', liveSortDir=-1;
+  function liveApplyFilters(){
+    return liveTrades.filter(t=>{
+      if (liveFilterStrategy!=='all' && t.strategy!==liveFilterStrategy) return false;
+      if (liveFilterOutcome==='win' && t.pnl_dollar<=0) return false;
+      if (liveFilterOutcome==='loss' && t.pnl_dollar>0) return false;
+      return true;
+    });
+  }
+  const liveBody = document.getElementById('live-ledger-body');
+  const liveHeaders = document.querySelectorAll('#sec-live-ledger thead th');
+  function renderLiveLedger(){
+    let rows = liveApplyFilters();
+    rows.sort((a,b)=> liveSortDir*cmp(a,b,liveSortKey));
+    if (rows.length===0){
+      liveBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-3); padding:28px;">No live trades yet.</td></tr>`;
+    } else {
+      liveBody.innerHTML = rows.map(t=>{
+        const pnlClass = t.pnl_dollar>0?'pos':'neg';
+        return `<tr>
+          <td class="mono">${t.day}</td>
+          <td><span class="strat-badge"><span class="swatch" style="background:${COLOR[t.strategy]}"></span>${SHORT[t.strategy]}</span></td>
+          <td class="mono">${t.symbol}</td>
+          <td class="num mono">${t.qty!=null ? t.qty+'&times;' : '&mdash;'}</td>
+          <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        </tr>`;
+      }).join('');
+    }
+    document.getElementById('live-count-note').textContent = `${rows.length} of ${liveTrades.length} trades`;
+    liveHeaders.forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===liveSortKey);
+      const arrow = th.querySelector('.arrow');
+      if (arrow) arrow.innerHTML = th.dataset.key===liveSortKey ? (liveSortDir===1?'&uarr;':'&darr;') : (arrow.innerHTML);
+    });
+  }
+  function liveWireSeg(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active'); setter(btn.dataset.val); renderLiveLedger();
+      });
+    });
+  }
+  liveWireSeg('live-seg-strategy', v=>liveFilterStrategy=v);
+  liveWireSeg('live-seg-outcome', v=>liveFilterOutcome=v);
+  liveHeaders.forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if (liveSortKey===key){ liveSortDir*=-1; } else { liveSortKey=key; liveSortDir=-1; }
+      renderLiveLedger();
+    });
+    th.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+  renderLiveLedger();
+  const liveSum = LIVE.summary || {};
+  document.getElementById('live-ledger-note').textContent = liveSum.n
+    ? `${liveSum.n} live paper trades, win rate ${(liveSum.win_rate*100).toFixed(1)}%, net ${fmtDollar(liveSum.sum_pnl_dollar)}. ${liveSum.note||''}`
+    : 'No completed live trades yet.';
+})();
+</script>

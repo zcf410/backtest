@@ -1,0 +1,29 @@
+{
+  "SPY": {
+    "n_months": 70,
+    "corr_market_return": 0.27072606223102974,
+    "corr_abs_market_return": 0.062168444543903946,
+    "corr_vix_change": -0.23119653812700489,
+    "down_months_n": 25,
+    "down_months_win_rate": 0.56,
+    "down_months_avg_pnl": -21.120000000000047
+  },
+  "QQQ": {
+    "n_months": 70,
+    "corr_market_return": 0.06597986654419023,
+    "corr_abs_market_return": 0.040654109837113976,
+    "corr_vix_change": -0.061767942439492816,
+    "down_months_n": 28,
+    "down_months_win_rate": 0.4642857142857143,
+    "down_months_avg_pnl": 256.46428571428584
+  },
+  "SPX": {
+    "n_months": 70,
+    "corr_market_return": 0.2937032222158095,
+    "corr_abs_market_return": -0.030374911286461727,
+    "corr_vix_change": 0.026320413703230416,
+    "down_months_n": 29,
+    "down_months_win_rate": 0.6551724137931034,
+    "down_months_avg_pnl": 308.8965517241379
+  }
+}

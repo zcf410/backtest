@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fade Bot — Dry Run</title>
+<style>
+  :root{
+    --bg:#f7f5f1; --panel:#ffffff; --border:#e4ded3; --text-1:#1c1a16; --text-2:#5a5447; --text-3:#908a7a;
+    --spx:#2f6fed; --qqq:#d9731c; --good:#1f8a52; --critical:#c23b3b; --warn:#b8860b;
+    --mono: "SF Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+    --sans: -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17160f; --panel:#201e16; --border:#3a362a; --text-1:#f1ede2; --text-2:#b8b09d; --text-3:#7d7764; }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text-1); font-family:var(--sans); padding:28px; }
+  .wrap{ max-width:1040px; margin:0 auto; }
+  h1{ font-size:22px; margin:0 0 4px; }
+  .sub{ color:var(--text-2); font-size:13px; margin:0 0 18px; }
+  .banner{ display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:10px; font-size:13.5px; margin-bottom:18px; border:1px solid var(--border); }
+  .banner.dry{ background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: color-mix(in srgb, var(--warn) 35%, var(--border)); }
+  .banner.disconnected{ background: color-mix(in srgb, var(--critical) 12%, transparent); border-color: color-mix(in srgb, var(--critical) 35%, var(--border)); }
+  .dot{ width:8px; height:8px; border-radius:50%; background: var(--warn); flex-shrink:0; }
+  .dot.ok{ background: var(--good); }
+  .dot.bad{ background: var(--critical); }
+  .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+  .card h2{ font-size:16px; margin:0 0 2px; display:flex; align-items:center; gap:8px; }
+  .swatch{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .status-pill{ margin-left:auto; font-size:11.5px; padding:3px 9px; border-radius:999px; font-weight:600; }
+  .status-pill.wait{ background: color-mix(in srgb, var(--text-3) 18%, transparent); color:var(--text-2); }
+  .status-pill.skip{ background: color-mix(in srgb, var(--critical) 16%, transparent); color:var(--critical); }
+  .status-pill.signal{ background: color-mix(in srgb, var(--good) 16%, transparent); color:var(--good); }
+  .card h2 small{ font-weight:400; color:var(--text-3); font-size:11px; margin-left:4px; }
+  .row{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px dashed var(--border); font-family:var(--mono); }
+  .row:last-child{ border-bottom:none; }
+  .row .k{ color:var(--text-2); font-family:var(--sans); }
+  .range-bar{ position:relative; height:28px; margin:12px 0 4px; background:color-mix(in srgb, var(--text-3) 10%, transparent); border-radius:6px; }
+  .range-fill{ position:absolute; top:0; bottom:0; background:color-mix(in srgb, var(--text-3) 18%, transparent); border-radius:6px; }
+  .range-marker{ position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--text-1); }
+  .range-marker::after{ content: attr(data-label); position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:10px; font-family:var(--mono); color:var(--text-2); white-space:nowrap; }
+  .position-box{ margin-top:10px; padding:10px 12px; border-radius:10px; background: color-mix(in srgb, var(--good) 8%, transparent); border:1px solid color-mix(in srgb, var(--good) 25%, var(--border)); font-family:var(--mono); font-size:12.5px; line-height:1.6; }
+  .notes{ margin-top:12px; }
+  .notes h3{ font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); margin:0 0 6px; }
+  .note{ font-size:12px; font-family:var(--mono); color:var(--text-2); padding:3px 0; display:flex; gap:8px; }
+  .note .t{ color:var(--text-3); flex-shrink:0; }
+  .empty{ color:var(--text-3); font-size:12.5px; font-style:italic; }
+  .tradelog{ margin-top:22px; }
+  .tradelog h2{ font-size:16px; margin:0 0 10px; }
+  .tlog-table{ width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; font-size:12.5px; }
+  .tlog-table th{ text-align:left; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-3); padding:9px 12px; background:color-mix(in srgb, var(--text-3) 7%, transparent); border-bottom:1px solid var(--border); }
+  .tlog-table td{ padding:8px 12px; border-bottom:1px solid var(--border); font-family:var(--mono); white-space:nowrap; }
+  .tlog-table tr:last-child td{ border-bottom:none; }
+  .tlog-table td.num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .evt-pill{ display:inline-block; font-size:10.5px; font-weight:600; padding:2px 8px; border-radius:6px; font-family:var(--sans); }
+  .evt-pill.entry{ color:var(--spx); background:color-mix(in srgb, var(--spx) 16%, transparent); }
+  .evt-pill.exit{ color:var(--text-2); background:color-mix(in srgb, var(--text-3) 16%, transparent); }
+  .pnl.pos{ color:var(--good); }
+  .pnl.neg{ color:var(--critical); }
+  .dry-tag{ font-size:10px; color:var(--warn); font-family:var(--sans); }
+  footer{ margin-top:18px; color:var(--text-3); font-size:11.5px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Opening-Range-Fade — Live Dry Run</h1>
+  <p class="sub" id="updated">waiting for first update…</p>
+  <div class="banner" id="status-banner"><span class="dot" id="status-dot"></span><span id="status-text">connecting…</span></div>
+  <div class="grid" id="cards"></div>
+  <div class="tradelog">
+    <h2>Trade log</h2>
+    <div id="tlog-body"><div class="empty">no trades yet</div></div>
+  </div>
+  <footer>Polls status.json and trades.json every 3s. Dry run only — no orders are ever placed by this page.</footer>
+</div>
+<script>
+const COLORS = {SPX: 'var(--spx)', QQQ: 'var(--qqq)'};
+
+function fmt(n, d=2){ return (n===null||n===undefined) ? '—' : Number(n).toFixed(d); }
+
+function rangeBar(st){
+  if(!st.range_ready) return '<div class="empty">range not formed yet</div>';
+  const hi = st.range_hi, lo = st.range_lo;
+  const pad = (hi-lo)*0.35;
+  const lo2 = lo-pad, hi2 = hi+pad;
+  const pct = v => Math.max(0,Math.min(100, (v-lo2)/(hi2-lo2)*100));
+  let marker = '';
+  if(st.last_underlying!=null){
+    marker = `<div class="range-marker" style="left:${pct(st.last_underlying)}%" data-label="${fmt(st.last_underlying)}"></div>`;
+  }
+  return `<div class="range-bar">
+    <div class="range-fill" style="left:${pct(lo)}%; right:${100-pct(hi)}%"></div>
+    ${marker}
+  </div>
+  <div class="row"><span class="k">Range</span><span>${fmt(lo)} – ${fmt(hi)}</span></div>`;
+}
+
+function statusPill(st){
+  if(st.day_skipped) return '<span class="status-pill skip">early breakout — skipped</span>';
+  if(st.position) return '<span class="status-pill signal">entry signal</span>';
+  if(st.breakout_side) return '<span class="status-pill signal">breakout, awaiting entry</span>';
+  if(st.range_ready) return '<span class="status-pill wait">watching for breakout</span>';
+  return '<span class="status-pill wait">forming range</span>';
+}
+
+function render(data){
+  document.getElementById('updated').textContent = 'last updated ' + (data.updated_at || '—');
+  const banner = document.getElementById('status-banner');
+  const dot = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  banner.className = 'banner' + (data.dry_run ? ' dry' : '') + (!data.connected ? ' disconnected' : '');
+  dot.className = 'dot ' + (data.connected ? 'ok' : 'bad');
+  text.textContent = (data.connected ? `Connected — account ${data.account || '?'}` : 'Not connected')
+    + (data.dry_run ? '  ·  DRY RUN (no orders will be placed)' : '  ·  LIVE ORDERS ENABLED')
+    + (data.note ? '  —  ' + data.note : '');
+
+  const cardsEl = document.getElementById('cards');
+  cardsEl.innerHTML = '';
+  const syms = data.symbols || {};
+  ['SPX','QQQ'].forEach(sym=>{
+    const st = syms[sym];
+    if(!st) return;
+    const el = document.createElement('div');
+    el.className = 'card';
+    let posHtml = '';
+    if(st.position){
+      const p = st.position;
+      posHtml = `<div class="position-box">
+        Sold ${p.qty}× ${sym} ${p.short_strike}/${p.long_strike} ${p.right==='C'?'call':'put'} vertical<br>
+        credit ${fmt(p.credit)} &nbsp;·&nbsp; theoretical ${p.theoretical_dollar>=0?'+':''}$${Math.round(p.theoretical_dollar).toLocaleString()}
+      </div>`;
+    }
+    let notesHtml = '<div class="empty">no events yet</div>';
+    if(st.notes && st.notes.length){
+      notesHtml = st.notes.slice().reverse().map(n=>`<div class="note"><span class="t">${n[0]}</span><span>${n[1]}</span></div>`).join('');
+    }
+    el.innerHTML = `
+      <h2><span class="swatch" style="background:${COLORS[sym]}"></span>${sym} ${statusPill(st)}</h2>
+      ${rangeBar(st)}
+      <div class="row"><span class="k">Breakout</span><span>${st.breakout_side ? (st.breakout_side+' @ '+st.breakout_time+' ET') : (st.day_skipped?'early — skipped':'—')}</span></div>
+      <div class="row"><span class="k">Last underlying</span><span>${fmt(st.last_underlying)}</span></div>
+      ${posHtml}
+      <div class="notes"><h3>Events</h3>${notesHtml}</div>
+    `;
+    cardsEl.appendChild(el);
+  });
+}
+
+function fmtDollar(n){
+  if(n===null||n===undefined) return '—';
+  const v = Number(n);
+  return (v>=0?'+$':'-$') + Math.abs(Math.round(v)).toLocaleString();
+}
+
+function renderTradeLog(events){
+  const el = document.getElementById('tlog-body');
+  if(!events || !events.length){ el.innerHTML = '<div class="empty">no trades yet</div>'; return; }
+  const rows = events.slice().reverse().map(e=>{
+    const sym = e.symbol || '—';
+    const swatch = `<span class="swatch" style="background:${COLORS[sym]||'var(--text-3)'}"></span>`;
+    let detail = '';
+    if(e.event === 'entry'){
+      detail = `Sold ${e.qty}× ${e.short_strike}/${e.long_strike} ${e.right==='C'?'call':'put'} vertical @ ${fmt(e.net_credit)} credit`;
+    } else if(e.event === 'exit'){
+      const pnlCls = (e.pnl_dollar!=null && e.pnl_dollar<0) ? 'neg' : 'pos';
+      detail = `${e.reason||''} · cost ${fmt(e.cost_to_close,3)} · <span class="pnl ${pnlCls}">${fmtDollar(e.pnl_dollar)}</span>`;
+    }
+    return `<tr>
+      <td>${e.logged_at||''}</td>
+      <td>${swatch}${sym}</td>
+      <td><span class="evt-pill ${e.event}">${e.event}</span></td>
+      <td>${detail}</td>
+      <td>${e.dry_run ? '<span class="dry-tag">DRY RUN</span>' : (e.order_status||'')}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table class="tlog-table">
+    <thead><tr><th>Time</th><th>Symbol</th><th>Event</th><th>Detail</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+async function poll(){
+  try{
+    const res = await fetch('status.json?' + Date.now());
+    if(res.ok){ render(await res.json()); }
+  }catch(e){
+    document.getElementById('status-text').textContent = 'status.json not found yet — bot may not be running';
+  }
+  try{
+    const res2 = await fetch('trades.json?' + Date.now());
+    if(res2.ok){ renderTradeLog(await res2.json()); }
+  }catch(e){
+    // trades.json may not exist yet (no trades logged this session) -- leave the "no trades yet" placeholder
+  }
+  setTimeout(poll, 3000);
+}
+poll();
+</script>
+</body>
+</html>

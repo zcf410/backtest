@@ -1,0 +1,168 @@
+{
+  "SPY": [
+    {
+      "n": 75,
+      "win_rate": 0.7733333333333333,
+      "profit_factor": 1.8440581214322787,
+      "sum_pnl": 16265.000000000011,
+      "avg_contracts": 23.186666666666667,
+      "width_param": 0.005
+    },
+    {
+      "n": 71,
+      "win_rate": 0.7605633802816901,
+      "profit_factor": 1.6983400924266718,
+      "sum_pnl": 14809.0,
+      "avg_contracts": 15.788732394366198,
+      "width_param": 0.0075
+    },
+    {
+      "n": 72,
+      "win_rate": 0.8055555555555556,
+      "profit_factor": 2.2999922881159858,
+      "sum_pnl": 16856.999999999993,
+      "avg_contracts": 11.63888888888889,
+      "width_param": 0.01
+    },
+    {
+      "n": 70,
+      "win_rate": 0.8,
+      "profit_factor": 1.8011345974510413,
+      "sum_pnl": 10309.0,
+      "avg_contracts": 8.82857142857143,
+      "width_param": 0.0125
+    },
+    {
+      "n": 68,
+      "win_rate": 0.75,
+      "profit_factor": 1.8046797084771768,
+      "sum_pnl": 10488.999999999998,
+      "avg_contracts": 7.338235294117647,
+      "width_param": 0.015
+    },
+    {
+      "n": 67,
+      "win_rate": 0.7761194029850746,
+      "profit_factor": 1.5577234518392844,
+      "sum_pnl": 7232.000000000001,
+      "avg_contracts": 5.358208955223881,
+      "width_param": 0.02
+    },
+    {
+      "n": 68,
+      "win_rate": 0.7794117647058824,
+      "profit_factor": 1.8837417477900862,
+      "sum_pnl": 7898.0,
+      "avg_contracts": 3.264705882352941,
+      "width_param": 0.03
+    }
+  ],
+  "QQQ": [
+    {
+      "n": 45,
+      "win_rate": 0.7777777777777778,
+      "profit_factor": 1.8258663987945742,
+      "sum_pnl": 16442.99999999998,
+      "avg_contracts": 36.266666666666666,
+      "width_param": 0.005
+    },
+    {
+      "n": 53,
+      "win_rate": 0.7735849056603774,
+      "profit_factor": 1.8207452725250282,
+      "sum_pnl": 14757.000000000007,
+      "avg_contracts": 20.867924528301888,
+      "width_param": 0.0075
+    },
+    {
+      "n": 56,
+      "win_rate": 0.7678571428571429,
+      "profit_factor": 2.8550755180892176,
+      "sum_pnl": 26407.0,
+      "avg_contracts": 15.875,
+      "width_param": 0.01
+    },
+    {
+      "n": 55,
+      "win_rate": 0.7818181818181819,
+      "profit_factor": 2.540588047299458,
+      "sum_pnl": 19282.000000000004,
+      "avg_contracts": 12.018181818181818,
+      "width_param": 0.0125
+    },
+    {
+      "n": 55,
+      "win_rate": 0.7818181818181819,
+      "profit_factor": 1.818100472964336,
+      "sum_pnl": 12800.0,
+      "avg_contracts": 10.254545454545454,
+      "width_param": 0.015
+    },
+    {
+      "n": 53,
+      "win_rate": 0.7547169811320755,
+      "profit_factor": 1.731509406864857,
+      "sum_pnl": 10187.0,
+      "avg_contracts": 7.320754716981132,
+      "width_param": 0.02
+    },
+    {
+      "n": 51,
+      "win_rate": 0.7843137254901961,
+      "profit_factor": 1.9356203007518797,
+      "sum_pnl": 9955.0,
+      "avg_contracts": 4.627450980392157,
+      "width_param": 0.03
+    }
+  ],
+  "SPX": [
+    {
+      "n": 77,
+      "win_rate": 0.7792207792207793,
+      "profit_factor": 4.029060958079182,
+      "sum_pnl": 77965.00000000001,
+      "avg_contracts": 6.545454545454546,
+      "width_param": 10
+    },
+    {
+      "n": 77,
+      "win_rate": 0.7662337662337663,
+      "profit_factor": 5.592325111695942,
+      "sum_pnl": 75033.99999999999,
+      "avg_contracts": 4.181818181818182,
+      "width_param": 15
+    },
+    {
+      "n": 88,
+      "win_rate": 0.8068181818181818,
+      "profit_factor": 2.806257028933647,
+      "sum_pnl": 35334.0,
+      "avg_contracts": 2.4886363636363638,
+      "width_param": 20
+    },
+    {
+      "n": 84,
+      "win_rate": 0.7738095238095238,
+      "profit_factor": 2.359053685168334,
+      "sum_pnl": 29872.0,
+      "avg_contracts": 2.119047619047619,
+      "width_param": 25
+    },
+    {
+      "n": 81,
+      "win_rate": 0.7283950617283951,
+      "profit_factor": 2.631964526701368,
+      "sum_pnl": 16929.99999999999,
+      "avg_contracts": 1.2345679012345678,
+      "width_param": 30
+    },
+    {
+      "n": 79,
+      "win_rate": 0.7848101265822784,
+      "profit_factor": 1.5320075757575748,
+      "sum_pnl": 8426.999999999989,
+      "avg_contracts": 1.0253164556962024,
+      "width_param": 40
+    }
+  ]
+}

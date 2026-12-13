@@ -1,0 +1,38 @@
+[
+  {
+    "day": "2026-11-11",
+    "symbol": "SPX",
+    "spot": 7586.93,
+    "EM_pct": 0.39,
+    "entry_time": "10:00",
+    "entry_reason": "gex_positive(146.75)@10:00",
+    "short_call": 7620.0,
+    "long_call": 7670.0,
+    "short_put": 7540.0,
+    "long_put": 7490.0,
+    "net_credit": 4.97,
+    "exit_val": 4.17,
+    "pnl_pct": 16.1,
+    "pnl_dollar": 80.0,
+    "hit_target": false,
+    "exit_reason": "eod"
+  },
+  {
+    "day": "2026-11-12",
+    "symbol": "SPX",
+    "spot": 7600.07,
+    "EM_pct": 0.51,
+    "entry_time": "10:00",
+    "entry_reason": "gex_positive(251.86)@10:00",
+    "short_call": 7640.0,
+    "long_call": 7690.0,
+    "short_put": 7535.0,
+    "long_put": 7485.0,
+    "net_credit": 6.43,
+    "exit_val": 0.02,
+    "pnl_pct": 99.7,
+    "pnl_dollar": 641.0,
+    "hit_target": false,
+    "exit_reason": "eod"
+  }
+]

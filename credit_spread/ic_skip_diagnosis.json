@@ -1,0 +1,67 @@
+{
+  "SPY": {
+    "put_only": {
+      "vrp<=1": 129,
+      "put_short_strike_not_found": 21,
+      "entry_day_price_missing": 83,
+      "trade_opened": 72,
+      "ivp<30": 431,
+      "credit<=0": 2,
+      "put_long_strike_not_found": 1,
+      "post_entry_price_missing": 1
+    },
+    "iron_condor": {
+      "vrp<=1": 113,
+      "put_short_strike_not_found": 26,
+      "entry_day_price_missing_put_side": 67,
+      "trade_opened": 67,
+      "entry_day_price_missing_call_side": 9,
+      "ivp<30": 397,
+      "call_short_strike_not_found": 4,
+      "call_long_strike_not_found": 1,
+      "post_entry_price_missing": 1
+    }
+  },
+  "QQQ": {
+    "put_only": {
+      "vrp<=1": 238,
+      "ivp<30": 357,
+      "trade_opened": 33,
+      "entry_day_price_missing": 14,
+      "credit<=0": 1
+    },
+    "iron_condor": {
+      "vrp<=1": 226,
+      "ivp<30": 323,
+      "trade_opened": 30,
+      "entry_day_price_missing_call_side": 2,
+      "entry_day_price_missing_put_side": 22,
+      "put_credit<=0": 1
+    }
+  },
+  "SPX": {
+    "put_only": {
+      "put_short_strike_not_found": 14,
+      "trade_opened": 48,
+      "ivp<30": 96,
+      "vrp<=1": 42,
+      "credit<=0": 7,
+      "entry_day_price_missing": 18,
+      "put_long_strike_not_found": 2
+    },
+    "iron_condor": {
+      "put_short_strike_not_found": 43,
+      "call_long_strike_not_found": 17,
+      "entry_day_price_missing_put_side": 23,
+      "ivp<30": 88,
+      "trade_opened": 23,
+      "entry_day_price_missing_call_side": 29,
+      "call_short_strike_not_found": 63,
+      "vrp<=1": 49,
+      "put_credit<=0": 6,
+      "put_long_strike_not_found": 4,
+      "width<credit": 1,
+      "call_credit<=0": 6
+    }
+  }
+}

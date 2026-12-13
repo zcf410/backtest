@@ -1,0 +1,2 @@
+symbol,entry_date,exit_date,expiry,ivp,ivp_mult,spot_entry,vix_entry,short_strike,long_strike,width,entry_credit,exit_credit,contracts,pnl_per_contract,pnl_total,exit_reason,ib_open_order_id,ib_close_order_id
+SPX,2026-11-25,2026-11-27,2027-01-08,99.60159362549801,1.25,7022.43,32.61,6350.0,6300.0,20,6.099999999999994,2.799999999999997,3,329.9999999999997,989.9999999999991,profit_target,10099,10104

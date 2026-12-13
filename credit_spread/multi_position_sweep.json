@@ -1,0 +1,203 @@
+{
+  "SPY": [
+    {
+      "n": 72,
+      "win_rate": 0.8055555555555556,
+      "profit_factor": 2.2999922881159858,
+      "sum_pnl": 16856.999999999993,
+      "max_margin": 5000.0,
+      "max_dd_dollar": 2952.0,
+      "max_concurrent": 1,
+      "annualized_pct_100k": 2.5285499999999987,
+      "annualized_pct_on_peak_margin": 50.57099999999998,
+      "max_dd_pct": 2.952,
+      "calmar_ratio": 0.85655487804878
+    },
+    {
+      "n": 135,
+      "win_rate": 0.7851851851851852,
+      "profit_factor": 2.1367405978784952,
+      "sum_pnl": 29469.999999999993,
+      "max_margin": 9935.999999999996,
+      "max_dd_dollar": 5112.0,
+      "max_concurrent": 2,
+      "annualized_pct_100k": 4.420499999999999,
+      "annualized_pct_on_peak_margin": 44.48973429951691,
+      "max_dd_pct": 5.112,
+      "calmar_ratio": 0.8647300469483565
+    },
+    {
+      "n": 189,
+      "win_rate": 0.7724867724867724,
+      "profit_factor": 2.0585962652929806,
+      "sum_pnl": 39455.99999999999,
+      "max_margin": 14872.0,
+      "max_dd_dollar": 6633.0,
+      "max_concurrent": 3,
+      "annualized_pct_100k": 5.918399999999998,
+      "annualized_pct_on_peak_margin": 39.79558902635824,
+      "max_dd_pct": 6.633,
+      "calmar_ratio": 0.8922659430122114
+    },
+    {
+      "n": 279,
+      "win_rate": 0.7347670250896058,
+      "profit_factor": 1.5679150620617701,
+      "sum_pnl": 37014.999999999985,
+      "max_margin": 24794.0,
+      "max_dd_dollar": 11952.000000000002,
+      "max_concurrent": 5,
+      "annualized_pct_100k": 5.552249999999998,
+      "annualized_pct_on_peak_margin": 22.39352262644187,
+      "max_dd_pct": 11.952000000000002,
+      "calmar_ratio": 0.46454568273092345
+    },
+    {
+      "n": 477,
+      "win_rate": 0.7526205450733753,
+      "profit_factor": 1.584693592436028,
+      "sum_pnl": 64869.99999999999,
+      "max_margin": 77842.0,
+      "max_dd_dollar": 26095.0,
+      "max_concurrent": null,
+      "annualized_pct_100k": 9.730499999999997,
+      "annualized_pct_on_peak_margin": 12.500321163382234,
+      "max_dd_pct": 26.095000000000002,
+      "calmar_ratio": 0.37288752634604316
+    }
+  ],
+  "QQQ": [
+    {
+      "n": 55,
+      "win_rate": 0.7818181818181819,
+      "profit_factor": 2.9613815214223265,
+      "sum_pnl": 26918.0,
+      "max_margin": 4995.0,
+      "max_dd_dollar": 5038.999999999996,
+      "max_concurrent": 1,
+      "annualized_pct_100k": 3.901507738095238,
+      "annualized_pct_on_peak_margin": 78.10826302492968,
+      "max_dd_pct": 5.038999999999996,
+      "calmar_ratio": 0.7742623016660529
+    },
+    {
+      "n": 98,
+      "win_rate": 0.7857142857142857,
+      "profit_factor": 2.6942394767734363,
+      "sum_pnl": 40411.00000000001,
+      "max_margin": 9939.999999999996,
+      "max_dd_dollar": 5705.0,
+      "max_concurrent": 2,
+      "annualized_pct_100k": 5.8571895833333345,
+      "annualized_pct_on_peak_margin": 58.925448524480245,
+      "max_dd_pct": 5.705,
+      "calmar_ratio": 1.0266765264387965
+    },
+    {
+      "n": 135,
+      "win_rate": 0.7851851851851852,
+      "profit_factor": 2.4260329632597,
+      "sum_pnl": 49837.00000000001,
+      "max_margin": 14853.999999999996,
+      "max_dd_dollar": 7288.999999999993,
+      "max_concurrent": 3,
+      "annualized_pct_100k": 7.2233985119047635,
+      "annualized_pct_on_peak_margin": 48.629315416081624,
+      "max_dd_pct": 7.288999999999993,
+      "calmar_ratio": 0.9909999330367363
+    },
+    {
+      "n": 189,
+      "win_rate": 0.798941798941799,
+      "profit_factor": 2.5034022681787858,
+      "sum_pnl": 67608.0,
+      "max_margin": 24703.0,
+      "max_dd_dollar": 11141.0,
+      "max_concurrent": 5,
+      "annualized_pct_100k": 9.799135714285715,
+      "annualized_pct_on_peak_margin": 39.667796276912576,
+      "max_dd_pct": 11.141,
+      "calmar_ratio": 0.8795562080859631
+    },
+    {
+      "n": 255,
+      "win_rate": 0.796078431372549,
+      "profit_factor": 2.9374955945583987,
+      "sum_pnl": 109949.0,
+      "max_margin": 57339.0,
+      "max_dd_dollar": 15902.0,
+      "max_concurrent": null,
+      "annualized_pct_100k": 15.936060416666669,
+      "annualized_pct_on_peak_margin": 27.792707261491596,
+      "max_dd_pct": 15.902,
+      "calmar_ratio": 1.0021418951494572
+    }
+  ],
+  "SPX": [
+    {
+      "n": 88,
+      "win_rate": 0.8068181818181818,
+      "profit_factor": 2.806257028933647,
+      "sum_pnl": 35334.0,
+      "max_margin": 4997.999999999998,
+      "max_dd_dollar": 5317.000000000003,
+      "max_concurrent": 1,
+      "annualized_pct_100k": 5.1132105784469095,
+      "annualized_pct_on_peak_margin": 102.30513362238719,
+      "max_dd_pct": 5.317000000000003,
+      "calmar_ratio": 0.9616721042781469
+    },
+    {
+      "n": 162,
+      "win_rate": 0.7962962962962963,
+      "profit_factor": 3.300472653612424,
+      "sum_pnl": 78360.99999999999,
+      "max_margin": 9761.999999999996,
+      "max_dd_dollar": 6693.0,
+      "max_concurrent": 2,
+      "annualized_pct_100k": 11.33968116085578,
+      "annualized_pct_on_peak_margin": 116.16145421896934,
+      "max_dd_pct": 6.6930000000000005,
+      "calmar_ratio": 1.694259847729834
+    },
+    {
+      "n": 223,
+      "win_rate": 0.7982062780269058,
+      "profit_factor": 3.555321670890214,
+      "sum_pnl": 125036.99999999997,
+      "max_margin": 14106.000000000005,
+      "max_dd_dollar": 7494.0,
+      "max_concurrent": 3,
+      "annualized_pct_100k": 18.094201366877968,
+      "annualized_pct_on_peak_margin": 128.27308497715836,
+      "max_dd_pct": 7.494000000000001,
+      "calmar_ratio": 2.4144917756709323
+    },
+    {
+      "n": 311,
+      "win_rate": 0.77491961414791,
+      "profit_factor": 3.661824583092572,
+      "sum_pnl": 198084.99999999994,
+      "max_margin": 23182.0,
+      "max_dd_dollar": 11880.000000000013,
+      "max_concurrent": 5,
+      "annualized_pct_100k": 28.665034171949276,
+      "annualized_pct_on_peak_margin": 123.6521187643399,
+      "max_dd_pct": 11.880000000000013,
+      "calmar_ratio": 2.412881664305492
+    },
+    {
+      "n": 413,
+      "win_rate": 0.774818401937046,
+      "profit_factor": 3.329592765438314,
+      "sum_pnl": 240604.99999999994,
+      "max_margin": 47520.0,
+      "max_dd_dollar": 17967.0,
+      "max_concurrent": null,
+      "annualized_pct_100k": 34.818136390649755,
+      "annualized_pct_on_peak_margin": 73.27048903756263,
+      "max_dd_pct": 17.967,
+      "calmar_ratio": 1.9378937157371714
+    }
+  ]
+}

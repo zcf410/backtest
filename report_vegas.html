@@ -1,0 +1,726 @@
+<title>Vegas隧道回测</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #F7F6F3;
+  --surface: #FFFFFF;
+  --surface-raised: #FBFAF7;
+  --border: #E4E2DC;
+  --text-primary: #1C2026;
+  --text-secondary: #585F6C;
+  --text-muted: #8A8F99;
+  --accent-soxl: #B5651D;
+  --accent-soxl-soft: #B5651D1A;
+  --accent-tqqq: #3E5FD9;
+  --accent-tqqq-soft: #3E5FD91A;
+  --good: #2F9A63;
+  --bad: #C9463D;
+  --shadow: 0 1px 2px rgba(28,32,38,0.04), 0 8px 24px -16px rgba(28,32,38,0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B0E14;
+    --surface: #141924;
+    --surface-raised: #1B2230;
+    --border: #262E40;
+    --text-primary: #E7EAF0;
+    --text-secondary: #9AA3B5;
+    --text-muted: #6B7484;
+    --accent-soxl: #C47A2E;
+    --accent-soxl-soft: #C47A2E22;
+    --accent-tqqq: #5C7FE0;
+    --accent-tqqq-soft: #5C7FE022;
+    --good: #38A06C;
+    --bad: #E0615A;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -16px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B0E14;
+  --surface: #141924;
+  --surface-raised: #1B2230;
+  --border: #262E40;
+  --text-primary: #E7EAF0;
+  --text-secondary: #9AA3B5;
+  --text-muted: #6B7484;
+  --accent-soxl: #C47A2E;
+  --accent-soxl-soft: #C47A2E22;
+  --accent-tqqq: #5C7FE0;
+  --accent-tqqq-soft: #5C7FE022;
+  --good: #38A06C;
+  --bad: #E0615A;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -16px rgba(0,0,0,0.5);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 0;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 72px; }
+
+.mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+header.masthead { margin-bottom: 40px; }
+.eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 700;
+  margin: 0 0 12px;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+.dek {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 640px;
+  margin: 0;
+}
+.dek .mono { color: var(--text-primary); font-weight: 500; }
+
+section { margin-bottom: 44px; }
+.section-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hero-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow);
+  border-top: 3px solid var(--tile-accent);
+}
+.hero-tile.soxl { --tile-accent: var(--accent-soxl); }
+.hero-tile.tqqq { --tile-accent: var(--accent-tqqq); }
+.tile-ticker {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--tile-accent);
+  margin: 0 0 6px;
+}
+.tile-pnl {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.1;
+  margin: 0 0 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tile-pnl .arrow { font-size: 20px; }
+.tile-pnl.pos { color: var(--good); }
+.tile-pnl.neg { color: var(--bad); }
+.tile-sub { font-size: 13px; color: var(--text-muted); margin: 0 0 18px; }
+.tile-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.metric dt {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0 0 4px;
+}
+.metric dd {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 18px 8px;
+  box-shadow: var(--shadow);
+}
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+  padding: 0 4px;
+}
+.chart-head .name { font-weight: 600; font-size: 14px; }
+.chart-head .name.soxl { color: var(--accent-soxl); }
+.chart-head .name.tqqq { color: var(--accent-tqqq); }
+.chart-head .meta { font-size: 12px; color: var(--text-muted); font-family: "IBM Plex Mono", monospace; }
+.equity-chart { width: 100%; height: auto; display: block; }
+.gridline { stroke: var(--border); stroke-width: 1; }
+.zero-line { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.axis-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+.endpoint-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text-primary);
+}
+
+table.stats {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.table-scroll { overflow-x: auto; border-radius: 10px; }
+table.stats th, table.stats td {
+  padding: 11px 18px;
+  text-align: right;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.stats th[scope="row"] {
+  text-align: left;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+table.stats td { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+table.stats thead th {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+}
+table.stats thead th:first-child { text-align: left; }
+table.stats tbody tr:last-child td, table.stats tbody tr:last-child th { border-bottom: none; }
+table.stats thead th.soxl { color: var(--accent-soxl); }
+table.stats thead th.tqqq { color: var(--accent-tqqq); }
+
+.ledger-scroll {
+  max-height: 560px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+table.ledger { width: 100%; border-collapse: collapse; background: var(--surface); }
+table.ledger th, table.ledger td {
+  padding: 9px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  text-align: left;
+}
+table.ledger thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-raised);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-secondary);
+  z-index: 1;
+  box-shadow: 0 1px 0 var(--border);
+}
+table.ledger tbody tr:nth-child(even) { background: var(--surface-raised); }
+table.ledger tbody tr:last-child td { border-bottom: none; }
+
+.badge-symbol {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.badge-symbol.soxl { color: var(--accent-soxl); }
+.badge-symbol.tqqq { color: var(--accent-tqqq); }
+
+.badge-reason {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pnl-chip {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pnl-chip.pos { color: var(--good); }
+.pnl-chip.neg { color: var(--bad); }
+.pnl-chip.na { color: var(--text-muted); font-weight: 400; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.panel h3 {
+  font-size: 14px;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.panel ol, .panel ul { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.7; color: var(--text-secondary); }
+.panel li { margin-bottom: 8px; }
+.panel li::marker { color: var(--text-muted); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+.panel .mono { color: var(--text-primary); }
+
+.note {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-tqqq);
+  border-radius: 8px;
+  padding: 16px 20px;
+  background: var(--surface);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.note strong { color: var(--text-primary); }
+.note .mono { color: var(--text-primary); }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+footer .mono { color: var(--text-secondary); }
+
+@media (max-width: 760px) {
+  .hero-grid, .chart-grid, .two-col { grid-template-columns: 1fr; }
+  .tile-metrics { grid-template-columns: repeat(2, 1fr); }
+  .tile-pnl { font-size: 32px; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">0DTE 期权回测 &middot; Vegas Tunnel 信号</p>
+    <h1>SOXL / TQQQ · Vegas 隧道策略回测</h1>
+    <p class="dek">
+      以 <span class="mono">EMA144/EMA169</span> 隧道判断趋势方向，价格突破隧道作为入场信号买入当周到期的平值期权，
+      +20% 止盈 / 隧道反转止损 / 15:45 收盘平仓兜底。回测区间
+      <span class="mono">2024-10-18 → 2026-11-20</span>，共 110 个周五，1 分钟 K 线数据。
+    </p>
+  </header>
+
+  <section>
+    <p class="section-label">总览</p>
+    <div class="hero-grid">
+      <div class="hero-tile soxl">
+        <p class="tile-ticker">SOXL</p>
+        <p class="tile-pnl pos"><span class="arrow">▲</span>+$432.00</p>
+        <p class="tile-sub">92 笔成交 / 92 次信号 &middot; 2024-10-18 – 2026-11-20</p>
+        <dl class="tile-metrics">
+          <div class="metric"><dt>胜率</dt><dd>54.3%</dd></div>
+          <div class="metric"><dt>盈亏比</dt><dd>1.82×</dd></div>
+          <div class="metric"><dt>最大回撤</dt><dd>-$146</dd></div>
+          <div class="metric"><dt>t 统计量</dt><dd>1.59</dd></div>
+        </dl>
+      </div>
+      <div class="hero-tile tqqq">
+        <p class="tile-ticker">TQQQ</p>
+        <p class="tile-pnl pos"><span class="arrow">▲</span>+$248.25</p>
+        <p class="tile-sub">50 笔成交 / 94 次信号 &middot; 2024-10-18 – 2026-11-20</p>
+        <dl class="tile-metrics">
+          <div class="metric"><dt>胜率</dt><dd>42.0%</dd></div>
+          <div class="metric"><dt>盈亏比</dt><dd>3.99×</dd></div>
+          <div class="metric"><dt>最大回撤</dt><dd>-$23</dd></div>
+          <div class="metric"><dt>t 统计量</dt><dd>1.64</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">累计盈亏曲线</p>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-head"><span class="name soxl">SOXL</span><span class="meta">n=92</span></div>
+        <svg viewBox="0 0 640 260" class="equity-chart" role="img" aria-label="SOXL 累计盈亏曲线">
+    <line x1="54" y1="211.0" x2="626" y2="211.0" class="gridline"/>
+    <text x="46" y="211.0" class="axis-label" text-anchor="end" dominant-baseline="middle">0</text>
+    <line x1="54" y1="175.9" x2="626" y2="175.9" class="gridline"/>
+    <text x="46" y="175.9" class="axis-label" text-anchor="end" dominant-baseline="middle">100</text>
+    <line x1="54" y1="140.8" x2="626" y2="140.8" class="gridline"/>
+    <text x="46" y="140.8" class="axis-label" text-anchor="end" dominant-baseline="middle">200</text>
+    <line x1="54" y1="105.7" x2="626" y2="105.7" class="gridline"/>
+    <text x="46" y="105.7" class="axis-label" text-anchor="end" dominant-baseline="middle">300</text>
+    <line x1="54" y1="70.6" x2="626" y2="70.6" class="gridline"/>
+    <text x="46" y="70.6" class="axis-label" text-anchor="end" dominant-baseline="middle">400</text>
+    <line x1="54" y1="35.5" x2="626" y2="35.5" class="gridline"/>
+    <text x="46" y="35.5" class="axis-label" text-anchor="end" dominant-baseline="middle">500</text>
+    <text x="54.0" y="250" class="axis-label" text-anchor="middle">24-10</text>
+    <text x="123.0" y="250" class="axis-label" text-anchor="middle">25-01</text>
+    <text x="190.4" y="250" class="axis-label" text-anchor="middle">25-04</text>
+    <text x="258.7" y="250" class="axis-label" text-anchor="middle">25-07</text>
+    <text x="327.6" y="250" class="axis-label" text-anchor="middle">25-10</text>
+    <text x="396.6" y="250" class="axis-label" text-anchor="middle">26-01</text>
+    <text x="464.1" y="250" class="axis-label" text-anchor="middle">26-04</text>
+    <text x="532.3" y="250" class="axis-label" text-anchor="middle">26-07</text>
+    <text x="601.3" y="250" class="axis-label" text-anchor="middle">26-10</text>
+    <text x="626.0" y="250" class="axis-label" text-anchor="middle">26-11</text>
+    <line x1="54" y1="211.0" x2="626" y2="211.0" class="zero-line"/>
+    <polygon points="54.0,211.0 54.0,212.0 64.5,208.1 69.7,208.8 75.0,206.4 80.2,206.7 90.7,200.8 96.0,198.7 101.2,201.8 106.5,203.6 117.0,206.0 122.2,202.9 127.5,198.7 138.0,198.0 143.2,198.3 164.2,197.3 169.4,198.3 174.7,196.9 179.9,199.7 185.2,200.4 195.7,202.5 200.9,202.5 206.2,202.9 211.4,202.5 216.7,197.6 227.2,196.9 232.4,196.6 237.7,195.2 242.9,193.4 253.4,191.0 258.7,190.6 263.9,191.0 274.4,190.6 279.7,189.9 284.9,189.2 290.1,188.5 295.4,188.5 300.6,185.3 305.9,186.4 311.1,184.6 316.4,184.3 326.9,181.1 332.1,179.7 337.4,183.9 342.6,190.3 347.9,194.5 353.1,197.3 358.4,197.3 363.6,193.1 368.9,174.5 374.1,172.7 379.4,172.7 384.6,173.1 395.1,175.9 400.3,171.3 405.6,154.1 410.8,159.4 416.1,151.0 421.3,156.2 426.6,155.9 431.8,165.0 437.1,159.4 442.3,147.8 447.6,145.3 458.1,147.5 463.3,140.1 468.6,134.1 473.8,132.7 479.1,124.3 484.3,89.2 489.6,89.2 494.8,89.2 505.3,103.2 515.8,48.9 526.3,32.4 531.5,51.3 536.8,68.5 542.0,83.6 547.3,53.8 552.5,43.3 563.0,43.6 568.3,36.2 573.5,40.1 578.8,40.1 584.0,32.0 589.3,39.0 594.5,46.8 599.8,54.5 605.0,46.4 610.3,69.2 615.5,59.4 620.8,68.2 626.0,59.4 626.0,211.0" fill="var(--accent-soxl)" opacity="0.14"/>
+    <polyline points="54.0,212.0 64.5,208.1 69.7,208.8 75.0,206.4 80.2,206.7 90.7,200.8 96.0,198.7 101.2,201.8 106.5,203.6 117.0,206.0 122.2,202.9 127.5,198.7 138.0,198.0 143.2,198.3 164.2,197.3 169.4,198.3 174.7,196.9 179.9,199.7 185.2,200.4 195.7,202.5 200.9,202.5 206.2,202.9 211.4,202.5 216.7,197.6 227.2,196.9 232.4,196.6 237.7,195.2 242.9,193.4 253.4,191.0 258.7,190.6 263.9,191.0 274.4,190.6 279.7,189.9 284.9,189.2 290.1,188.5 295.4,188.5 300.6,185.3 305.9,186.4 311.1,184.6 316.4,184.3 326.9,181.1 332.1,179.7 337.4,183.9 342.6,190.3 347.9,194.5 353.1,197.3 358.4,197.3 363.6,193.1 368.9,174.5 374.1,172.7 379.4,172.7 384.6,173.1 395.1,175.9 400.3,171.3 405.6,154.1 410.8,159.4 416.1,151.0 421.3,156.2 426.6,155.9 431.8,165.0 437.1,159.4 442.3,147.8 447.6,145.3 458.1,147.5 463.3,140.1 468.6,134.1 473.8,132.7 479.1,124.3 484.3,89.2 489.6,89.2 494.8,89.2 505.3,103.2 515.8,48.9 526.3,32.4 531.5,51.3 536.8,68.5 542.0,83.6 547.3,53.8 552.5,43.3 563.0,43.6 568.3,36.2 573.5,40.1 578.8,40.1 584.0,32.0 589.3,39.0 594.5,46.8 599.8,54.5 605.0,46.4 610.3,69.2 615.5,59.4 620.8,68.2 626.0,59.4" fill="none" stroke="var(--accent-soxl)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="626.0" cy="59.4" r="4.5" fill="var(--accent-soxl)"/>
+    <circle cx="626.0" cy="59.4" r="4.5" fill="none" stroke="var(--bg)" stroke-width="1.5"/>
+    <text x="618.0" y="49.4" class="endpoint-label" text-anchor="end">$+432</text>
+  </svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head"><span class="name tqqq">TQQQ</span><span class="meta">n=50</span></div>
+        <svg viewBox="0 0 640 260" class="equity-chart" role="img" aria-label="TQQQ 累计盈亏曲线">
+    <line x1="54" y1="211.0" x2="626" y2="211.0" class="gridline"/>
+    <text x="46" y="211.0" class="axis-label" text-anchor="end" dominant-baseline="middle">0</text>
+    <line x1="54" y1="175.9" x2="626" y2="175.9" class="gridline"/>
+    <text x="46" y="175.9" class="axis-label" text-anchor="end" dominant-baseline="middle">100</text>
+    <line x1="54" y1="140.8" x2="626" y2="140.8" class="gridline"/>
+    <text x="46" y="140.8" class="axis-label" text-anchor="end" dominant-baseline="middle">200</text>
+    <line x1="54" y1="105.7" x2="626" y2="105.7" class="gridline"/>
+    <text x="46" y="105.7" class="axis-label" text-anchor="end" dominant-baseline="middle">300</text>
+    <line x1="54" y1="70.6" x2="626" y2="70.6" class="gridline"/>
+    <text x="46" y="70.6" class="axis-label" text-anchor="end" dominant-baseline="middle">400</text>
+    <line x1="54" y1="35.5" x2="626" y2="35.5" class="gridline"/>
+    <text x="46" y="35.5" class="axis-label" text-anchor="end" dominant-baseline="middle">500</text>
+    <text x="54.0" y="250" class="axis-label" text-anchor="middle">24-10</text>
+    <text x="123.0" y="250" class="axis-label" text-anchor="middle">25-01</text>
+    <text x="190.4" y="250" class="axis-label" text-anchor="middle">25-04</text>
+    <text x="258.7" y="250" class="axis-label" text-anchor="middle">25-07</text>
+    <text x="327.6" y="250" class="axis-label" text-anchor="middle">25-10</text>
+    <text x="396.6" y="250" class="axis-label" text-anchor="middle">26-01</text>
+    <text x="464.1" y="250" class="axis-label" text-anchor="middle">26-04</text>
+    <text x="532.3" y="250" class="axis-label" text-anchor="middle">26-07</text>
+    <text x="601.3" y="250" class="axis-label" text-anchor="middle">26-10</text>
+    <text x="626.0" y="250" class="axis-label" text-anchor="middle">26-11</text>
+    <line x1="54" y1="211.0" x2="626" y2="211.0" class="zero-line"/>
+    <polygon points="159.0,211.0 159.0,211.0 174.7,160.3 290.1,160.3 295.4,160.3 342.6,160.3 353.1,161.0 358.4,161.7 363.6,162.4 368.9,158.6 374.1,160.7 379.4,161.4 384.6,161.4 395.1,160.3 400.3,160.7 405.6,158.2 410.8,160.7 416.1,157.5 421.3,157.5 426.6,153.7 431.8,156.1 437.1,154.7 442.3,151.2 458.1,149.8 463.3,150.2 468.6,147.0 473.8,151.2 479.1,144.9 484.3,141.4 489.6,141.4 494.8,138.9 505.3,136.5 515.8,128.8 531.5,130.2 536.8,129.1 542.0,130.5 547.3,131.2 552.5,131.2 557.8,131.6 563.0,134.4 568.3,134.7 573.5,136.1 578.8,136.8 584.0,136.1 589.3,132.6 594.5,132.6 605.0,128.4 610.3,124.9 615.5,127.7 620.8,130.2 626.0,123.9 626.0,211.0" fill="var(--accent-tqqq)" opacity="0.14"/>
+    <polyline points="159.0,211.0 174.7,160.3 290.1,160.3 295.4,160.3 342.6,160.3 353.1,161.0 358.4,161.7 363.6,162.4 368.9,158.6 374.1,160.7 379.4,161.4 384.6,161.4 395.1,160.3 400.3,160.7 405.6,158.2 410.8,160.7 416.1,157.5 421.3,157.5 426.6,153.7 431.8,156.1 437.1,154.7 442.3,151.2 458.1,149.8 463.3,150.2 468.6,147.0 473.8,151.2 479.1,144.9 484.3,141.4 489.6,141.4 494.8,138.9 505.3,136.5 515.8,128.8 531.5,130.2 536.8,129.1 542.0,130.5 547.3,131.2 552.5,131.2 557.8,131.6 563.0,134.4 568.3,134.7 573.5,136.1 578.8,136.8 584.0,136.1 589.3,132.6 594.5,132.6 605.0,128.4 610.3,124.9 615.5,127.7 620.8,130.2 626.0,123.9" fill="none" stroke="var(--accent-tqqq)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="626.0" cy="123.9" r="4.5" fill="var(--accent-tqqq)"/>
+    <circle cx="626.0" cy="123.9" r="4.5" fill="none" stroke="var(--bg)" stroke-width="1.5"/>
+    <text x="618.0" y="113.9" class="endpoint-label" text-anchor="end">$+248</text>
+  </svg>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">详细统计</p>
+    <div class="table-scroll">
+      <table class="stats">
+        <thead>
+          <tr><th>指标</th><th class="soxl">SOXL</th><th class="tqqq">TQQQ</th></tr>
+        </thead>
+        <tbody>
+        <tr><th scope="row">信号触发(周五数)</th><td>92</td><td>94</td></tr>
+        <tr><th scope="row">成功建仓</th><td>92</td><td>50</td></tr>
+        <tr><th scope="row">　· 目标止盈 target_hit</th><td>44</td><td>20</td></tr>
+        <tr><th scope="row">　· 隧道反转止损 tunnel_reversal</th><td>48</td><td>29</td></tr>
+        <tr><th scope="row">　· 收盘平仓 eod_flatten</th><td>0</td><td>1</td></tr>
+        <tr><th scope="row">未成交 · 无对应合约</th><td>0</td><td>21</td></tr>
+        <tr><th scope="row">未成交 · 无有效报价</th><td>0</td><td>23</td></tr>
+        <tr><th scope="row">总盈亏</th><td>+$432.00</td><td>+$248.25</td></tr>
+        <tr><th scope="row">胜率</th><td>54.3%</td><td>42.0%</td></tr>
+        <tr><th scope="row">平均盈利</th><td>+$19.14</td><td>+$15.77</td></tr>
+        <tr><th scope="row">平均亏损</th><td>-$12.50</td><td>-$2.86</td></tr>
+        <tr><th scope="row">盈亏比 profit factor</th><td>1.82×</td><td>3.99×</td></tr>
+        <tr><th scope="row">最大回撤</th><td>-$146.00</td><td>-$23.00</td></tr>
+        <tr><th scope="row">单笔最佳</th><td>+$155.00</td><td>+$144.25</td></tr>
+        <tr><th scope="row">单笔最差</th><td>-$65.00</td><td>-$12.00</td></tr>
+        <tr><th scope="row">t 统计量</th><td>1.59</td><td>1.64</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">交易明细 Trade Ledger</p>
+    <div class="ledger-scroll">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>日期</th><th>标的</th><th>方向/执行价</th><th>信号时间</th>
+            <th>开仓</th><th>平仓</th><th>退出</th><th>盈亏</th><th>累计</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">2024-10-18</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 35</td><td class="mono">15:10</td><td class="mono">15:11 @ 0.11</td><td class="mono">15:22 @ 0.08</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$3.00</span></td><td class="mono">-$3.00</td></tr>
+          <tr><td class="mono">2024-10-18</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 35</td><td class="mono">12:34</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-10-25</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 40</td><td class="mono">13:04</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-11-01</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 31</td><td class="mono">13:21</td><td class="mono">13:21 @ 0.52</td><td class="mono">13:24 @ 0.63</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$11.00</span></td><td class="mono">+$8.00</td></tr>
+          <tr><td class="mono">2024-11-01</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">13:16</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-11-08</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 35</td><td class="mono">13:02</td><td class="mono">13:03 @ 0.13</td><td class="mono">13:07 @ 0.11</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$6.00</td></tr>
+          <tr><td class="mono">2024-11-08</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">12:22</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-11-15</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 27</td><td class="mono">12:46</td><td class="mono">12:48 @ 0.21</td><td class="mono">12:51 @ 0.28</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$7.00</span></td><td class="mono">+$13.00</td></tr>
+          <tr><td class="mono">2024-11-15</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">14:51</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-11-22</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 28</td><td class="mono">12:33</td><td class="mono">12:34 @ 0.15</td><td class="mono">12:35 @ 0.14</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$12.00</td></tr>
+          <tr><td class="mono">2024-11-22</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">12:40</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-12-06</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 29</td><td class="mono">12:49</td><td class="mono">12:49 @ 0.55</td><td class="mono">13:07 @ 0.72</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$17.00</span></td><td class="mono">+$29.00</td></tr>
+          <tr><td class="mono">2024-12-06</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 45</td><td class="mono">12:47</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-12-13</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 30</td><td class="mono">12:21</td><td class="mono">12:22 @ 0.25</td><td class="mono">12:27 @ 0.31</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$6.00</span></td><td class="mono">+$35.00</td></tr>
+          <tr><td class="mono">2024-12-13</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">13:14</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-12-20</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 28</td><td class="mono">13:18</td><td class="mono">13:18 @ 0.25</td><td class="mono">13:21 @ 0.16</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$9.00</span></td><td class="mono">+$26.00</td></tr>
+          <tr><td class="mono">2024-12-20</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 42</td><td class="mono">13:22</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2024-12-27</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 29</td><td class="mono">13:07</td><td class="mono">13:10 @ 0.15</td><td class="mono">13:15 @ 0.10</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$5.00</span></td><td class="mono">+$21.00</td></tr>
+          <tr><td class="mono">2024-12-27</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">13:07</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-01-03</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">15:06</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-01-10</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 28</td><td class="mono">12:52</td><td class="mono">12:55 @ 0.36</td><td class="mono">12:59 @ 0.29</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$7.00</span></td><td class="mono">+$14.00</td></tr>
+          <tr><td class="mono">2025-01-10</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">14:23</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-01-17</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 32</td><td class="mono">15:19</td><td class="mono">15:19 @ 0.39</td><td class="mono">15:21 @ 0.48</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$9.00</span></td><td class="mono">+$23.00</td></tr>
+          <tr><td class="mono">2025-01-17</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 42</td><td class="mono">13:58</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-01-24</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 33</td><td class="mono">15:05</td><td class="mono">15:05 @ 0.26</td><td class="mono">15:09 @ 0.38</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$12.00</span></td><td class="mono">+$35.00</td></tr>
+          <tr><td class="mono">2025-01-31</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">13:15</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-02-07</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 26</td><td class="mono">13:41</td><td class="mono">13:41 @ 0.09</td><td class="mono">13:44 @ 0.11</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$2.00</span></td><td class="mono">+$37.00</td></tr>
+          <tr><td class="mono">2025-02-07</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">13:41</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-02-14</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 28</td><td class="mono">13:24</td><td class="mono">13:24 @ 0.05</td><td class="mono">13:35 @ 0.04</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$36.00</td></tr>
+          <tr><td class="mono">2025-02-14</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">14:33</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-02-28</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">12:24</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-03-07</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 35</td><td class="mono">12:58</td><td class="mono">14:20 @ 0.01</td><td class="mono">14:20 @ 0.01</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$0.00</td></tr>
+          <tr><td class="mono">2025-03-14</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 20</td><td class="mono">12:30</td><td class="mono">12:30 @ 0.07</td><td class="mono">12:36 @ 0.10</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$3.00</span></td><td class="mono">+$39.00</td></tr>
+          <tr><td class="mono">2025-03-14</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">12:29</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-03-21</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 19</td><td class="mono">15:15</td><td class="mono">15:15 @ 0.29</td><td class="mono">15:17 @ 0.26</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$3.00</span></td><td class="mono">+$36.00</td></tr>
+          <tr><td class="mono">2025-03-21</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 30</td><td class="mono">15:05</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-03-28</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 16</td><td class="mono">14:02</td><td class="mono">14:02 @ 0.11</td><td class="mono">14:05 @ 0.15</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$4.00</span></td><td class="mono">+$40.00</td></tr>
+          <tr><td class="mono">2025-03-28</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 30</td><td class="mono">14:12</td><td class="mono">14:39 @ 0.01</td><td class="mono">15:45 @ 1.45</td><td><span class="badge-reason">收盘平仓</span></td><td><span class="pnl-chip pos">▲ +$144.25</span></td><td class="mono">+$144.25</td></tr>
+          <tr><td class="mono">2025-04-04</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 9</td><td class="mono">13:43</td><td class="mono">13:43 @ 0.24</td><td class="mono">13:48 @ 0.16</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$8.00</span></td><td class="mono">+$32.00</td></tr>
+          <tr><td class="mono">2025-04-04</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">13:43</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-04-11</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 10</td><td class="mono">13:30</td><td class="mono">13:30 @ 0.14</td><td class="mono">13:31 @ 0.12</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$30.00</td></tr>
+          <tr><td class="mono">2025-04-11</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 25</td><td class="mono">13:32</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-04-25</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 12</td><td class="mono">13:49</td><td class="mono">13:49 @ 0.26</td><td class="mono">13:50 @ 0.20</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$6.00</span></td><td class="mono">+$24.00</td></tr>
+          <tr><td class="mono">2025-04-25</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 27</td><td class="mono">14:03</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-05-02</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 13</td><td class="mono">13:18</td><td class="mono">13:18 @ 0.47</td><td class="mono">13:33 @ 0.47</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$24.00</td></tr>
+          <tr><td class="mono">2025-05-02</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 30</td><td class="mono">13:12</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-05-09</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 14</td><td class="mono">13:28</td><td class="mono">13:28 @ 0.17</td><td class="mono">13:34 @ 0.16</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$23.00</td></tr>
+          <tr><td class="mono">2025-05-09</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 30</td><td class="mono">14:17</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-05-16</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 18</td><td class="mono">12:27</td><td class="mono">12:27 @ 0.09</td><td class="mono">12:28 @ 0.10</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$1.00</span></td><td class="mono">+$24.00</td></tr>
+          <tr><td class="mono">2025-05-16</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 35</td><td class="mono">12:51</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-05-23</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 15</td><td class="mono">12:35</td><td class="mono">12:37 @ 0.52</td><td class="mono">13:06 @ 0.66</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$14.00</span></td><td class="mono">+$38.00</td></tr>
+          <tr><td class="mono">2025-05-23</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 34</td><td class="mono">14:23</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-06-06</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 20</td><td class="mono">12:30</td><td class="mono">12:30 @ 0.06</td><td class="mono">12:32 @ 0.08</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$2.00</span></td><td class="mono">+$40.00</td></tr>
+          <tr><td class="mono">2025-06-06</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 40</td><td class="mono">15:12</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-06-13</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 21</td><td class="mono">14:00</td><td class="mono">14:00 @ 0.04</td><td class="mono">14:01 @ 0.05</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$1.00</span></td><td class="mono">+$41.00</td></tr>
+          <tr><td class="mono">2025-06-13</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 35</td><td class="mono">13:13</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-06-20</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 21</td><td class="mono">12:58</td><td class="mono">12:59 @ 0.13</td><td class="mono">13:04 @ 0.17</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$4.00</span></td><td class="mono">+$45.00</td></tr>
+          <tr><td class="mono">2025-06-20</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 38</td><td class="mono">12:59</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-06-27</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 25</td><td class="mono">13:44</td><td class="mono">13:44 @ 0.06</td><td class="mono">13:45 @ 0.11</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$5.00</span></td><td class="mono">+$50.00</td></tr>
+          <tr><td class="mono">2025-06-27</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">12:20</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-07-11</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 27</td><td class="mono">13:43</td><td class="mono">13:43 @ 0.32</td><td class="mono">13:57 @ 0.39</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$7.00</span></td><td class="mono">+$57.00</td></tr>
+          <tr><td class="mono">2025-07-11</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 40</td><td class="mono">13:49</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-07-18</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 27</td><td class="mono">12:21</td><td class="mono">12:21 @ 0.08</td><td class="mono">12:22 @ 0.09</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$1.00</span></td><td class="mono">+$58.00</td></tr>
+          <tr><td class="mono">2025-07-18</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">13:29</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-07-25</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 25</td><td class="mono">14:51</td><td class="mono">14:51 @ 0.50</td><td class="mono">14:55 @ 0.49</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$57.00</td></tr>
+          <tr><td class="mono">2025-07-25</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 45</td><td class="mono">13:55</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-08-01</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">14:50</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-08-08</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 26</td><td class="mono">12:45</td><td class="mono">12:45 @ 0.05</td><td class="mono">12:46 @ 0.06</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$1.00</span></td><td class="mono">+$58.00</td></tr>
+          <tr><td class="mono">2025-08-08</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 45</td><td class="mono">13:03</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-08-15</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 27</td><td class="mono">13:33</td><td class="mono">13:33 @ 0.06</td><td class="mono">13:37 @ 0.08</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$2.00</span></td><td class="mono">+$60.00</td></tr>
+          <tr><td class="mono">2025-08-15</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">13:11</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-08-22</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 28</td><td class="mono">12:59</td><td class="mono">12:59 @ 0.09</td><td class="mono">13:01 @ 0.11</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$2.00</span></td><td class="mono">+$62.00</td></tr>
+          <tr><td class="mono">2025-08-22</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">12:19</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-08-29</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 26</td><td class="mono">12:22</td><td class="mono">12:24 @ 0.10</td><td class="mono">12:26 @ 0.12</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$2.00</span></td><td class="mono">+$64.00</td></tr>
+          <tr><td class="mono">2025-08-29</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 45</td><td class="mono">12:42</td><td class="mono">13:33 @ 0.01</td><td class="mono">13:33 @ 0.01</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$144.25</td></tr>
+          <tr><td class="mono">2025-09-05</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 26</td><td class="mono">12:21</td><td class="mono">12:22 @ 0.17</td><td class="mono">12:25 @ 0.17</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$64.00</td></tr>
+          <tr><td class="mono">2025-09-05</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 45</td><td class="mono">13:01</td><td class="mono">14:04 @ 0.06</td><td class="mono">14:04 @ 0.06</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$144.25</td></tr>
+          <tr><td class="mono">2025-09-12</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 29</td><td class="mono">14:24</td><td class="mono">14:25 @ 0.39</td><td class="mono">14:36 @ 0.48</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$9.00</span></td><td class="mono">+$73.00</td></tr>
+          <tr><td class="mono">2025-09-12</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 50</td><td class="mono">13:39</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-09-19</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 33</td><td class="mono">13:11</td><td class="mono">13:11 @ 0.43</td><td class="mono">13:18 @ 0.40</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$3.00</span></td><td class="mono">+$70.00</td></tr>
+          <tr><td class="mono">2025-09-19</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 51</td><td class="mono">14:28</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-09-26</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 34</td><td class="mono">14:47</td><td class="mono">14:47 @ 0.13</td><td class="mono">14:48 @ 0.18</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$5.00</span></td><td class="mono">+$75.00</td></tr>
+          <tr><td class="mono">2025-10-03</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 40</td><td class="mono">12:25</td><td class="mono">12:25 @ 0.11</td><td class="mono">12:27 @ 0.12</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$1.00</span></td><td class="mono">+$76.00</td></tr>
+          <tr><td class="mono">2025-10-03</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put —</td><td class="mono">15:12</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-10-17</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 40</td><td class="mono">12:46</td><td class="mono">12:46 @ 0.29</td><td class="mono">12:49 @ 0.38</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$9.00</span></td><td class="mono">+$85.00</td></tr>
+          <tr><td class="mono">2025-10-17</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 50</td><td class="mono">13:12</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-10-24</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 44</td><td class="mono">12:31</td><td class="mono">12:31 @ 0.14</td><td class="mono">12:33 @ 0.18</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$4.00</span></td><td class="mono">+$89.00</td></tr>
+          <tr><td class="mono">2025-10-24</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call —</td><td class="mono">14:04</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无合约</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-10-31</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 48</td><td class="mono">14:54</td><td class="mono">14:54 @ 0.46</td><td class="mono">14:59 @ 0.34</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$12.00</span></td><td class="mono">+$77.00</td></tr>
+          <tr><td class="mono">2025-10-31</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 60</td><td class="mono">14:09</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-11-07</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 38</td><td class="mono">12:24</td><td class="mono">12:28 @ 0.50</td><td class="mono">12:33 @ 0.32</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$18.00</span></td><td class="mono">+$59.00</td></tr>
+          <tr><td class="mono">2025-11-07</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 50</td><td class="mono">12:24</td><td class="mono">12:29 @ 0.01</td><td class="mono">12:29 @ 0.01</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$144.25</td></tr>
+          <tr><td class="mono">2025-11-14</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 40</td><td class="mono">12:52</td><td class="mono">12:52 @ 0.42</td><td class="mono">13:03 @ 0.30</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$12.00</span></td><td class="mono">+$47.00</td></tr>
+          <tr><td class="mono">2025-11-14</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 55</td><td class="mono">13:09</td><td class="mono">—</td><td class="mono">—</td><td><span class="badge-reason">无报价</span></td><td><span class="pnl-chip na">—</span></td><td class="mono">—</td></tr>
+          <tr><td class="mono">2025-11-21</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 31</td><td class="mono">13:06</td><td class="mono">13:06 @ 0.56</td><td class="mono">13:08 @ 0.48</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$8.00</span></td><td class="mono">+$39.00</td></tr>
+          <tr><td class="mono">2025-11-21</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 47</td><td class="mono">13:06</td><td class="mono">13:06 @ 0.65</td><td class="mono">13:08 @ 0.63</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$142.25</td></tr>
+          <tr><td class="mono">2025-11-28</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 41</td><td class="mono">12:40</td><td class="mono">12:41 @ 0.07</td><td class="mono">12:48 @ 0.07</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$39.00</td></tr>
+          <tr><td class="mono">2025-11-28</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 54</td><td class="mono">12:42</td><td class="mono">12:42 @ 0.19</td><td class="mono">12:43 @ 0.17</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$140.25</td></tr>
+          <tr><td class="mono">2025-12-05</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 47</td><td class="mono">12:19</td><td class="mono">12:20 @ 0.45</td><td class="mono">12:35 @ 0.57</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$12.00</span></td><td class="mono">+$51.00</td></tr>
+          <tr><td class="mono">2025-12-05</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 56</td><td class="mono">13:15</td><td class="mono">13:16 @ 0.18</td><td class="mono">13:17 @ 0.16</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$138.25</td></tr>
+          <tr><td class="mono">2025-12-12</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 44</td><td class="mono">12:21</td><td class="mono">12:21 @ 0.83</td><td class="mono">12:26 @ 1.36</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$53.00</span></td><td class="mono">+$104.00</td></tr>
+          <tr><td class="mono">2025-12-12</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 53</td><td class="mono">12:22</td><td class="mono">12:22 @ 0.24</td><td class="mono">12:25 @ 0.35</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$11.00</span></td><td class="mono">+$149.25</td></tr>
+          <tr><td class="mono">2025-12-19</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 42</td><td class="mono">14:14</td><td class="mono">14:16 @ 0.21</td><td class="mono">14:22 @ 0.26</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$5.00</span></td><td class="mono">+$109.00</td></tr>
+          <tr><td class="mono">2025-12-19</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 53</td><td class="mono">13:51</td><td class="mono">13:51 @ 0.48</td><td class="mono">13:58 @ 0.42</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$6.00</span></td><td class="mono">+$143.25</td></tr>
+          <tr><td class="mono">2025-12-26</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 44</td><td class="mono">12:31</td><td class="mono">12:33 @ 0.10</td><td class="mono">12:33 @ 0.10</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$109.00</td></tr>
+          <tr><td class="mono">2025-12-26</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 55</td><td class="mono">12:34</td><td class="mono">12:35 @ 0.06</td><td class="mono">12:58 @ 0.04</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$141.25</td></tr>
+          <tr><td class="mono">2026-01-02</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 47</td><td class="mono">12:42</td><td class="mono">12:42 @ 0.21</td><td class="mono">12:43 @ 0.20</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$108.00</td></tr>
+          <tr><td class="mono">2026-01-02</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 52</td><td class="mono">14:10</td><td class="mono">14:11 @ 0.12</td><td class="mono">14:11 @ 0.12</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$141.25</td></tr>
+          <tr><td class="mono">2026-01-16</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 61</td><td class="mono">12:19</td><td class="mono">12:20 @ 0.55</td><td class="mono">12:23 @ 0.47</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$8.00</span></td><td class="mono">+$100.00</td></tr>
+          <tr><td class="mono">2026-01-16</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 54</td><td class="mono">14:12</td><td class="mono">14:12 @ 0.07</td><td class="mono">14:14 @ 0.10</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$3.00</span></td><td class="mono">+$144.25</td></tr>
+          <tr><td class="mono">2026-01-23</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 61</td><td class="mono">14:22</td><td class="mono">14:28 @ 0.37</td><td class="mono">14:30 @ 0.50</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$13.00</span></td><td class="mono">+$113.00</td></tr>
+          <tr><td class="mono">2026-01-23</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 55</td><td class="mono">13:18</td><td class="mono">13:18 @ 0.06</td><td class="mono">13:20 @ 0.05</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$143.25</td></tr>
+          <tr><td class="mono">2026-01-30</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 65</td><td class="mono">14:06</td><td class="mono">14:06 @ 0.87</td><td class="mono">14:13 @ 1.36</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$49.00</span></td><td class="mono">+$162.00</td></tr>
+          <tr><td class="mono">2026-01-30</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 54</td><td class="mono">14:29</td><td class="mono">14:29 @ 0.18</td><td class="mono">14:30 @ 0.25</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$7.00</span></td><td class="mono">+$150.25</td></tr>
+          <tr><td class="mono">2026-02-06</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 61</td><td class="mono">14:37</td><td class="mono">14:37 @ 0.61</td><td class="mono">14:41 @ 0.46</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$15.00</span></td><td class="mono">+$147.00</td></tr>
+          <tr><td class="mono">2026-02-06</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 50</td><td class="mono">14:58</td><td class="mono">14:58 @ 0.27</td><td class="mono">15:00 @ 0.20</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$7.00</span></td><td class="mono">+$143.25</td></tr>
+          <tr><td class="mono">2026-02-13</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 65</td><td class="mono">13:06</td><td class="mono">13:06 @ 0.87</td><td class="mono">13:11 @ 1.11</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$24.00</span></td><td class="mono">+$171.00</td></tr>
+          <tr><td class="mono">2026-02-13</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 49</td><td class="mono">13:53</td><td class="mono">13:53 @ 0.42</td><td class="mono">14:23 @ 0.51</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$9.00</span></td><td class="mono">+$152.25</td></tr>
+          <tr><td class="mono">2026-02-20</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 66</td><td class="mono">12:52</td><td class="mono">12:52 @ 1.00</td><td class="mono">12:56 @ 0.85</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$15.00</span></td><td class="mono">+$156.00</td></tr>
+          <tr><td class="mono">2026-02-20</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 50</td><td class="mono">12:45</td><td class="mono">12:45 @ 0.19</td><td class="mono">12:46 @ 0.19</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$152.25</td></tr>
+          <tr><td class="mono">2026-02-27</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 62</td><td class="mono">14:59</td><td class="mono">14:59 @ 0.52</td><td class="mono">15:01 @ 0.53</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$1.00</span></td><td class="mono">+$157.00</td></tr>
+          <tr><td class="mono">2026-02-27</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 49</td><td class="mono">12:26</td><td class="mono">12:26 @ 0.55</td><td class="mono">12:36 @ 0.66</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$11.00</span></td><td class="mono">+$163.25</td></tr>
+          <tr><td class="mono">2026-03-06</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 52</td><td class="mono">13:12</td><td class="mono">13:13 @ 0.90</td><td class="mono">13:22 @ 0.64</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$26.00</span></td><td class="mono">+$131.00</td></tr>
+          <tr><td class="mono">2026-03-06</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 48</td><td class="mono">12:28</td><td class="mono">12:29 @ 0.72</td><td class="mono">12:32 @ 0.65</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$7.00</span></td><td class="mono">+$156.25</td></tr>
+          <tr><td class="mono">2026-03-13</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 51</td><td class="mono">12:43</td><td class="mono">12:44 @ 0.52</td><td class="mono">12:49 @ 0.68</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$16.00</span></td><td class="mono">+$147.00</td></tr>
+          <tr><td class="mono">2026-03-13</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 46</td><td class="mono">15:01</td><td class="mono">15:01 @ 0.14</td><td class="mono">15:04 @ 0.18</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$4.00</span></td><td class="mono">+$160.25</td></tr>
+          <tr><td class="mono">2026-03-20</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 53</td><td class="mono">12:21</td><td class="mono">12:24 @ 0.85</td><td class="mono">12:30 @ 1.18</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$33.00</span></td><td class="mono">+$180.00</td></tr>
+          <tr><td class="mono">2026-03-20</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 44</td><td class="mono">12:26</td><td class="mono">12:26 @ 0.25</td><td class="mono">12:31 @ 0.35</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$10.00</span></td><td class="mono">+$170.25</td></tr>
+          <tr><td class="mono">2026-03-27</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 48</td><td class="mono">12:21</td><td class="mono">12:22 @ 0.65</td><td class="mono">12:26 @ 0.72</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$7.00</span></td><td class="mono">+$187.00</td></tr>
+          <tr><td class="mono">2026-04-10</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 77</td><td class="mono">12:24</td><td class="mono">12:24 @ 0.64</td><td class="mono">12:27 @ 0.58</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$6.00</span></td><td class="mono">+$181.00</td></tr>
+          <tr><td class="mono">2026-04-10</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 49</td><td class="mono">14:02</td><td class="mono">14:02 @ 0.13</td><td class="mono">14:04 @ 0.17</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$4.00</span></td><td class="mono">+$174.25</td></tr>
+          <tr><td class="mono">2026-04-17</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 94</td><td class="mono">13:09</td><td class="mono">13:09 @ 0.51</td><td class="mono">13:10 @ 0.72</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$21.00</span></td><td class="mono">+$202.00</td></tr>
+          <tr><td class="mono">2026-04-17</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 59</td><td class="mono">13:09</td><td class="mono">13:09 @ 0.12</td><td class="mono">13:17 @ 0.11</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$173.25</td></tr>
+          <tr><td class="mono">2026-04-24</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 130</td><td class="mono">13:24</td><td class="mono">13:24 @ 0.43</td><td class="mono">13:34 @ 0.60</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$17.00</span></td><td class="mono">+$219.00</td></tr>
+          <tr><td class="mono">2026-04-24</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 62</td><td class="mono">14:21</td><td class="mono">14:21 @ 0.41</td><td class="mono">14:38 @ 0.50</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$9.00</span></td><td class="mono">+$182.25</td></tr>
+          <tr><td class="mono">2026-05-01</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 129</td><td class="mono">14:50</td><td class="mono">14:51 @ 0.82</td><td class="mono">14:54 @ 0.86</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$4.00</span></td><td class="mono">+$223.00</td></tr>
+          <tr><td class="mono">2026-05-01</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 65</td><td class="mono">12:28</td><td class="mono">12:29 @ 0.53</td><td class="mono">12:33 @ 0.41</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$12.00</span></td><td class="mono">+$170.25</td></tr>
+          <tr><td class="mono">2026-05-08</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 175</td><td class="mono">15:00</td><td class="mono">15:00 @ 1.03</td><td class="mono">15:01 @ 1.27</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$24.00</span></td><td class="mono">+$247.00</td></tr>
+          <tr><td class="mono">2026-05-08</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 75</td><td class="mono">15:02</td><td class="mono">15:02 @ 0.75</td><td class="mono">15:06 @ 0.93</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$18.00</span></td><td class="mono">+$188.25</td></tr>
+          <tr><td class="mono">2026-05-15</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 168</td><td class="mono">12:20</td><td class="mono">12:20 @ 3.00</td><td class="mono">12:25 @ 4.00</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$100.00</span></td><td class="mono">+$347.00</td></tr>
+          <tr><td class="mono">2026-05-15</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 76</td><td class="mono">12:21</td><td class="mono">12:21 @ 0.48</td><td class="mono">12:24 @ 0.58</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$10.00</span></td><td class="mono">+$198.25</td></tr>
+          <tr><td class="mono">2026-05-22</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 193</td><td class="mono">14:29</td><td class="mono">14:35 @ 1.12</td><td class="mono">14:35 @ 1.12</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$347.00</td></tr>
+          <tr><td class="mono">2026-05-22</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 79</td><td class="mono">12:21</td><td class="mono">12:23 @ 0.26</td><td class="mono">12:23 @ 0.26</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$198.25</td></tr>
+          <tr><td class="mono">2026-05-29</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 225</td><td class="mono">14:27</td><td class="mono">14:30 @ 3.55</td><td class="mono">14:30 @ 3.55</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$347.00</td></tr>
+          <tr><td class="mono">2026-05-29</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 85</td><td class="mono">12:31</td><td class="mono">12:31 @ 0.31</td><td class="mono">12:37 @ 0.38</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$7.00</span></td><td class="mono">+$205.25</td></tr>
+          <tr><td class="mono">2026-06-12</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 240</td><td class="mono">14:03</td><td class="mono">14:03 @ 2.60</td><td class="mono">14:06 @ 2.20</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$40.00</span></td><td class="mono">+$307.00</td></tr>
+          <tr><td class="mono">2026-06-12</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 78</td><td class="mono">14:09</td><td class="mono">14:09 @ 0.29</td><td class="mono">14:10 @ 0.36</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$7.00</span></td><td class="mono">+$212.25</td></tr>
+          <tr><td class="mono">2026-06-26</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 220</td><td class="mono">13:26</td><td class="mono">13:26 @ 6.00</td><td class="mono">13:30 @ 7.55</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$155.00</span></td><td class="mono">+$462.00</td></tr>
+          <tr><td class="mono">2026-06-26</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 73</td><td class="mono">12:23</td><td class="mono">12:23 @ 0.81</td><td class="mono">12:28 @ 1.03</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$22.00</span></td><td class="mono">+$234.25</td></tr>
+          <tr><td class="mono">2026-07-10</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 192</td><td class="mono">14:19</td><td class="mono">14:21 @ 1.80</td><td class="mono">14:25 @ 2.27</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$47.00</span></td><td class="mono">+$509.00</td></tr>
+          <tr><td class="mono">2026-07-17</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 140</td><td class="mono">14:03</td><td class="mono">14:03 @ 2.10</td><td class="mono">14:07 @ 1.56</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$54.00</span></td><td class="mono">+$455.00</td></tr>
+          <tr><td class="mono">2026-07-17</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 69</td><td class="mono">14:03</td><td class="mono">14:03 @ 0.28</td><td class="mono">14:04 @ 0.24</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$4.00</span></td><td class="mono">+$230.25</td></tr>
+          <tr><td class="mono">2026-07-24</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 144</td><td class="mono">12:30</td><td class="mono">12:30 @ 2.60</td><td class="mono">12:34 @ 2.11</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$49.00</span></td><td class="mono">+$406.00</td></tr>
+          <tr><td class="mono">2026-07-24</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 66</td><td class="mono">13:26</td><td class="mono">13:26 @ 0.15</td><td class="mono">13:27 @ 0.18</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$3.00</span></td><td class="mono">+$233.25</td></tr>
+          <tr><td class="mono">2026-07-31</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 119</td><td class="mono">12:30</td><td class="mono">12:30 @ 2.40</td><td class="mono">12:32 @ 1.97</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$43.00</span></td><td class="mono">+$363.00</td></tr>
+          <tr><td class="mono">2026-07-31</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 64</td><td class="mono">12:19</td><td class="mono">12:19 @ 0.59</td><td class="mono">12:23 @ 0.55</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$4.00</span></td><td class="mono">+$229.25</td></tr>
+          <tr><td class="mono">2026-08-07</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 138</td><td class="mono">12:23</td><td class="mono">12:23 @ 1.75</td><td class="mono">12:26 @ 2.60</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$85.00</span></td><td class="mono">+$448.00</td></tr>
+          <tr><td class="mono">2026-08-07</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 74</td><td class="mono">12:45</td><td class="mono">12:45 @ 0.37</td><td class="mono">12:51 @ 0.35</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$227.25</td></tr>
+          <tr><td class="mono">2026-08-14</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 142</td><td class="mono">12:30</td><td class="mono">12:30 @ 1.50</td><td class="mono">12:32 @ 1.80</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$30.00</span></td><td class="mono">+$478.00</td></tr>
+          <tr><td class="mono">2026-08-14</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 76</td><td class="mono">14:00</td><td class="mono">14:00 @ 0.10</td><td class="mono">14:02 @ 0.10</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$227.25</td></tr>
+          <tr><td class="mono">2026-08-21</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 71</td><td class="mono">12:52</td><td class="mono">12:52 @ 0.36</td><td class="mono">12:54 @ 0.35</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$226.25</td></tr>
+          <tr><td class="mono">2026-08-28</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 112</td><td class="mono">15:21</td><td class="mono">15:23 @ 0.66</td><td class="mono">15:26 @ 0.65</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$477.00</td></tr>
+          <tr><td class="mono">2026-08-28</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 72</td><td class="mono">15:28</td><td class="mono">15:28 @ 0.25</td><td class="mono">15:40 @ 0.17</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$8.00</span></td><td class="mono">+$218.25</td></tr>
+          <tr><td class="mono">2026-09-04</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 116</td><td class="mono">14:18</td><td class="mono">14:18 @ 0.67</td><td class="mono">14:29 @ 0.88</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$21.00</span></td><td class="mono">+$498.00</td></tr>
+          <tr><td class="mono">2026-09-04</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 72</td><td class="mono">13:04</td><td class="mono">13:04 @ 0.15</td><td class="mono">13:05 @ 0.14</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$1.00</span></td><td class="mono">+$217.25</td></tr>
+          <tr><td class="mono">2026-09-11</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 123</td><td class="mono">12:30</td><td class="mono">12:30 @ 0.81</td><td class="mono">12:35 @ 0.70</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$11.00</span></td><td class="mono">+$487.00</td></tr>
+          <tr><td class="mono">2026-09-11</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 71</td><td class="mono">12:33</td><td class="mono">12:33 @ 0.48</td><td class="mono">12:34 @ 0.44</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$4.00</span></td><td class="mono">+$213.25</td></tr>
+          <tr><td class="mono">2026-09-18</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 118</td><td class="mono">13:00</td><td class="mono">13:01 @ 0.80</td><td class="mono">13:01 @ 0.80</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$487.00</td></tr>
+          <tr><td class="mono">2026-09-18</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 71</td><td class="mono">12:56</td><td class="mono">12:56 @ 0.13</td><td class="mono">13:03 @ 0.11</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$2.00</span></td><td class="mono">+$211.25</td></tr>
+          <tr><td class="mono">2026-09-25</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 152</td><td class="mono">14:08</td><td class="mono">14:08 @ 1.08</td><td class="mono">14:14 @ 1.31</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$23.00</span></td><td class="mono">+$510.00</td></tr>
+          <tr><td class="mono">2026-09-25</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 80</td><td class="mono">14:30</td><td class="mono">14:30 @ 0.10</td><td class="mono">14:32 @ 0.12</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$2.00</span></td><td class="mono">+$213.25</td></tr>
+          <tr><td class="mono">2026-10-02</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 164</td><td class="mono">14:52</td><td class="mono">14:54 @ 0.86</td><td class="mono">14:55 @ 0.66</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$20.00</span></td><td class="mono">+$490.00</td></tr>
+          <tr><td class="mono">2026-10-02</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 81</td><td class="mono">13:02</td><td class="mono">13:02 @ 0.23</td><td class="mono">13:06 @ 0.33</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$10.00</span></td><td class="mono">+$223.25</td></tr>
+          <tr><td class="mono">2026-10-09</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 139</td><td class="mono">13:24</td><td class="mono">13:24 @ 0.97</td><td class="mono">13:39 @ 0.75</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$22.00</span></td><td class="mono">+$468.00</td></tr>
+          <tr><td class="mono">2026-10-09</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 81</td><td class="mono">12:41</td><td class="mono">12:41 @ 0.26</td><td class="mono">12:43 @ 0.26</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip pos">▲ +$0.00</span></td><td class="mono">+$223.25</td></tr>
+          <tr><td class="mono">2026-10-16</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 100</td><td class="mono">12:25</td><td class="mono">12:25 @ 1.13</td><td class="mono">12:28 @ 0.91</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$22.00</span></td><td class="mono">+$446.00</td></tr>
+          <tr><td class="mono">2026-10-23</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Call 85</td><td class="mono">12:27</td><td class="mono">12:27 @ 1.01</td><td class="mono">12:30 @ 1.24</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$23.00</span></td><td class="mono">+$469.00</td></tr>
+          <tr><td class="mono">2026-10-23</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 67</td><td class="mono">12:30</td><td class="mono">12:30 @ 0.48</td><td class="mono">12:38 @ 0.60</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$12.00</span></td><td class="mono">+$235.25</td></tr>
+          <tr><td class="mono">2026-10-30</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 75</td><td class="mono">15:16</td><td class="mono">15:16 @ 2.65</td><td class="mono">15:22 @ 2.00</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$65.00</span></td><td class="mono">+$404.00</td></tr>
+          <tr><td class="mono">2026-10-30</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 61</td><td class="mono">15:15</td><td class="mono">15:15 @ 0.43</td><td class="mono">15:17 @ 0.53</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$10.00</span></td><td class="mono">+$245.25</td></tr>
+          <tr><td class="mono">2026-11-06</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 46</td><td class="mono">12:19</td><td class="mono">12:19 @ 1.03</td><td class="mono">12:20 @ 1.31</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$28.00</span></td><td class="mono">+$432.00</td></tr>
+          <tr><td class="mono">2026-11-06</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Call 53</td><td class="mono">12:22</td><td class="mono">12:22 @ 0.65</td><td class="mono">12:30 @ 0.57</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$8.00</span></td><td class="mono">+$237.25</td></tr>
+          <tr><td class="mono">2026-11-13</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 56</td><td class="mono">12:40</td><td class="mono">12:40 @ 1.14</td><td class="mono">12:43 @ 0.89</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$25.00</span></td><td class="mono">+$407.00</td></tr>
+          <tr><td class="mono">2026-11-13</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 57</td><td class="mono">12:39</td><td class="mono">12:39 @ 0.59</td><td class="mono">12:43 @ 0.52</td><td><span class="badge-reason">反转止损</span></td><td><span class="pnl-chip neg">▼ -$7.00</span></td><td class="mono">+$230.25</td></tr>
+          <tr><td class="mono">2026-11-20</td><td><span class="badge-symbol soxl">SOXL</span></td><td class="mono">Put 34</td><td class="mono">13:39</td><td class="mono">13:39 @ 0.98</td><td class="mono">13:41 @ 1.23</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$25.00</span></td><td class="mono">+$432.00</td></tr>
+          <tr><td class="mono">2026-11-20</td><td><span class="badge-symbol tqqq">TQQQ</span></td><td class="mono">Put 44</td><td class="mono">13:59</td><td class="mono">13:59 @ 0.74</td><td class="mono">14:06 @ 0.92</td><td><span class="badge-reason">止盈</span></td><td><span class="pnl-chip pos">▲ +$18.00</span></td><td class="mono">+$248.25</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">策略规则</p>
+    <div class="two-col">
+      <div class="panel">
+        <h3>入场 &middot; Vegas Tunnel 突破</h3>
+        <ol>
+          <li>每日 09:30 起，用 1 分钟收盘价计算 <span class="mono">EMA12 / EMA144 / EMA169</span>，前 169 根（约到 12:19）热身期不触发信号。</li>
+          <li>隧道上下轨为 EMA144、EMA169 中的较高/较低值；<span class="mono">EMA144 &gt; EMA169</span> 为多头 regime，反之为空头。</li>
+          <li>多头 regime 下价格从隧道内/下方向上突破隧道上轨 → 买入平值 Call；空头 regime 对称突破隧道下轨 → 买入平值 Put。</li>
+          <li>当日仅取第一个满足条件的信号，<span class="mono">15:30</span> 后不再开新仓。</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>出场 &middot; 三种收口</h3>
+        <ol>
+          <li><strong>目标止盈</strong> &mdash; 权利金较开仓价上涨 <span class="mono">+20%</span> 即平仓。</li>
+          <li><strong>隧道反转止损</strong> &mdash; 价格逆势再次穿回隧道，判定趋势失效，立即平仓。</li>
+          <li><strong>收盘兜底</strong> &mdash; 以上均未触发，<span class="mono">15:45 ET</span> 按标的内在价值平仓（周五 0DTE，无剩余时间价值）。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">数据说明</p>
+    <div class="note">
+      <strong>发现并修复了一个 TQQQ 行情质量问题：</strong>
+      初次跑 TQQQ 全量回测时出现单笔 <span class="mono">-$4,778</span> 等异常巨亏，追查后发现是部分冷门档位期权的
+      单笔（成交量 1 张）报价错误 &mdash; 例如标的 $48 时某 50 执行价 Call 报价 $47.78，明显是过期/错位的串价。
+      已加入 <span class="mono">sane_opt_map()</span> 过滤器：任何权利金超过同时刻标的价 25% 的报价都视为脏数据丢弃；
+      命中该过滤的信号计入「未成交 · 无有效报价」，不参与盈亏统计。SOXL 数据在此过滤下无变化（本就干净），
+      两组结果均已用同一套校验逻辑生成。
+    </div>
+  </section>
+
+  <footer>
+    <p>样本量有限（SOXL 92 笔、TQQQ 50 笔，约两年、仅周五），两组 t 统计量均 &asymp; 1.6，
+    未达到常规 95% 置信水平（&asymp;2.0），结果可作为该信号方向性的初步参考，不构成具备统计显著性的结论。</p>
+    <p class="mono">backtest_soxl_vegas_buy.py &middot; backtest_tqqq_vegas_buy.py &middot; trades_vegas_ledger.csv &middot; owl API 1m bars &middot; generated 2026-11-28</p>
+  </footer>
+
+</div>

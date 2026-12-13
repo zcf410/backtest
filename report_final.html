@@ -1,0 +1,812 @@
+<title>Range-Fade Spread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  .viz-root{
+    color-scheme: light;
+    --page:        #f5f7fb;
+    --surface:     #ffffff;
+    --surface-2:   #eef1f7;
+    --surface-3:   #e6eaf2;
+    --border:      rgba(14,18,28,0.10);
+    --border-2:    rgba(14,18,28,0.16);
+    --text-1:      #0e121c;
+    --text-2:      #4a5165;
+    --text-3:      #828a9c;
+    --grid:        #e2e6ee;
+    --axis:        #c2c8d4;
+    --accent:      #2a5fd6;
+    --spx:         #2a5fd6;
+    --qqq:         #d9711f;
+    --good:        #0c8a3e;
+    --critical:    #c6362f;
+    --shadow:      0 1px 2px rgba(14,18,28,0.04), 0 8px 24px -12px rgba(14,18,28,0.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .viz-root{
+      color-scheme: dark;
+      --page:        #0b0d12; --surface:     #12151d; --surface-2:   #181c26; --surface-3:   #1f2430;
+      --border:      rgba(255,255,255,0.09); --border-2:    rgba(255,255,255,0.15);
+      --text-1:      #f3f5f9; --text-2:      #aab0c2; --text-3:      #767d90;
+      --grid:        #232838; --axis:        #353c4f; --accent:      #5c8ff0;
+      --spx:         #5c8ff0; --qqq:         #f08a42; --good:        #35b56a; --critical:    #e8645c;
+      --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme: dark;
+    --page:        #0b0d12; --surface:     #12151d; --surface-2:   #181c26; --surface-3:   #1f2430;
+    --border:      rgba(255,255,255,0.09); --border-2:    rgba(255,255,255,0.15);
+    --text-1:      #f3f5f9; --text-2:      #aab0c2; --text-3:      #767d90;
+    --grid:        #232838; --axis:        #353c4f; --accent:      #5c8ff0;
+    --spx:         #5c8ff0; --qqq:         #f08a42; --good:        #35b56a; --critical:    #e8645c;
+    --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; }
+  .viz-root{
+    background: var(--page); color: var(--text-1);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px; line-height: 1.5; padding: 0 0 72px;
+  }
+  .viz-root .wrap{ max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  .viz-root .mono{ font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .viz-root header.masthead{ border-bottom: 1px solid var(--border); padding: 44px 0 28px; margin-bottom: 36px; }
+  .viz-root .kicker{
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-3); margin: 0 0 14px; display: flex; gap: 10px; align-items: center;
+  }
+  .viz-root .kicker .dot{ width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  .viz-root h1{
+    font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(34px, 4.6vw, 52px);
+    letter-spacing: -0.01em; margin: 0 0 14px; text-wrap: balance;
+  }
+  .viz-root .dek{ font-size: 16.5px; color: var(--text-2); max-width: 700px; margin: 0 0 26px; }
+  .viz-root .rules{
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .viz-root .rules > div{ background: var(--surface); padding: 14px 16px; }
+  .viz-root .rules .label{
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-3); margin-bottom: 6px;
+  }
+  .viz-root .rules .value{ font-size: 13px; color: var(--text-1); }
+  .viz-root .rules .value b{ font-weight: 600; }
+
+  .viz-root section{ margin-bottom: 52px; }
+  .viz-root .section-head{ display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .viz-root .section-head h2{ font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 22px; margin: 0; }
+  .viz-root .section-head p{ font-size: 13px; color: var(--text-3); margin: 0; text-align: right; max-width: 360px; }
+
+  .viz-root .scorecards{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .viz-root .scorecard{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow); }
+  .viz-root .scorecard .sym-row{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .viz-root .scorecard .sym{ display: flex; align-items: center; gap: 9px; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 20px; }
+  .viz-root .swatch{ width: 11px; height: 11px; border-radius: 3px; display:inline-block; }
+  .viz-root .netpill{
+    display: flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", monospace; font-size: 13px;
+    font-weight: 600; padding: 5px 10px; border-radius: 7px;
+  }
+  .viz-root .netpill.good{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .viz-root .netpill.bad{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .viz-root .metric-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; }
+  .viz-root .metric-grid.cols-5{ grid-template-columns: repeat(5, 1fr); }
+  .viz-root .metric-grid.cols-6{ grid-template-columns: repeat(6, 1fr); }
+  .viz-root .quant-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+  .viz-root .quant-card{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .viz-root .quant-card .qlabel{ font-size: 12.5px; color: var(--text-2); margin-bottom: 8px; }
+  .viz-root .quant-card .qvalue{ font-family: "IBM Plex Mono", monospace; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .viz-root .quant-card .qvalue.good{ color: var(--good); }
+  .viz-root .quant-card .qvalue.bad{ color: var(--critical); }
+  .viz-root .quant-card .qsub{ font-size: 12px; color: var(--text-3); margin-top: 6px; }
+  .viz-root .metric .mlabel{ font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 5px; }
+  .viz-root .metric .mvalue{ font-family: "IBM Plex Mono", monospace; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .viz-root .metric .msub{ font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  .viz-root .chartcard{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px 14px; box-shadow: var(--shadow); }
+  .viz-root .legend{ display: flex; gap: 18px; margin-bottom: 6px; font-size: 12.5px; color: var(--text-2); }
+  .viz-root .legend .item{ display:flex; align-items:center; gap:7px; }
+  .viz-root .legend .lswatch{ width: 16px; height: 3px; border-radius: 2px; }
+  .viz-root svg text{ font-family: "IBM Plex Mono", monospace; }
+  .viz-root .axis-label{ fill: var(--text-3); font-size: 10.5px; }
+  .viz-root .gridline{ stroke: var(--grid); stroke-width: 1; }
+  .viz-root .axisline{ stroke: var(--axis); stroke-width: 1; }
+
+  .viz-root .tooltip{
+    position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border-2);
+    border-radius: 9px; padding: 9px 11px; font-size: 12px; box-shadow: var(--shadow); min-width: 150px;
+    opacity: 0; transition: opacity 0.08s; z-index: 5;
+  }
+  .viz-root .tooltip.show{ opacity: 1; }
+  .viz-root .tooltip .t-day{ font-family:"IBM Plex Mono",monospace; color: var(--text-3); font-size: 11px; margin-bottom: 6px; }
+  .viz-root .tooltip .t-row{ display:flex; justify-content:space-between; gap: 14px; margin-top: 3px; }
+  .viz-root .tooltip .t-row .k{ display:flex; align-items:center; gap:6px; color: var(--text-2); }
+  .viz-root .tooltip .t-row .k .dot{ width:7px; height:7px; border-radius:50%; }
+  .viz-root .tooltip .t-row .v{ font-family:"IBM Plex Mono",monospace; font-weight:600; }
+
+  .viz-root .hist-note{ font-size: 12.5px; color: var(--text-2); margin: 10px 2px 0; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .viz-root .two-col{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .viz-root .seg{ display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; }
+  .viz-root .seg button{
+    appearance: none; border: none; background: transparent; color: var(--text-2); font-family: "IBM Plex Sans", sans-serif;
+    font-size: 12.5px; font-weight: 500; padding: 6px 13px; border-radius: 7px; cursor: pointer;
+  }
+  .viz-root .seg button.active{ background: var(--surface); color: var(--text-1); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .viz-root .seg button:focus-visible, .viz-root button:focus-visible, .viz-root th:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .viz-root .ledger-controls{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .viz-root .count-note{ font-size: 12.5px; color: var(--text-3); margin-left: auto; }
+  .viz-root .ledger-wrap{ border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .viz-root .ledger-scroll{ max-height: 560px; overflow: auto; }
+  .viz-root table{ width: 100%; border-collapse: collapse; font-size: 13px; }
+  .viz-root thead th{
+    position: sticky; top: 0; background: var(--surface-2); text-align: left; font-size: 11px; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--text-3); padding: 11px 14px; border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .viz-root thead th .arrow{ opacity: 0; margin-left: 4px; }
+  .viz-root thead th.sorted .arrow{ opacity: 1; color: var(--accent); }
+  .viz-root thead th:hover{ color: var(--text-1); }
+  .viz-root tbody td{ padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .viz-root tbody tr:last-child td{ border-bottom: none; }
+  .viz-root tbody tr:hover{ background: var(--surface-2); }
+  .viz-root td.num, .viz-root th.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  .viz-root .sym-badge{ display: inline-flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px; }
+  .viz-root .dir-pill{ display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .viz-root .dir-pill.call{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .viz-root .dir-pill.put{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .viz-root .pnl.pos{ color: var(--good); }
+  .viz-root .pnl.neg{ color: var(--critical); }
+  .viz-root .exitreason{ font-size: 12px; color: var(--text-2); }
+  .viz-root .exitreason.target::before{ content: "\25CF "; color: var(--good); }
+  .viz-root .exitreason.eod::before{ content: "\25CB "; color: var(--text-3); }
+
+  .viz-root .heat-cell{ cursor: pointer; }
+  .viz-root footer{ margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3); }
+
+  @media (max-width: 760px){
+    .viz-root .rules{ grid-template-columns: 1fr 1fr; }
+    .viz-root .scorecards{ grid-template-columns: 1fr; }
+    .viz-root .metric-grid{ grid-template-columns: repeat(2, 1fr); }
+    .viz-root .quant-grid{ grid-template-columns: repeat(2, 1fr); }
+    .viz-root .two-col{ grid-template-columns: 1fr; }
+    .viz-root .section-head{ flex-direction: column; align-items: flex-start; }
+    .viz-root .section-head p{ text-align: left; }
+  }
+</style>
+
+<div class="viz-root">
+  <div class="wrap">
+    <header class="masthead">
+      <p class="kicker"><span class="dot"></span>0DTE OPTIONS &middot; SPX &amp; QQQ &middot; OCT 2024 &ndash; OCT 2026</p>
+      <h1>Range-Fade Spread</h1>
+      <p class="dek">Opening range forms in the first 90 minutes (09:30&ndash;11:00 ET). Once price closes beyond one edge, sell a defined-risk vertical anchored at the <b>other, untouched</b> edge &mdash; that side holds as the day's extreme roughly 70&ndash;80% of the time. Hold for full decay instead of taking early profit. Spread width fixed at 20 points (caps max loss near $2,000/contract) for both symbols; anchor optimized per symbol at that width. An earlier version also skipped <b>SPX</b> entries when credit exceeded 2 points (a proxy for elevated-IV/event-risk days); that filter was retired once the 10-minute delay rule below was added &mdash; it already removes most of what made high-credit days risky, and the credit filter was by then just cutting ~$5,000 of profitable trades. Breakouts in the first 10 minutes after the range closes (11:00&ndash;11:10 ET) are skipped entirely: those early breaks leave 4+ hours for price to fully reverse and blow through the anchored side too, and historically contributed roughly zero net P&amp;L while accounting for ~1 in 5 trades. Position size is flat per symbol &mdash; <b>3 contracts</b> on every SPX trade, <b>6</b> on every QQQ trade &mdash; regardless of that day's credit. Sizing up specifically on thin-credit trades (tested separately) turned out to load the most contracts onto the trades with the worst reward-per-dollar-of-risk, since max loss per contract is roughly constant (~$2,000 SPX, ~$2,000 QQQ) but credit collected is not; flat sizing outperformed it at equal or better worst-case risk.</p>
+      <div class="rules">
+        <div><div class="label">Range</div><div class="value">High/low of 09:30&ndash;11:00 ET (three 30-min bars).</div></div>
+        <div><div class="label">Breakout</div><div class="value">First 1-min close beyond either edge, after 11:00 &mdash; but only if it happens <b>more than 10 min</b> after 11:00 (else no trade that day).</div></div>
+        <div><div class="label">Entry</div><div class="value">1 min after breakout. Sell short leg anchored past the <b>untouched</b> edge; buy protection further out.</div></div>
+        <div><div class="label">Strikes</div><div class="value">Width fixed at <b>20pt</b> for both. <b>SPX</b>: anchor +10pt. <b>QQQ</b>: anchor 0pt.</div></div>
+        <div><div class="label">Filters</div><div class="value">Skip if breakout is within 10 min of 11:00 (both symbols). No credit-based filter &mdash; retired, see dek above.</div></div>
+        <div><div class="label">Sizing</div><div class="value">Flat contracts per symbol, regardless of credit collected: <b>SPX</b> 3&times;, <b>QQQ</b> 6&times;.</div></div>
+        <div><div class="label">Exit</div><div class="value">Buy back at &le;$0.005 (full decay), else close at the last print of the day.</div></div>
+      </div>
+    </header>
+
+    <section id="sec-scorecards">
+      <div class="section-head">
+        <h2>Scorecard</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <p style="text-align:left; max-width:none;">1 contract per trade, not reinvested</p>
+          <div class="seg" id="seg-units"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+        </div>
+      </div>
+      <div class="scorecards" id="scorecards"></div>
+    </section>
+
+    <section id="sec-equity">
+      <div class="section-head"><h2>Cumulative P&amp;L</h2><p id="equity-sub">Running total in dollars, in trade order</p></div>
+      <div class="chartcard">
+        <div class="legend" id="equity-legend"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart" viewBox="0 0 1040 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-risk">
+      <div class="section-head">
+        <h2>Risk profile</h2>
+        <p>Portfolio-level risk, not per-trade &mdash; required capital, drawdown, and return on that capital</p>
+      </div>
+      <div class="two-col" id="risk-cards"></div>
+      <p class="hist-note" id="risk-note"></p>
+      <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:22px 0 2px;">Quant metrics (2yr, combined)</h3>
+      <p class="hist-note" style="margin-top:0;" id="quant-sub"></p>
+      <div class="quant-grid" id="quant-cards"></div>
+      <p class="hist-note" id="quant-note"></p>
+    </section>
+
+    <section id="sec-monthly">
+      <div class="section-head">
+        <h2>P&amp;L by month</h2>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span class="swatch" style="background:var(--spx);"></span>SPX</span>
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span class="swatch" style="background:var(--qqq);"></span>QQQ</span>
+        </div>
+      </div>
+      <div class="chartcard">
+        <div style="position:relative;">
+          <svg id="monthly-chart" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="monthly-note"></p>
+    </section>
+
+    <section id="sec-optgrid">
+      <div class="section-head">
+        <h2>How the parameters were chosen</h2>
+        <p>Net $ across every anchor&times;width combo tested, zero-out exit, win rate &ge;90% only</p>
+      </div>
+      <div class="two-col" id="optgrid-grid"></div>
+      <p class="hist-note" id="optgrid-note"></p>
+    </section>
+
+    <section id="sec-otm">
+      <div class="section-head">
+        <h2>How far OTM is the short leg?</h2>
+        <p>Distance from spot to the sold strike at entry, across all trades taken</p>
+      </div>
+      <div class="two-col" id="otm-cards"></div>
+      <p class="hist-note" id="otm-note"></p>
+    </section>
+
+    <section id="sec-ledger">
+      <div class="section-head"><h2>Trade ledger</h2><p>Every signal the rule fired on</p></div>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table>
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+          <th data-key="entry_time">Entry<span class="arrow">&darr;</span></th>
+          <th data-key="spot" class="num">Spot<span class="arrow">&darr;</span></th>
+          <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+          <th data-key="short_strike" class="num">Short K<span class="arrow">&darr;</span></th>
+          <th data-key="long_strike" class="num">Long K<span class="arrow">&darr;</span></th>
+          <th data-key="net_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+          <th data-key="contracts" class="num">Contracts<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+          <th data-key="hit_target">Exit<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="ledger-body"></tbody>
+      </table></div></div>
+    </section>
+
+    <section id="sec-dryrun">
+      <div class="section-head">
+        <h2>Live dry-run validation</h2>
+        <p id="dryrun-sub">Real signals from the IBKR paper/live bot &mdash; no orders ever placed</p>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table>
+        <thead><tr>
+          <th>Day</th><th>Sym</th><th>Broke</th><th>Entry</th><th>Sold</th>
+          <th class="num">Short K</th><th class="num">Long K</th><th class="num">Credit</th>
+          <th class="num">Contracts</th><th class="num">P&amp;L $</th><th class="num">P&amp;L %</th><th>Exit</th>
+        </tr></thead>
+        <tbody id="dryrun-body"></tbody>
+      </table></div></div>
+      <p class="hist-note" id="dryrun-note"></p>
+    </section>
+
+    <footer>
+      Local backtest &middot; opt_1m / und_1m, qqq_spx_0dte_1m.sqlite &middot; last-trade pricing, no NBBO &mdash; real fills (especially on these thin credits) would run worse than shown. Risk is capped by the spread width, not by a stop; worst trades still run 35&ndash;45&times; the typical credit collected &mdash; the 20pt width caps that at a hard $2,000/contract ceiling, down from the ~$5,000 ceiling a 50pt SPX spread carried. At the flat size shown here &mdash; 3 contracts SPX, 6 QQQ &mdash; that ceiling becomes $6,000/trade (SPX) and $12,000/trade (QQQ); worst realized loss was $5,268 (SPX) / $1,326 (QQQ) gross of commission. A size scaled toward a fixed $ win per trade was tested and rejected &mdash; it put the most contracts on the thinnest-credit, worst reward-per-risk trades, and underperformed flat sizing at the same or worse tail risk. Reward:risk per trade is roughly 1:4 (small, frequent wins against rare, larger losses) &mdash; the ~95% win rate is what makes that profitable, not trade-level asymmetry.
+      <br><br>
+      <b>All P&amp;L figures above are net of commission.</b> Rate is empirical, pulled directly from live IBKR paper-account fills (CommissionReport), not assumed: SPX $1.22/contract/leg (6 fills sampled, tight 1.19&ndash;1.28 range &mdash; CBOE-exclusive listing, no competing-exchange rebate routing); QQQ $0.32/contract/leg (14 fills sampled, noisier &minus;0.38 to +0.80 &mdash; SMART-routed across several competing options exchanges with maker/taker rebates, so treat this one as a rougher estimate pending a larger sample). 4 legs per round trip (sell+buy at entry, buy+sell at exit). Total commission paid across all 525 trades: ~$6,030, a ~10.5% haircut off gross P&amp;L. The parameter-sweep grid and OTM-distance sections below remain gross of commission (not yet re-run per-cell).
+    </footer>
+  </div>
+</div>
+
+<script id="final-data" type="application/json">__FINAL_JSON__</script>
+<script id="monthly-data" type="application/json">__MONTHLY_JSON__</script>
+<script id="optgrid-data" type="application/json">__OPTGRID_JSON__</script>
+<script id="otm-data" type="application/json">__OTM_JSON__</script>
+<script id="dryrun-data" type="application/json">__DRYRUN_JSON__</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('final-data').textContent);
+  const root = document.querySelector('.viz-root');
+
+
+  const fmtPct = (v, digits=1) => (v>0?'+':'') + v.toFixed(digits) + '%';
+  const fmtDollar = (v) => (v>=0?'+$':'-$') + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const fmtDollarPlain = (v) => '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+
+  let currentUnit = 'dollar';
+  function scaledVals(s, unit){
+    return unit==='dollar'
+      ? {avg:s.avg_pnl_dollar, median:s.median_pnl_dollar, worst:s.worst_pnl_dollar, best:s.best_pnl_dollar, sum:s.sum_pnl_dollar}
+      : {avg:s.avg_pnl*100, median:s.median_pnl*100, worst:s.worst_pnl*100, best:s.best_pnl*100, sum:s.sum_pnl*100};
+  }
+  function fmtU(v, unit){ return unit==='dollar' ? fmtDollar(v) : fmtPct(v); }
+
+  const scWrap = document.getElementById('scorecards');
+  function renderScorecards(unit){
+    scWrap.innerHTML = '';
+    ['SPX','QQQ'].forEach(sym=>{
+      const s = DATA.summaries[sym];
+      const v = scaledVals(s, unit);
+      const good = v.sum >= 0;
+      const el = document.createElement('div');
+      el.className = 'scorecard';
+      el.innerHTML = `
+        <div class="sym-row">
+          <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+          <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+        </div>
+        <div class="metric-grid cols-6">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div><div class="msub">avg credit $${s.avg_credit_dollar.toFixed(0)}</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${(s.hit_rate*100).toFixed(1)}% fully decayed</div></div>
+          <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtU(v.avg, unit)}</div><div class="msub">median ${fmtU(v.median, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue">${fmtU(v.worst, unit)}</div><div class="msub">best ${fmtU(v.best, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Reward : risk</div><div class="mvalue">1 : ${(s.avg_loss_dollar/s.avg_win_dollar).toFixed(1)}</div><div class="msub">avg win $${s.avg_win_dollar.toFixed(0)} vs avg loss $${s.avg_loss_dollar.toFixed(0)}</div></div>
+          <div class="metric"><div class="mlabel">Profit factor</div><div class="mvalue">${s.profit_factor.toFixed(2)}</div><div class="msub">gross win $${Math.round(s.gross_profit_dollar).toLocaleString('en-US')} / loss $${Math.round(s.gross_loss_dollar).toLocaleString('en-US')}</div></div>
+        </div>`;
+      scWrap.appendChild(el);
+    });
+  }
+
+  const legend = document.getElementById('equity-legend');
+  const equitySub = document.getElementById('equity-sub');
+  const svg = document.getElementById('equity-chart');
+  const W = 1040, H = 360, padL = 64, padR = 20, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  function dayToTs(d){ return new Date(d+'T00:00:00Z').getTime(); }
+  const seriesRaw = {SPX: DATA.cum_series.SPX, QQQ: DATA.cum_series.QQQ};
+  const allDates = Array.from(new Set([].concat(seriesRaw.SPX.map(p=>p.day), seriesRaw.QQQ.map(p=>p.day)))).sort();
+  const t0 = dayToTs(allDates[0]), t1 = dayToTs(allDates[allDates.length-1]);
+  const xScale = (t) => padL + (t-t0)/(t1-t0) * plotW;
+  function seriesVal(p, unit){ return unit==='dollar' ? p.cum_dollar : p.cum*100; }
+  function stepValueAt(sym, ts, unit){
+    const pts = seriesRaw[sym]; let v = 0;
+    for(let i=0;i<pts.length;i++){ if(dayToTs(pts[i].day) <= ts){ v = seriesVal(pts[i], unit); } else break; }
+    return v;
+  }
+  function fmtMonth(ts){ return new Date(ts).toLocaleDateString('en-US', {month:'short', year:'2-digit', timeZone:'UTC'}); }
+  function fmtDay(d){ const dt = new Date(d+'T00:00:00Z'); return dt.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}); }
+  function fmtAxis(v, unit){ return unit==='dollar' ? ('$'+Math.round(v).toLocaleString('en-US')) : (v.toFixed(0)+'%'); }
+
+  function renderEquityChart(unit){
+    legend.innerHTML = ['SPX','QQQ'].map(sym=>`<span class="item"><span class="lswatch" style="background:var(--${sym.toLowerCase()})"></span>${sym} cumulative</span>`).join('');
+    equitySub.textContent = unit==='dollar' ? 'Running total in dollars, in trade order' : 'Running sum of trade returns, equal risk per trade, in trade order';
+
+    let yMin = 0, yMax = 0;
+    ['SPX','QQQ'].forEach(sym=> seriesRaw[sym].forEach(p=>{ const v=seriesVal(p,unit); yMin=Math.min(yMin,v); yMax=Math.max(yMax,v); }));
+    const yPad = (yMax-yMin)*0.08 || 5; yMin -= yPad; yMax += yPad;
+    const yS = (v) => padT + (1 - (v-yMin)/(yMax-yMin)) * plotH;
+
+    function buildPath(sym){
+      const pts = seriesRaw[sym];
+      let d = `M ${xScale(t0).toFixed(1)} ${yS(0).toFixed(1)} `;
+      let lastY = yS(0);
+      pts.forEach(p=>{
+        const x = xScale(dayToTs(p.day)); const y = yS(seriesVal(p, unit));
+        d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+        lastY = y;
+      });
+      d += `L ${xScale(t1).toFixed(1)} ${lastY.toFixed(1)} `;
+      return d;
+    }
+
+    let html = '';
+    for(let i=0;i<=5;i++){
+      const v = yMin + (yMax-yMin)*i/5; const y = yS(v);
+      html += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtAxis(v, unit)}</text>`;
+    }
+    for(let i=0;i<=7;i++){
+      const t = t0 + (t1-t0)*i/7; const x = xScale(t);
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yS(0).toFixed(1)}" y2="${yS(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    html += `<path d="${buildPath('SPX')}" fill="none" stroke="var(--spx)" stroke-width="2"/>`;
+    html += `<path d="${buildPath('QQQ')}" fill="none" stroke="var(--qqq)" stroke-width="2"/>`;
+    const spxEnd = seriesRaw.SPX[seriesRaw.SPX.length-1], qqqEnd = seriesRaw.QQQ[seriesRaw.QQQ.length-1];
+    html += `<circle cx="${xScale(t1).toFixed(1)}" cy="${yS(seriesVal(spxEnd,unit)).toFixed(1)}" r="3.5" fill="var(--spx)"/>`;
+    html += `<circle cx="${xScale(t1).toFixed(1)}" cy="${yS(seriesVal(qqqEnd,unit)).toFixed(1)}" r="3.5" fill="var(--qqq)"/>`;
+    html += `<g id="crosshair" style="opacity:0;">
+      <line id="ch-line" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+      <circle id="ch-spx" r="4.5" fill="var(--spx)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="ch-qqq" r="4.5" fill="var(--qqq)" stroke="var(--surface)" stroke-width="2"/>
+    </g>`;
+    html += `<rect id="hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+    svg.innerHTML = html;
+
+    const tooltip = document.getElementById('equity-tooltip');
+    const hitArea = document.getElementById('hit-area');
+    const chGroup = document.getElementById('crosshair');
+    const chLine = document.getElementById('ch-line');
+    const chSpx = document.getElementById('ch-spx');
+    const chQqq = document.getElementById('ch-qqq');
+    hitArea.addEventListener('mousemove', (ev)=>{
+      const rect = svg.getBoundingClientRect(); const scaleX = W / rect.width;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const t = t0 + (mx-padL)/plotW * (t1-t0);
+      let nearest = allDates[0], best = Infinity;
+      allDates.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+      const nts = dayToTs(nearest); const x = xScale(nts);
+      const spxV = stepValueAt('SPX', nts, unit), qqqV = stepValueAt('QQQ', nts, unit);
+      chGroup.style.opacity = 1;
+      chLine.setAttribute('x1', x); chLine.setAttribute('x2', x);
+      chSpx.setAttribute('cx', x); chSpx.setAttribute('cy', yS(spxV));
+      chQqq.setAttribute('cx', x); chQqq.setAttribute('cy', yS(qqqV));
+      tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--spx)"></span>SPX</span><span class="v">${fmtU(spxV, unit)}</span></div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--qqq)"></span>QQQ</span><span class="v">${fmtU(qqqV, unit)}</span></div>`;
+      const leftPx = (x/W)*rect.width;
+      tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-160) + 'px';
+      tooltip.style.top = '6px';
+      tooltip.classList.add('show');
+    });
+    hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity = 0; tooltip.classList.remove('show'); });
+  }
+
+  renderScorecards(currentUnit);
+  renderEquityChart(currentUnit);
+  document.querySelectorAll('#seg-units button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); currentUnit = btn.dataset.val;
+      renderScorecards(currentUnit); renderEquityChart(currentUnit);
+    });
+  });
+
+  // ---- Monthly ----
+  const MONTHLY = JSON.parse(document.getElementById('monthly-data').textContent);
+  const monthlySvg = document.getElementById('monthly-chart');
+  const months = MONTHLY.SPX.map(r=>r.month);
+  function monthVal(row, unit){ return unit==='dollar' ? row.sum_dollar : row.sum_pnl*100; }
+  function fmtMonth2(m){ const [y,mo] = m.split('-'); return new Date(Number(y), Number(mo)-1, 1).toLocaleDateString('en-US',{month:'short', year:'2-digit'}); }
+
+  function renderMonthlyChart(unit){
+    const W2 = 1040, H2 = 380, padL2 = 64, padR2 = 16, padT2 = 16, padB2 = 34;
+    const pw = W2 - padL2 - padR2, ph = H2 - padT2 - padB2;
+    const n = months.length; const slot = pw / n; const barW = Math.max(3, slot * 0.36);
+    const bySpx = {}, byQqq = {};
+    MONTHLY.SPX.forEach(r=> bySpx[r.month]=r); MONTHLY.QQQ.forEach(r=> byQqq[r.month]=r);
+    let vMax = 0;
+    months.forEach(m=>{ vMax = Math.max(vMax, Math.abs(monthVal(bySpx[m], unit)), Math.abs(monthVal(byQqq[m], unit))); });
+    vMax = vMax * 1.15 || 1;
+    const yZero = padT2 + ph/2;
+    const yScaleM = (v) => yZero - (v/vMax) * (ph/2);
+    let html = '';
+    for(let i=-2;i<=2;i++){
+      const v = vMax*(i/2); const y = yScaleM(v);
+      html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL2-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${unit==='dollar' ? ('$'+Math.round(v).toLocaleString('en-US')) : (v.toFixed(0)+'%')}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL2}" x2="${W2-padR2}" y1="${yZero.toFixed(1)}" y2="${yZero.toFixed(1)}"/>`;
+    months.forEach((m,i)=>{
+      const cx = padL2 + i*slot + slot/2;
+      const vS = monthVal(bySpx[m], unit), vQ = monthVal(byQqq[m], unit);
+      const ySt = yScaleM(vS), yQt = yScaleM(vQ);
+      const xS = cx - barW - 1, xQ = cx + 1;
+      html += `<g class="bar-hover" data-month="${m}" data-sym="SPX" data-val="${vS}">
+        <rect x="${xS.toFixed(1)}" y="${Math.min(ySt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-ySt).toFixed(1)}" fill="var(--spx)" rx="2"/>
+        <rect x="${xS.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      html += `<g class="bar-hover" data-month="${m}" data-sym="QQQ" data-val="${vQ}">
+        <rect x="${xQ.toFixed(1)}" y="${Math.min(yQt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-yQt).toFixed(1)}" fill="var(--qqq)" rx="2"/>
+        <rect x="${xQ.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      if(i%2===0){ html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">${fmtMonth2(m)}</text>`; }
+    });
+    monthlySvg.innerHTML = html;
+    const tip = document.getElementById('monthly-tooltip');
+    monthlySvg.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        const m = g.dataset.month, sym = g.dataset.sym, v = parseFloat(g.dataset.val);
+        const row = sym==='SPX' ? bySpx[m] : byQqq[m];
+        tip.innerHTML = `<div class="t-day">${fmtMonth2(m)} &middot; ${sym}</div>
+          <div class="t-row"><span class="k">net</span><span class="v">${unit==='dollar'?fmtDollar(v):fmtPct(v)}</span></div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${row.n}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${(row.win_rate*100).toFixed(0)}%</span></div>`;
+        const rect = monthlySvg.getBoundingClientRect(); const scaleX = W2/rect.width;
+        const bx = g.querySelector('rect').getBBox().x / scaleX;
+        tip.style.left = Math.min(Math.max(bx-60,0), rect.width-160)+'px'; tip.style.top = '6px';
+        tip.classList.add('show');
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+  renderMonthlyChart('dollar');
+  const bestM = months.reduce((b,m)=> MONTHLY.SPX.find(r=>r.month===m).sum_dollar > MONTHLY.SPX.find(r=>r.month===b).sum_dollar ? m : b, months[0]);
+  const worstM = months.reduce((w,m)=> MONTHLY.SPX.find(r=>r.month===m).sum_dollar < MONTHLY.SPX.find(r=>r.month===w).sum_dollar ? m : w, months[0]);
+  function lookup(sym,m){ return (sym==='SPX'?MONTHLY.SPX:MONTHLY.QQQ).find(r=>r.month===m); }
+  document.getElementById('monthly-note').textContent =
+    `SPX best month ${fmtMonth2(bestM)} (${fmtDollar(lookup('SPX',bestM).sum_dollar)}), worst ${fmtMonth2(worstM)} (${fmtDollar(lookup('SPX',worstM).sum_dollar)}). Hover a bar for trade count and win rate.`;
+
+  // ---- Optimization grid ----
+  const GRID = JSON.parse(document.getElementById('optgrid-data').textContent);
+  const optWrap = document.getElementById('optgrid-grid');
+  const chosen = {SPX: '10_20', QQQ: '0_20'};
+  function renderHeat(sym){
+    const cellW = 54, cellH = 30, padL3 = 50, padT3 = 10;
+    const anchors = GRID.anchors, widths = GRID.widths;
+    let maxAbs = 0;
+    anchors.forEach(a=> widths.forEach(w=>{
+      const cell = GRID.grid[sym][a+'_'+w];
+      if(cell) maxAbs = Math.max(maxAbs, Math.abs(cell.sum_dollar));
+    }));
+    const W3 = padL3 + widths.length*cellW + 10;
+    const H3 = padT3 + anchors.length*cellH + 24;
+    let html = '';
+    widths.forEach((w,wi)=>{
+      html += `<text class="axis-label" x="${padL3+wi*cellW+cellW/2}" y="${padT3-2}" text-anchor="middle">${w}pt</text>`;
+    });
+    anchors.forEach((a,ai)=>{
+      html += `<text class="axis-label" x="${padL3-6}" y="${padT3+ai*cellH+cellH/2+4}" text-anchor="end">${a>0?'+':''}${a}</text>`;
+      widths.forEach((w,wi)=>{
+        const key = a+'_'+w;
+        const cell = GRID.grid[sym][key];
+        const x = padL3+wi*cellW, y = padT3+ai*cellH;
+        if(!cell){
+          html += `<rect x="${x}" y="${y}" width="${cellW-2}" height="${cellH-2}" fill="var(--surface-2)" rx="3"/>`;
+          return;
+        }
+        const t = Math.max(-1, Math.min(1, cell.sum_dollar/(maxAbs||1)));
+        const isChosen = chosen[sym]===key;
+        let fill;
+        if(t>=0){
+          const alpha = 0.12 + 0.68*t;
+          fill = `color-mix(in srgb, var(--good) ${(alpha*100).toFixed(0)}%, var(--surface))`;
+        } else {
+          const alpha = 0.12 + 0.68*(-t);
+          fill = `color-mix(in srgb, var(--critical) ${(alpha*100).toFixed(0)}%, var(--surface))`;
+        }
+        html += `<g class="heat-cell" data-sym="${sym}" data-a="${a}" data-w="${w}" data-dollar="${cell.sum_dollar}" data-win="${cell.win}" data-n="${cell.n}">
+          <rect x="${x}" y="${y}" width="${cellW-2}" height="${cellH-2}" fill="${fill}" rx="3" ${isChosen?'stroke="var(--text-1)" stroke-width="2"':''}/>
+        </g>`;
+      });
+    });
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `<div class="legend"><span class="item" style="color:var(--text-2);">${sym} &middot; net $ by anchor (rows, pt past edge) &times; width (cols) &middot; outlined = chosen</span></div>
+      <div style="position:relative;"><svg viewBox="0 0 ${W3} ${H3}" style="width:100%; height:auto; display:block;">${html}</svg>
+      <div class="tooltip heat-tip"></div></div>`;
+    optWrap.appendChild(wrap);
+    const tip = wrap.querySelector('.heat-tip');
+    wrap.querySelectorAll('.heat-cell').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        const a=g.dataset.a, w=g.dataset.w, dollar=parseFloat(g.dataset.dollar), win=parseFloat(g.dataset.win), n=g.dataset.n;
+        tip.innerHTML = `<div class="t-day">anchor ${a>=0?'+':''}${a}pt, width ${w}pt</div>
+          <div class="t-row"><span class="k">net $</span><span class="v">${fmtDollar(dollar)}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${(win*100).toFixed(1)}%</span></div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${n}</span></div>`;
+        tip.style.left='8px'; tip.style.top='8px'; tip.classList.add('show');
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+  renderHeat('SPX'); renderHeat('QQQ');
+  document.getElementById('optgrid-note').textContent =
+    `Grid search over 8 anchors × 6 widths per symbol, constrained to win rate ≥ 90% for robustness (the unconstrained optimum trades win rate down into the 57-71% range for modest extra $, not shown as a candidate). Green = net positive, red = net negative; darker = larger magnitude.`;
+
+  // ---- Risk profile ----
+  const RISK = DATA.risk;
+  const riskWrap = document.getElementById('risk-cards');
+  ['SPX','QQQ'].forEach(sym=>{
+    const r = RISK[sym];
+    const el = document.createElement('div');
+    el.className = 'chartcard';
+    el.innerHTML = `
+      <div class="legend"><span class="item"><span class="lswatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</span></div>
+      <div class="metric-grid" style="margin-top:8px;">
+        <div class="metric"><div class="mlabel">Required capital</div><div class="mvalue">${fmtDollarPlain(r.required_capital)}</div><div class="msub">defined-risk margin, this symbol's size</div></div>
+        <div class="metric"><div class="mlabel">Max drawdown</div><div class="mvalue">${fmtDollar(r.max_drawdown_dollar)}</div><div class="msub">${r.max_drawdown_pct_cap.toFixed(1)}% of capital</div></div>
+        <div class="metric"><div class="mlabel">Max losing streak</div><div class="mvalue">${r.max_losing_streak} trade${r.max_losing_streak===1?'':'s'}</div><div class="msub">worst trade ${fmtDollar(r.worst_trade_dollar)}</div></div>
+        <div class="metric"><div class="mlabel">Return on capital</div><div class="mvalue">${r.return_on_capital_pct.toFixed(0)}%</div><div class="msub">${r.annualized_return_on_capital_pct.toFixed(0)}%/yr annualized (simple)</div></div>
+      </div>`;
+    riskWrap.appendChild(el);
+  });
+  {
+    const c = RISK.COMBINED;
+    document.getElementById('risk-note').textContent =
+      `Combined (both symbols running together): required capital ${fmtDollarPlain(c.required_capital)}, max drawdown ${fmtDollar(c.max_drawdown_dollar)} (${c.max_drawdown_pct_cap.toFixed(1)}% of capital), worst single day ${fmtDollar(c.worst_day_dollar)}, best single day ${fmtDollar(c.best_day_dollar)}. Total return ${c.return_on_capital_pct.toFixed(0)}% on capital over ${c.backtest_years.toFixed(1)} years (~${c.annualized_return_on_capital_pct.toFixed(0)}%/yr simple, not compounded) — losses never land on consecutive trades for either symbol, so drawdowns stay shallow relative to the capital at risk.`;
+
+    const q = c.quant;
+    document.getElementById('quant-sub').textContent = `Both symbols pooled — ${q.n_trades} trades across ${q.n_days} trading days`;
+    const qCards = [
+      { label:'Win rate (by trade)', value:`${(q.trade_win_rate*100).toFixed(1)}%`, cls:'good', sub:'share of trades that closed profitable' },
+      { label:'Profit / loss ratio', value:q.pl_ratio.toFixed(2), cls: q.pl_ratio>=1?'good':'bad', sub:`avg win ${fmtDollarPlain(q.avg_win_dollar)} ÷ avg loss ${fmtDollarPlain(q.avg_loss_dollar)}` },
+      { label:'Profit factor', value:q.profit_factor.toFixed(2), cls: q.profit_factor>=1?'good':'bad', sub:`gross win ${fmtDollarPlain(q.gross_profit_dollar)} ÷ gross loss ${fmtDollarPlain(q.gross_loss_dollar)}` },
+      { label:'Avg per trade', value:fmtDollar(q.avg_per_trade_dollar), cls: q.avg_per_trade_dollar>=0?'good':'bad', sub:`avg win ${fmtDollarPlain(q.avg_win_dollar)} · avg loss -${fmtDollarPlain(q.avg_loss_dollar)}` },
+      { label:'Annualized return', value:`${q.annualized_return_on_capital_pct.toFixed(0)}%/yr`, cls: q.annualized_return_on_capital_pct>=0?'good':'bad', sub:'simple, not compounded — on required capital, combined' },
+      { label:'t-stat (by day)', value:q.t_stat_daily.toFixed(2), cls: q.t_stat_daily>=2?'good':'bad', sub:'daily mean ÷ daily standard error — ≥2 conventionally "significant"' },
+      { label:'Sharpe (daily, ann.)', value:q.sharpe_daily_annualized.toFixed(2), cls: q.sharpe_daily_annualized>=1?'good':'bad', sub:'daily mean ÷ daily stdev × √252' },
+      { label:'Sortino (daily, ann.)', value:q.sortino_daily_annualized.toFixed(2), cls: q.sortino_daily_annualized>=1?'good':'bad', sub:'downside deviation only — penalizes losses, not wins' },
+      { label:'Profitable days', value:`${(q.pct_profitable_days*100).toFixed(1)}%`, cls:'good', sub:'share of trading days that netted positive' },
+      { label:'Max losing streak', value:`${q.max_losing_streak_days} day${q.max_losing_streak_days===1?'':'s'}`, cls:'good', sub:'longest run of consecutive losing days' },
+      { label:'Best single day', value:fmtDollar(q.best_day_dollar), cls:'good', sub:q.best_day_date },
+      { label:'Worst single day', value:fmtDollar(q.worst_day_dollar), cls:'bad', sub:q.worst_day_date },
+    ];
+    document.getElementById('quant-cards').innerHTML = qCards.map(m => `
+      <div class="quant-card">
+        <div class="qlabel">${m.label}</div>
+        <div class="qvalue ${m.cls}">${m.value}</div>
+        <div class="qsub">${m.sub}</div>
+      </div>`).join('');
+    document.getElementById('quant-note').textContent =
+      `Sharpe/Sortino here are inflated relative to typical use: daily returns are far from normal (small frequent wins, rare large losses), which this calculation doesn't account for. Treat them as relative comparisons, not literal risk-adjusted return.`;
+  }
+
+  // ---- OTM distance ----
+  const OTM = JSON.parse(document.getElementById('otm-data').textContent);
+  const otmWrap = document.getElementById('otm-cards');
+  ['SPX','QQQ'].forEach(sym=>{
+    const o = OTM[sym];
+    const el = document.createElement('div');
+    el.className = 'chartcard';
+    el.innerHTML = `
+      <div class="legend"><span class="item"><span class="lswatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</span></div>
+      <div class="metric-grid" style="margin-top:8px;">
+        <div class="metric"><div class="mlabel">Mean distance</div><div class="mvalue">${o.mean_pts.toFixed(1)}pt</div><div class="msub">${o.mean_pct.toFixed(2)}% of spot</div></div>
+        <div class="metric"><div class="mlabel">Median distance</div><div class="mvalue">${o.median_pts.toFixed(1)}pt</div><div class="msub">${o.median_pct.toFixed(2)}% of spot</div></div>
+        <div class="metric"><div class="mlabel">Closest</div><div class="mvalue">${o.min_pts.toFixed(1)}pt</div><div class="msub">${o.min_pct.toFixed(2)}% of spot</div></div>
+        <div class="metric"><div class="mlabel">Furthest</div><div class="mvalue">${o.max_pts.toFixed(1)}pt</div><div class="msub">${o.max_pct.toFixed(2)}% of spot</div></div>
+      </div>`;
+    otmWrap.appendChild(el);
+  });
+  document.getElementById('optgrid-note');
+  document.getElementById('otm-note').innerHTML =
+    `Both symbols sell roughly <b>0.7&ndash;0.9% out of the money</b> on average, despite SPX's strike sitting ~51 points from spot and QQQ's only ~5.5 &mdash; the percentage is what's comparable, and it's close for both. `+
+    `This distance is a <i>result</i> of the anchor/width search above (anchor is measured from the range edge, not from spot directly) &mdash; it moves with the anchor parameter rather than being an independent dial. `+
+    `A direct spot-relative sweep (fixing OTM% rather than anchor-from-edge) hasn't been tested yet and could be a further refinement.`;
+
+  // ---- Ledger ----
+  const trades = DATA.trades.map(t=> ({...t, dir: t.sold_type==='C'?'call':'put'}));
+  let filterSymbol='all', filterSide='all', filterOutcome='all', sortKey='day', sortDir=-1;
+  function applyFilters(){
+    return trades.filter(t=>{
+      if(filterSymbol!=='all' && t.symbol!==filterSymbol) return false;
+      if(filterSide!=='all' && t.broken_side!==filterSide) return false;
+      if(filterOutcome==='win' && t.pnl_pct<=0) return false;
+      if(filterOutcome==='loss' && t.pnl_pct>0) return false;
+      return true;
+    });
+  }
+  function cmp(a,b,key){
+    let av=a[key], bv=b[key];
+    if(key==='hit_target'){ av=a.hit_target?1:0; bv=b.hit_target?1:0; }
+    if(typeof av==='string') return av.localeCompare(bv);
+    return av-bv;
+  }
+  const body = document.getElementById('ledger-body');
+  const headers = document.querySelectorAll('thead th');
+  function renderLedger(){
+    let rows = applyFilters();
+    rows.sort((a,b)=> sortDir * cmp(a,b,sortKey));
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Zeroed out' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="swatch" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.broken_side==='high'?'put':'call'}">${t.broken_side==='high'?'High broke':'Low broke'}</span></td>
+        <td class="mono">${t.entry_time} ET</td>
+        <td class="num mono">${t.spot.toFixed(2)}</td>
+        <td><span class="dir-pill ${t.dir}">Sold ${t.dir}</span></td>
+        <td class="num mono">${t.short_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.long_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.net_credit.toFixed(2)}</td>
+        <td class="num mono">${t.contracts}&times;</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note').textContent = `${rows.length} of ${trades.length} trades`;
+    headers.forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKey);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKey) arrow.innerHTML = sortDir===1? '&uarr;' : '&darr;';
+    });
+  }
+  function wireSeg(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active'); setter(btn.dataset.val); renderLedger();
+      });
+    });
+  }
+  wireSeg('seg-symbol', v=>filterSymbol=v);
+  wireSeg('seg-side', v=>filterSide=v);
+  wireSeg('seg-outcome', v=>filterOutcome=v);
+  headers.forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKey===key){ sortDir *= -1; } else { sortKey=key; sortDir=-1; }
+      renderLedger();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+  renderLedger();
+
+  // ---- Live dry-run validation ----
+  const DRYRUN = JSON.parse(document.getElementById('dryrun-data').textContent);
+  const dryrunBody = document.getElementById('dryrun-body');
+  if (!DRYRUN.events || !DRYRUN.events.length) {
+    dryrunBody.innerHTML = '<tr><td colspan="12" style="color:var(--text-3); font-style:italic;">No dry-run trades recorded yet.</td></tr>';
+  } else {
+    // one row per trade: pair each entry with its matching exit (same symbol+day), same column
+    // layout/cell styling as the historical Trade ledger above (no Spot column -- not captured live).
+    const exitByKey = {};
+    DRYRUN.events.filter(e=>e.event==='exit').forEach(e=>{ exitByKey[`${e.symbol}|${e.day}`] = e; });
+    const entryEvents = DRYRUN.events.filter(e=>e.event==='entry');
+
+    dryrunBody.innerHTML = entryEvents.slice().reverse().map(en=>{
+      const sym = en.symbol || '—';
+      const dir = en.right==='C' ? 'call' : 'put';
+      const ex = exitByKey[`${en.symbol}|${en.day}`];
+      const entryTime = ((en.logged_at||'').split(' ')[1] || '').slice(0,5) || '—';
+
+      let pnlDollarCell, pnlPctCell, exitCell;
+      if (ex) {
+        const pnlClass = (ex.pnl_dollar||0) > 0 ? 'pos' : 'neg';
+        const pnlPct = en.net_credit ? ((en.net_credit - (ex.cost_to_close||0)) / en.net_credit) * 100 : 0;
+        const isZeroOut = (ex.reason||'').startsWith('zeroed out');
+        pnlDollarCell = `<td class="num mono pnl ${pnlClass}">${fmtDollar(ex.pnl_dollar||0)}</td>`;
+        pnlPctCell = `<td class="num mono pnl ${pnlClass}">${fmtPct(pnlPct)}</td>`;
+        exitCell = `<td><span class="exitreason ${isZeroOut?'target':'eod'}">${isZeroOut?'Zeroed out':'Closed'}</span></td>`;
+      } else {
+        pnlDollarCell = '<td class="num mono" style="color:var(--text-3);">open</td>';
+        pnlPctCell = '<td class="num mono" style="color:var(--text-3);">&mdash;</td>';
+        exitCell = '<td><span class="exitreason">Still open</span></td>';
+      }
+
+      return `<tr>
+        <td class="mono">${en.day||''}</td>
+        <td><span class="sym-badge"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</span></td>
+        <td><span class="dir-pill ${en.side==='high'?'put':'call'}">${en.side==='high'?'High broke':'Low broke'}</span></td>
+        <td class="mono">${entryTime} ET</td>
+        <td><span class="dir-pill ${dir}">Sold ${dir}</span></td>
+        <td class="num mono">${(en.short_strike||0).toFixed(sym==='SPX'?0:2)}</td>
+        <td class="num mono">${(en.long_strike||0).toFixed(sym==='SPX'?0:2)}</td>
+        <td class="num mono">${(en.net_credit||0).toFixed(2)}</td>
+        <td class="num mono">${en.qty||''}&times;</td>
+        ${pnlDollarCell}
+        ${pnlPctCell}
+        ${exitCell}
+      </tr>`;
+    }).join('');
+  }
+  const exits = (DRYRUN.events||[]).filter(e=>e.event==='exit');
+  const entries = (DRYRUN.events||[]).filter(e=>e.event==='entry');
+  const realizedTotal = exits.reduce((sum,e)=> sum + (e.pnl_dollar||0), 0);
+  const openCount = entries.length - exits.length;
+  const totalsPart = exits.length
+    ? ` — realized ${fmtDollar(realizedTotal)} across ${exits.length} closed trade${exits.length===1?'':'s'}${openCount>0?`, ${openCount} still open`:''}`
+    : (entries.length ? ` — ${entries.length} entered, none closed yet` : '');
+  document.getElementById('dryrun-sub').textContent = DRYRUN.as_of
+    ? `Snapshot as of ${DRYRUN.as_of} — real signals from the IBKR paper/live bot, no orders ever placed${totalsPart}`
+    : `Real signals from the IBKR paper/live bot — no orders ever placed${totalsPart}`;
+  document.getElementById('dryrun-note').textContent =
+    'This table is a point-in-time snapshot embedded when the report was last published, not a live feed — republish to refresh it. ' +
+    'It tracks the same opening-range-fade rules above running against real IBKR market data in parallel with (not instead of) the historical backtest. An entry with no matching exit means either it never found a fillable price (no position taken), or the position is still open as of the snapshot time above.';
+})();
+</script>

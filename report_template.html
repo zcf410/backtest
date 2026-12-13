@@ -1,0 +1,3302 @@
+<title>Three-Bar Momentum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  .viz-root{
+    color-scheme: light;
+    --page:        #f5f7fb;
+    --surface:     #ffffff;
+    --surface-2:   #eef1f7;
+    --surface-3:   #e6eaf2;
+    --border:      rgba(14,18,28,0.10);
+    --border-2:    rgba(14,18,28,0.16);
+    --text-1:      #0e121c;
+    --text-2:      #4a5165;
+    --text-3:      #828a9c;
+    --grid:        #e2e6ee;
+    --axis:        #c2c8d4;
+    --accent:      #2a5fd6;
+    --spx:         #2a5fd6;
+    --qqq:         #d9711f;
+    --good:        #0c8a3e;
+    --critical:    #c6362f;
+    --shadow:      0 1px 2px rgba(14,18,28,0.04), 0 8px 24px -12px rgba(14,18,28,0.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .viz-root{
+      color-scheme: dark;
+      --page:        #0b0d12;
+      --surface:     #12151d;
+      --surface-2:   #181c26;
+      --surface-3:   #1f2430;
+      --border:      rgba(255,255,255,0.09);
+      --border-2:    rgba(255,255,255,0.15);
+      --text-1:      #f3f5f9;
+      --text-2:      #aab0c2;
+      --text-3:      #767d90;
+      --grid:        #232838;
+      --axis:        #353c4f;
+      --accent:      #5c8ff0;
+      --spx:         #5c8ff0;
+      --qqq:         #f08a42;
+      --good:        #35b56a;
+      --critical:    #e8645c;
+      --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme: dark;
+    --page:        #0b0d12;
+    --surface:     #12151d;
+    --surface-2:   #181c26;
+    --surface-3:   #1f2430;
+    --border:      rgba(255,255,255,0.09);
+    --border-2:    rgba(255,255,255,0.15);
+    --text-1:      #f3f5f9;
+    --text-2:      #aab0c2;
+    --text-3:      #767d90;
+    --grid:        #232838;
+    --axis:        #353c4f;
+    --accent:      #5c8ff0;
+    --spx:         #5c8ff0;
+    --qqq:         #f08a42;
+    --good:        #35b56a;
+    --critical:    #e8645c;
+    --shadow:      0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; }
+  .viz-root{
+    background: var(--page);
+    color: var(--text-1);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 0 0 72px;
+  }
+  .viz-root .wrap{ max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  .viz-root .mono{ font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .viz-root .num{ font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  /* ---- masthead ---- */
+  .viz-root header.masthead{
+    border-bottom: 1px solid var(--border);
+    padding: 44px 0 28px;
+    margin-bottom: 36px;
+  }
+  .viz-root .kicker{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 0 0 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .viz-root .kicker .dot{ width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  .viz-root h1{
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(34px, 4.6vw, 52px);
+    letter-spacing: -0.01em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .viz-root .dek{
+    font-size: 16.5px;
+    color: var(--text-2);
+    max-width: 660px;
+    margin: 0 0 26px;
+  }
+  .viz-root .rules{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .viz-root .rules > div{
+    background: var(--surface);
+    padding: 14px 16px;
+  }
+  .viz-root .rules .label{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .viz-root .rules .value{ font-size: 13.5px; color: var(--text-1); }
+  .viz-root .rules .value b{ font-weight: 600; }
+
+  /* ---- section heads ---- */
+  .viz-root section{ margin-bottom: 52px; }
+  .viz-root .section-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .viz-root .section-head h2{
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0;
+  }
+  .viz-root .section-head p{
+    font-size: 13px;
+    color: var(--text-3);
+    margin: 0;
+    text-align: right;
+    max-width: 320px;
+  }
+
+  /* ---- scorecards ---- */
+  .viz-root .scorecards{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .viz-root .scorecard{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .viz-root .scorecard .sym-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .viz-root .scorecard .sym{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 20px;
+  }
+  .viz-root .scorecard .swatch{ width: 11px; height: 11px; border-radius: 3px; }
+  .viz-root .scorecard .netpill{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+  }
+  .viz-root .scorecard .netpill.good{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .viz-root .scorecard .netpill.bad{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .viz-root .metric-grid{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px 10px;
+  }
+  .viz-root .compare-rows{ display: flex; flex-direction: column; gap: 14px; }
+  .viz-root .compare-row .crow-label{
+    font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text-3); margin-bottom: 7px;
+  }
+  .viz-root .compare-row .crow-bars{ display: flex; flex-direction: column; gap: 5px; }
+  .viz-root .compare-bar{ display: flex; align-items: center; gap: 10px; }
+  .viz-root .compare-bar .cb-tag{
+    font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--text-3);
+    width: 34px; flex-shrink: 0;
+  }
+  .viz-root .compare-bar .cb-track{
+    flex: 1; height: 16px; background: var(--surface-2); border-radius: 4px; overflow: hidden;
+    position: relative;
+  }
+  .viz-root .compare-bar .cb-fill{ height: 100%; border-radius: 4px; }
+  .viz-root .compare-bar .cb-fill.t20{ background: var(--qqq); }
+  .viz-root .compare-bar .cb-fill.t50{ background: var(--spx); }
+  .viz-root .compare-bar .cb-val{
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600;
+    width: 86px; text-align: right; flex-shrink: 0;
+  }
+  .viz-root .metric{ }
+  .viz-root .metric .mlabel{
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 5px;
+  }
+  .viz-root .metric .mvalue{
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .viz-root .metric .msub{ font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  /* ---- chart cards ---- */
+  .viz-root .chartcard{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px 14px;
+    box-shadow: var(--shadow);
+  }
+  .viz-root .legend{
+    display: flex;
+    gap: 18px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .viz-root .legend .item{ display:flex; align-items:center; gap:7px; }
+  .viz-root .legend .swatch{ width: 16px; height: 3px; border-radius: 2px; }
+  .viz-root svg text{ font-family: "IBM Plex Mono", monospace; }
+  .viz-root .axis-label{ fill: var(--text-3); font-size: 10.5px; }
+  .viz-root .gridline{ stroke: var(--grid); stroke-width: 1; }
+  .viz-root .axisline{ stroke: var(--axis); stroke-width: 1; }
+
+  .viz-root .tooltip{
+    position: absolute;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12px;
+    box-shadow: var(--shadow);
+    min-width: 150px;
+    opacity: 0;
+    transition: opacity 0.08s;
+    z-index: 5;
+  }
+  .viz-root .tooltip.show{ opacity: 1; }
+  .viz-root .tooltip .t-day{ font-family:"IBM Plex Mono",monospace; color: var(--text-3); font-size: 11px; margin-bottom: 6px; }
+  .viz-root .tooltip .t-row{ display:flex; justify-content:space-between; gap: 14px; margin-top: 3px; }
+  .viz-root .tooltip .t-row .k{ display:flex; align-items:center; gap:6px; color: var(--text-2); }
+  .viz-root .tooltip .t-row .k .dot{ width:7px; height:7px; border-radius:50%; }
+  .viz-root .tooltip .t-row .v{ font-family:"IBM Plex Mono",monospace; font-weight:600; }
+
+  .viz-root .hist-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .viz-root .hist-note{
+    font-size: 12.5px;
+    color: var(--text-2);
+    margin: 10px 2px 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .viz-root .bar-hover{ cursor: pointer; }
+  .viz-root .bar-rect{ transition: opacity 0.1s; }
+
+  /* ---- ledger ---- */
+  .viz-root .ledger-controls{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .viz-root .seg{
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .viz-root .seg button{
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .viz-root .seg button.active{
+    background: var(--surface);
+    color: var(--text-1);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .viz-root .seg button:focus-visible, .viz-root button:focus-visible, .viz-root th:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .viz-root .count-note{ font-size: 12.5px; color: var(--text-3); margin-left: auto; }
+
+  .viz-root .ledger-wrap{
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .viz-root .ledger-scroll{
+    max-height: 560px;
+    overflow: auto;
+  }
+  .viz-root table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .viz-root thead th{
+    position: sticky;
+    top: 0;
+    background: var(--surface-2);
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .viz-root thead th .arrow{ opacity: 0; margin-left: 4px; }
+  .viz-root thead th.sorted .arrow{ opacity: 1; color: var(--accent); }
+  .viz-root thead th:hover{ color: var(--text-1); }
+  .viz-root tbody td{
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .viz-root tbody tr:last-child td{ border-bottom: none; }
+  .viz-root tbody tr:hover{ background: var(--surface-2); }
+  .viz-root td.num, .viz-root th.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  .viz-root .sym-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .viz-root .sym-badge .dot{ width: 7px; height: 7px; border-radius: 50%; }
+  .viz-root .dir-pill{
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .viz-root .dir-pill.call{ color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .viz-root .dir-pill.put{ color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+  .viz-root .pnl.pos{ color: var(--good); }
+  .viz-root .pnl.neg{ color: var(--critical); }
+  .viz-root .exitreason{ font-size: 12px; color: var(--text-2); }
+  .viz-root .exitreason.target::before{ content: "\25B2 "; color: var(--good); }
+  .viz-root .exitreason.eod::before{ content: "\25CF "; color: var(--text-3); }
+
+  .viz-root footer{
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 760px){
+    .viz-root .rules{ grid-template-columns: 1fr 1fr; }
+    .viz-root .scorecards{ grid-template-columns: 1fr; }
+    .viz-root .metric-grid{ grid-template-columns: repeat(2, 1fr); }
+    .viz-root .hist-grid{ grid-template-columns: 1fr; }
+    .viz-root .section-head{ flex-direction: column; align-items: flex-start; }
+    .viz-root .section-head p{ text-align: left; }
+  }
+</style>
+
+<div class="viz-root">
+  <div class="wrap">
+    <header class="masthead">
+      <p class="kicker"><span class="dot"></span>0DTE OPTIONS &middot; SPX vs QQQ &middot; OCT 2024 – OCT 2026</p>
+      <h1>Three-Bar Momentum</h1>
+      <p class="dek">Buy same-day ATM options when the underlying's 3rd one-minute bar after 10:00&nbsp;ET closes well away from the 3-bar midpoint, and take 50% profit the moment it shows up. 843 signals, back-tested on every zero&#8209;days-to-expiry session in the local SPXW / QQQ tape.</p>
+      <div class="rules">
+        <div>
+          <div class="label">Signal, 10:00–10:03 ET</div>
+          <div class="value">Midpoint = mid of the 3 bars' high/low range. Bar&nbsp;3 closes <b>&gt;10% above</b> it &rarr; buy call. <b>&gt;10% below</b> &rarr; buy put. Inside that band &rarr; sit out.</div>
+        </div>
+        <div>
+          <div class="label">Entry</div>
+          <div class="value">ATM strike by distance to spot, filled at the <b>first print</b> at/after 10:03 ET.</div>
+        </div>
+        <div>
+          <div class="label">Exit</div>
+          <div class="value">Sell at <b>+50%</b> of cost the instant it trades there — else closed on the <b>last print</b> of the day.</div>
+        </div>
+        <div>
+          <div class="label">Known gap</div>
+          <div class="value">Priced on <b>last trade</b>, not NBBO — no local bid/ask, so real fills run worse than shown.</div>
+        </div>
+      </div>
+    </header>
+
+    <section id="sec-scorecards">
+      <div class="section-head">
+        <h2>Scorecard</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <p style="text-align:left; max-width:none;" id="scorecard-sizing-note">1 contract per trade, not reinvested</p>
+          <div class="seg" id="seg-units">
+            <button data-val="dollar" class="active">$</button>
+            <button data-val="pct">%</button>
+          </div>
+        </div>
+      </div>
+      <div class="scorecards" id="scorecards"></div>
+      <p class="hist-note" id="sizing-callout" style="grid-column:unset; margin-top:16px;"></p>
+    </section>
+
+    <section id="sec-equity">
+      <div class="section-head">
+        <h2>Cumulative P&amp;L</h2>
+        <p id="equity-sub">Running total in dollars, 1 contract per trade, in trade order</p>
+      </div>
+      <div class="chartcard">
+        <div class="legend" id="equity-legend"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart" viewBox="0 0 1040 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-monthly">
+      <div class="section-head">
+        <h2>P&amp;L by month</h2>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--spx);display:inline-block;"></span>SPX</span>
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--qqq);display:inline-block;"></span>QQQ</span>
+          <div class="seg" id="seg-units-monthly">
+            <button data-val="dollar" class="active">$</button>
+            <button data-val="pct">%</button>
+          </div>
+        </div>
+      </div>
+      <div class="chartcard">
+        <div style="position:relative;">
+          <svg id="monthly-chart" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="monthly-note" style="grid-column:unset;"></p>
+    </section>
+
+    <section id="sec-hist">
+      <div class="section-head">
+        <h2>Outcome distribution</h2>
+        <p>Per-trade P&amp;L, bucketed in 20-point steps</p>
+      </div>
+      <div class="hist-grid" id="hist-grid"></div>
+    </section>
+
+    <section id="sec-sweep">
+      <div class="section-head">
+        <h2>Exit target sweep</h2>
+        <p>Same signal &amp; entry, profit target varied from +10% to +300%, plus holding to the close</p>
+      </div>
+      <div class="hist-grid" id="sweep-grid"></div>
+      <p class="hist-note" id="sweep-note" style="grid-column: unset;"></p>
+    </section>
+
+    <section id="sec-target-compare">
+      <div class="section-head">
+        <h2>Target close-up: +20% vs +50%</h2>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--qqq);display:inline-block;"></span>+20% target</span>
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--spx);display:inline-block;"></span>+50% target (baseline)</span>
+        </div>
+      </div>
+      <div class="scorecards" id="target-compare-cards"></div>
+      <p class="hist-note" id="target-compare-note" style="grid-column:unset; margin-top:16px;"></p>
+
+      <div class="ledger-controls" style="margin-top:22px;">
+        <div class="seg" id="seg-symbol-t20">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPX">SPX</button>
+          <button data-val="QQQ">QQQ</button>
+        </div>
+        <div class="seg" id="seg-signal-t20">
+          <button data-val="all" class="active">All</button>
+          <button data-val="call">Calls</button>
+          <button data-val="put">Puts</button>
+        </div>
+        <div class="seg" id="seg-outcome-t20">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note-t20"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="day">Day<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="signal">Dir<span class="arrow">&darr;</span></th>
+                <th data-key="strike" class="num">Strike<span class="arrow">&darr;</span></th>
+                <th data-key="spot" class="num">Spot&nbsp;@10:03<span class="arrow">&darr;</span></th>
+                <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+                <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+                <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-t20"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-otm">
+      <div class="section-head">
+        <h2>OTM entry sweep</h2>
+        <p>Same signal, entry timing &amp; +50% target — strike walked out of the money in steps</p>
+      </div>
+      <div class="hist-grid" id="otm-grid"></div>
+      <p class="hist-note" id="otm-note" style="grid-column: unset;"></p>
+    </section>
+
+    <section id="sec-cheap-otm">
+      <div class="section-head">
+        <h2>Strategy variant: cheap OTM entries</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <p style="text-align:left; max-width:none;">Never ATM — closest strike priced under $2.00 at entry</p>
+          <div class="seg" id="seg-units-cheap">
+            <button data-val="dollar" class="active">$</button>
+            <button data-val="pct">%</button>
+          </div>
+        </div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Same signal, same 10:03 ET entry, same +50% target as the baseline above — but the strike is never ATM.
+        Starting one strike out of the money, it walks further OTM (higher strikes for a call, lower for a put)
+        and buys the <b>first</b> strike whose entry print costs under $2.00. A day with no qualifying strike within
+        40 steps is skipped rather than forced into an illiquid print.
+      </p>
+      <div class="scorecards" id="scorecards-cheap"></div>
+      <p class="hist-note" id="cheap-callout" style="grid-column:unset; margin-top:16px;"></p>
+      <div class="chartcard" style="margin-top:16px;">
+        <div class="legend" id="equity-legend-cheap"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart-cheap" viewBox="0 0 1040 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip-cheap"></div>
+        </div>
+      </div>
+      <div class="ledger-wrap" style="margin-top:16px;">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Sym</th>
+                <th>Dir</th>
+                <th class="num">Strike</th>
+                <th class="num">Steps OTM</th>
+                <th class="num">Spot&nbsp;@10:03</th>
+                <th class="num">Entry</th>
+                <th class="num">Exit</th>
+                <th class="num">P&amp;L $</th>
+                <th class="num">P&amp;L %</th>
+                <th>Exit reason</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-cheap"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-shifted">
+      <div class="section-head">
+        <h2>Strategy variant: shifted window</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <p style="text-align:left; max-width:none;">Same signal &amp; +50% target — window moved 1 minute later</p>
+          <div class="seg" id="seg-units-shift">
+            <button data-val="dollar" class="active">$</button>
+            <button data-val="pct">%</button>
+          </div>
+        </div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Identical rule to the baseline above (3-bar midpoint, &plusmn;10% of range, ATM strike, +50% target) —
+        only the clock moved. Signal bars are 10:01, 10:02, 10:03 ET instead of 10:00&ndash;10:02, entry at
+        <b>10:04 ET</b> instead of 10:03.
+      </p>
+      <div class="scorecards" id="scorecards-shift"></div>
+      <p class="hist-note" id="shift-callout" style="grid-column:unset; margin-top:16px;"></p>
+      <div class="chartcard" style="margin-top:16px;">
+        <div class="legend" id="equity-legend-shift"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart-shift" viewBox="0 0 1040 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip-shift"></div>
+        </div>
+      </div>
+      <div class="ledger-controls" style="margin-top:16px;">
+        <div class="seg" id="seg-symbol-shift">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPX">SPX</button>
+          <button data-val="QQQ">QQQ</button>
+        </div>
+        <div class="seg" id="seg-signal-shift">
+          <button data-val="all" class="active">All</button>
+          <button data-val="call">Calls</button>
+          <button data-val="put">Puts</button>
+        </div>
+        <div class="seg" id="seg-outcome-shift">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note-shift"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="day">Day<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="signal">Dir<span class="arrow">&darr;</span></th>
+                <th data-key="strike" class="num">Strike<span class="arrow">&darr;</span></th>
+                <th data-key="spot" class="num">Spot&nbsp;@10:04<span class="arrow">&darr;</span></th>
+                <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+                <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+                <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-shift"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:36px;">
+        <h2 style="font-size:18px;">Shifted window at +20% target</h2>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--qqq);display:inline-block;"></span>+20% target</span>
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--spx);display:inline-block;"></span>+50% target</span>
+        </div>
+      </div>
+      <div class="scorecards" id="shift-target-compare-cards"></div>
+      <p class="hist-note" id="shift-target-compare-note" style="grid-column:unset; margin-top:16px;"></p>
+      <div class="ledger-controls" style="margin-top:16px;">
+        <div class="seg" id="seg-symbol-shift20">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPX">SPX</button>
+          <button data-val="QQQ">QQQ</button>
+        </div>
+        <div class="seg" id="seg-signal-shift20">
+          <button data-val="all" class="active">All</button>
+          <button data-val="call">Calls</button>
+          <button data-val="put">Puts</button>
+        </div>
+        <div class="seg" id="seg-outcome-shift20">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note-shift20"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="day">Day<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="signal">Dir<span class="arrow">&darr;</span></th>
+                <th data-key="strike" class="num">Strike<span class="arrow">&darr;</span></th>
+                <th data-key="spot" class="num">Spot&nbsp;@10:04<span class="arrow">&darr;</span></th>
+                <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+                <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+                <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-shift20"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-fade">
+      <div class="section-head">
+        <h2>Strategy variant: range-fade credit spread</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <p style="text-align:left; max-width:none;">Best result this session — 94%+ win rate on both symbols</p>
+          <div class="seg" id="seg-units-fade">
+            <button data-val="dollar" class="active">$</button>
+            <button data-val="pct">%</button>
+          </div>
+        </div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Opening range = high/low of the first 90 minutes (09:30&ndash;11:00 ET, three 30-min bars). Once price
+        closes beyond one edge, bet the <b>other</b> edge holds (it does &asymp;70&ndash;80% of the time,
+        measured separately): sell a 1-contract vertical 20&nbsp;points wide, short strike anchored at the
+        untouched range boundary, long strike 20 points further out for defined risk. Entered 1 minute after
+        the breakout confirms; closes at 50% of the credit captured, or at the last print of the day.
+      </p>
+      <div class="scorecards" id="scorecards-fade"></div>
+      <p class="hist-note" id="fade-callout" style="grid-column:unset; margin-top:16px;"></p>
+      <div class="chartcard" style="margin-top:16px;">
+        <div class="legend" id="equity-legend-fade"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart-fade" viewBox="0 0 1040 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip-fade"></div>
+        </div>
+      </div>
+      <div class="ledger-controls" style="margin-top:16px;">
+        <div class="seg" id="seg-symbol-fade">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPX">SPX</button>
+          <button data-val="QQQ">QQQ</button>
+        </div>
+        <div class="seg" id="seg-side-fade">
+          <button data-val="all" class="active">All</button>
+          <button data-val="high">High broke</button>
+          <button data-val="low">Low broke</button>
+        </div>
+        <div class="seg" id="seg-outcome-fade">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note-fade"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="day">Day<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+                <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+                <th data-key="short_strike" class="num">Short K<span class="arrow">&darr;</span></th>
+                <th data-key="long_strike" class="num">Long K<span class="arrow">&darr;</span></th>
+                <th data-key="net_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+                <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-fade"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-fade-opt">
+      <div class="section-head">
+        <h2>Strategy variant: range-fade spread (optimized)</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <p style="text-align:left; max-width:none;">Same rule &mdash; width &amp; anchor tuned per symbol</p>
+          <div class="seg" id="seg-units-fadeopt">
+            <button data-val="dollar" class="active">$</button>
+            <button data-val="pct">%</button>
+          </div>
+        </div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Identical signal, entry and 50%-decay exit as the range-fade spread above. Only the short strike's
+        anchor (distance past the untouched range edge) and the spread width changed, swept separately per
+        symbol over a 6&times;5 grid (anchor &minus;10 to +15pt, width 10&ndash;40pt) and picked for the best net $
+        at a reasonably large sample: <b>SPX &mdash; anchor +10pt, width 40pt</b>. <b>QQQ &mdash; anchor 0pt
+        (same as above), width 15pt</b>.
+      </p>
+      <div class="scorecards" id="scorecards-fadeopt"></div>
+      <p class="hist-note" id="fadeopt-callout" style="grid-column:unset; margin-top:16px;"></p>
+      <div class="chartcard" style="margin-top:16px;">
+        <div class="legend" id="equity-legend-fadeopt"></div>
+        <div style="position:relative;">
+          <svg id="equity-chart-fadeopt" viewBox="0 0 1040 360" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="equity-tooltip-fadeopt"></div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:36px;">
+        <h2 style="font-size:18px;">P&amp;L by month</h2>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--spx);display:inline-block;"></span>SPX</span>
+          <span style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-2);"><span style="width:12px;height:12px;border-radius:3px;background:var(--qqq);display:inline-block;"></span>QQQ</span>
+        </div>
+      </div>
+      <div class="chartcard">
+        <div style="position:relative;">
+          <svg id="monthly-chart-fadeopt" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip-fadeopt"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="monthly-note-fadeopt" style="grid-column:unset;"></p>
+
+      <div class="ledger-controls" style="margin-top:16px;">
+        <div class="seg" id="seg-symbol-fadeopt">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPX">SPX</button>
+          <button data-val="QQQ">QQQ</button>
+        </div>
+        <div class="seg" id="seg-side-fadeopt">
+          <button data-val="all" class="active">All</button>
+          <button data-val="high">High broke</button>
+          <button data-val="low">Low broke</button>
+        </div>
+        <div class="seg" id="seg-outcome-fadeopt">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note-fadeopt"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="day">Day<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+                <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+                <th data-key="short_strike" class="num">Short K<span class="arrow">&darr;</span></th>
+                <th data-key="long_strike" class="num">Long K<span class="arrow">&darr;</span></th>
+                <th data-key="net_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+                <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body-fadeopt"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-fade-tests">
+      <div class="section-head">
+        <h2>Range-fade: further tests</h2>
+        <p>Same optimized anchor/width as above, one mechanic changed at a time</p>
+      </div>
+
+      <div class="section-head" style="margin-top:0;">
+        <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:0;">1. No protection leg (naked)</h3>
+        <div class="seg" id="seg-units-naked"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Same short strike (anchor), same 1-minute breakout confirmation — but no long leg bought for protection.
+        Keeps the full premium; risk is uncapped.
+      </p>
+      <div class="scorecards" id="scorecards-naked"></div>
+      <p class="hist-note" id="naked-callout" style="grid-column:unset; margin:16px 0;"></p>
+      <div class="chartcard">
+        <div style="position:relative;">
+          <svg id="monthly-chart-naked" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip-naked"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="monthly-note-naked" style="grid-column:unset; margin-bottom:16px;"></p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-naked"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side-naked"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome-naked"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note-naked"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead><tr>
+              <th data-key="day">Day<span class="arrow">&darr;</span></th>
+              <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+              <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+              <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+              <th data-key="short_strike" class="num">Strike<span class="arrow">&darr;</span></th>
+              <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+              <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+              <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+              <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+              <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+            </tr></thead>
+            <tbody id="ledger-body-naked"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:36px;">
+        <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:0;">2. 30-minute bar close confirms breakout (spread kept)</h3>
+        <div class="seg" id="seg-units-m30"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Same spread (short + long leg), but a breakout only counts once a 30-minute bar <b>closes</b> beyond the
+        range, not just a 1-minute print poking through. Entry 1 minute after that 30-min bar closes.
+      </p>
+      <div class="scorecards" id="scorecards-m30"></div>
+      <p class="hist-note" id="m30-callout" style="grid-column:unset; margin:16px 0;"></p>
+      <div class="chartcard">
+        <div style="position:relative;">
+          <svg id="monthly-chart-m30" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip-m30"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="monthly-note-m30" style="grid-column:unset; margin-bottom:16px;"></p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-m30"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side-m30"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome-m30"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note-m30"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead><tr>
+              <th data-key="day">Day<span class="arrow">&darr;</span></th>
+              <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+              <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+              <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+              <th data-key="short_strike" class="num">Short K<span class="arrow">&darr;</span></th>
+              <th data-key="long_strike" class="num">Long K<span class="arrow">&darr;</span></th>
+              <th data-key="net_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+              <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+              <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+              <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+            </tr></thead>
+            <tbody id="ledger-body-m30"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:36px;">
+        <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:0;">3. Combination: naked + 30-minute confirmation</h3>
+        <div class="seg" id="seg-units-combo"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Both changes at once: no protection leg, and the breakout must be confirmed by a 30-minute bar close.
+      </p>
+      <div class="scorecards" id="scorecards-combo"></div>
+      <p class="hist-note" id="combo-callout" style="grid-column:unset; margin:16px 0;"></p>
+      <div class="chartcard">
+        <div style="position:relative;">
+          <svg id="monthly-chart-combo" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg>
+          <div class="tooltip" id="monthly-tooltip-combo"></div>
+        </div>
+      </div>
+      <p class="hist-note" id="monthly-note-combo" style="grid-column:unset; margin-bottom:16px;"></p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-combo"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side-combo"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome-combo"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note-combo"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead><tr>
+              <th data-key="day">Day<span class="arrow">&darr;</span></th>
+              <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+              <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+              <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+              <th data-key="short_strike" class="num">Strike<span class="arrow">&darr;</span></th>
+              <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+              <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+              <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+              <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+              <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+            </tr></thead>
+            <tbody id="ledger-body-combo"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="hist-note" id="fadetests-summary" style="grid-column:unset; margin-top:24px;"></p>
+    </section>
+
+    <section id="sec-fade-zero">
+      <div class="section-head">
+        <h2>Range-fade: wait for zero-out</h2>
+        <p>Hold until the position decays to ~$0 (or EOD) instead of buying back at 50% of credit</p>
+      </div>
+
+      <div class="section-head" style="margin-top:0;">
+        <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:0;">1. Optimized spread, zero-out exit</h3>
+        <div class="seg" id="seg-units-zero"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">
+        Anchor/width re-optimized specifically for the zero-out exit (separate grid search, constrained to
+        win rate &ge;90% for robustness): <b>SPX &mdash; anchor +10pt, width 50pt</b> (wider than the 50%-target
+        version's 40pt &mdash; holding longer rewards a bigger hedge). <b>QQQ &mdash; anchor 0pt, width 15pt</b>,
+        unchanged from the 50%-target version; the unconstrained QQQ optimum trades more credit for a win rate
+        collapse to ~71%, not worth it. Buy back at &le;$0.005 (full decay) instead of 50% of credit, else close
+        at the last print of the day.
+      </p>
+      <div class="scorecards" id="scorecards-zero"></div>
+      <p class="hist-note" id="zero-callout" style="grid-column:unset; margin:16px 0;"></p>
+      <div class="chartcard"><div style="position:relative;"><svg id="monthly-chart-zero" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg><div class="tooltip" id="monthly-tooltip-zero"></div></div></div>
+      <p class="hist-note" id="monthly-note-zero" style="grid-column:unset; margin-bottom:16px;"></p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-zero"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side-zero"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome-zero"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note-zero"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table>
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+          <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+          <th data-key="short_strike" class="num">Short K<span class="arrow">&darr;</span></th>
+          <th data-key="long_strike" class="num">Long K<span class="arrow">&darr;</span></th>
+          <th data-key="net_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+          <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="ledger-body-zero"></tbody>
+      </table></div></div>
+
+      <div class="section-head" style="margin-top:36px;">
+        <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:0;">2. Naked, zero-out exit</h3>
+        <div class="seg" id="seg-units-nakedzero"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">No protection leg, 1-minute breakout confirmation, hold for full decay instead of 50%.</p>
+      <div class="scorecards" id="scorecards-nakedzero"></div>
+      <p class="hist-note" id="nakedzero-callout" style="grid-column:unset; margin:16px 0;"></p>
+      <div class="chartcard"><div style="position:relative;"><svg id="monthly-chart-nakedzero" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg><div class="tooltip" id="monthly-tooltip-nakedzero"></div></div></div>
+      <p class="hist-note" id="monthly-note-nakedzero" style="grid-column:unset; margin-bottom:16px;"></p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-nakedzero"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side-nakedzero"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome-nakedzero"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note-nakedzero"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table>
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+          <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+          <th data-key="short_strike" class="num">Strike<span class="arrow">&darr;</span></th>
+          <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+          <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+          <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="ledger-body-nakedzero"></tbody>
+      </table></div></div>
+
+      <div class="section-head" style="margin-top:36px;">
+        <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:0;">3. 30-min confirmation + spread, zero-out exit</h3>
+        <div class="seg" id="seg-units-m30zero"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">Spread kept, breakout needs a 30-min bar close, hold for full decay instead of 50%.</p>
+      <div class="scorecards" id="scorecards-m30zero"></div>
+      <p class="hist-note" id="m30zero-callout" style="grid-column:unset; margin:16px 0;"></p>
+      <div class="chartcard"><div style="position:relative;"><svg id="monthly-chart-m30zero" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg><div class="tooltip" id="monthly-tooltip-m30zero"></div></div></div>
+      <p class="hist-note" id="monthly-note-m30zero" style="grid-column:unset; margin-bottom:16px;"></p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-m30zero"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side-m30zero"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome-m30zero"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note-m30zero"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table>
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+          <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+          <th data-key="short_strike" class="num">Short K<span class="arrow">&darr;</span></th>
+          <th data-key="long_strike" class="num">Long K<span class="arrow">&darr;</span></th>
+          <th data-key="net_credit" class="num">Credit<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+          <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="ledger-body-m30zero"></tbody>
+      </table></div></div>
+
+      <div class="section-head" style="margin-top:36px;">
+        <h3 style="font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:17px; margin:0;">4. Naked + 30-min confirmation, zero-out exit</h3>
+        <div class="seg" id="seg-units-combozero"><button data-val="dollar" class="active">$</button><button data-val="pct">%</button></div>
+      </div>
+      <p class="hist-note" style="grid-column:unset; margin-bottom:16px;">No protection leg, 30-min bar close confirmation, hold for full decay instead of 50%.</p>
+      <div class="scorecards" id="scorecards-combozero"></div>
+      <p class="hist-note" id="combozero-callout" style="grid-column:unset; margin:16px 0;"></p>
+      <div class="chartcard"><div style="position:relative;"><svg id="monthly-chart-combozero" viewBox="0 0 1040 380" style="width:100%; height:auto; display:block; overflow: visible;"></svg><div class="tooltip" id="monthly-tooltip-combozero"></div></div></div>
+      <p class="hist-note" id="monthly-note-combozero" style="grid-column:unset; margin-bottom:16px;"></p>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol-combozero"><button data-val="all" class="active">All</button><button data-val="SPX">SPX</button><button data-val="QQQ">QQQ</button></div>
+        <div class="seg" id="seg-side-combozero"><button data-val="all" class="active">All</button><button data-val="high">High broke</button><button data-val="low">Low broke</button></div>
+        <div class="seg" id="seg-outcome-combozero"><button data-val="all" class="active">All</button><button data-val="win">Winners</button><button data-val="loss">Losers</button></div>
+        <span class="count-note" id="count-note-combozero"></span>
+      </div>
+      <div class="ledger-wrap"><div class="ledger-scroll"><table>
+        <thead><tr>
+          <th data-key="day">Day<span class="arrow">&darr;</span></th>
+          <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+          <th data-key="broken_side">Broke<span class="arrow">&darr;</span></th>
+          <th data-key="sold_type">Sold<span class="arrow">&darr;</span></th>
+          <th data-key="short_strike" class="num">Strike<span class="arrow">&darr;</span></th>
+          <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+          <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+          <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+          <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+        </tr></thead>
+        <tbody id="ledger-body-combozero"></tbody>
+      </table></div></div>
+
+      <p class="hist-note" id="fadezero-summary" style="grid-column:unset; margin-top:24px;"></p>
+    </section>
+
+    <section id="sec-ledger">
+      <div class="section-head">
+        <h2>Trade ledger</h2>
+        <p>Every signal the rule fired on</p>
+      </div>
+      <div class="ledger-controls">
+        <div class="seg" id="seg-symbol">
+          <button data-val="all" class="active">All</button>
+          <button data-val="SPX">SPX</button>
+          <button data-val="QQQ">QQQ</button>
+        </div>
+        <div class="seg" id="seg-signal">
+          <button data-val="all" class="active">All</button>
+          <button data-val="call">Calls</button>
+          <button data-val="put">Puts</button>
+        </div>
+        <div class="seg" id="seg-outcome">
+          <button data-val="all" class="active">All</button>
+          <button data-val="win">Winners</button>
+          <button data-val="loss">Losers</button>
+        </div>
+        <span class="count-note" id="count-note"></span>
+      </div>
+      <div class="ledger-wrap">
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-key="day">Day<span class="arrow">&darr;</span></th>
+                <th data-key="symbol">Sym<span class="arrow">&darr;</span></th>
+                <th data-key="signal">Dir<span class="arrow">&darr;</span></th>
+                <th data-key="strike" class="num">Strike<span class="arrow">&darr;</span></th>
+                <th data-key="spot" class="num">Spot&nbsp;@10:03<span class="arrow">&darr;</span></th>
+                <th data-key="entry_price" class="num">Entry<span class="arrow">&darr;</span></th>
+                <th data-key="exit_price" class="num">Exit<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_dollar" class="num">P&amp;L $<span class="arrow">&darr;</span></th>
+                <th data-key="pnl_pct" class="num">P&amp;L %<span class="arrow">&darr;</span></th>
+                <th data-key="hit_target">Exit reason<span class="arrow">&darr;</span></th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Local backtest &middot; opt_1m / und_1m, qqq_spx_0dte_1m.sqlite &middot; last-trade pricing, no NBBO &middot; IBKR checked live and can only resolve expired-option quotes ≈ 1 trading day back, so the full two-year run uses last trade throughout.
+    </footer>
+  </div>
+</div>
+
+<script id="viz-data" type="application/json">__DATA_JSON__</script>
+<script id="sweep-data" type="application/json">__SWEEP_JSON__</script>
+<script id="otm-data" type="application/json">__OTM_JSON__</script>
+<script id="cheap-otm-data" type="application/json">__CHEAP_OTM_JSON__</script>
+<script id="target20-data" type="application/json">__TARGET20_JSON__</script>
+<script id="monthly-data" type="application/json">__MONTHLY_JSON__</script>
+<script id="shifted-data" type="application/json">__SHIFTED_JSON__</script>
+<script id="shifted-target20-data" type="application/json">__SHIFTED_TARGET20_JSON__</script>
+<script id="fade-data" type="application/json">__FADE_JSON__</script>
+<script id="fadeopt-data" type="application/json">__FADEOPT_JSON__</script>
+<script id="fadeopt-monthly-data" type="application/json">__FADEOPT_MONTHLY_JSON__</script>
+<script id="fade-naked-data" type="application/json">__FADE_NAKED_JSON__</script>
+<script id="fade-m30-data" type="application/json">__FADE_M30_JSON__</script>
+<script id="fade-combo-data" type="application/json">__FADE_COMBO_JSON__</script>
+<script id="fade-naked-monthly-data" type="application/json">__FADE_NAKED_MONTHLY_JSON__</script>
+<script id="fade-m30-monthly-data" type="application/json">__FADE_M30_MONTHLY_JSON__</script>
+<script id="fade-combo-monthly-data" type="application/json">__FADE_COMBO_MONTHLY_JSON__</script>
+<script id="fade-zero-data" type="application/json">__FADE_ZERO_JSON__</script>
+<script id="fade-zero-monthly-data" type="application/json">__FADE_ZERO_MONTHLY_JSON__</script>
+<script id="fade-nakedzero-data" type="application/json">__FADE_NAKEDZERO_JSON__</script>
+<script id="fade-nakedzero-monthly-data" type="application/json">__FADE_NAKEDZERO_MONTHLY_JSON__</script>
+<script id="fade-m30zero-data" type="application/json">__FADE_M30ZERO_JSON__</script>
+<script id="fade-m30zero-monthly-data" type="application/json">__FADE_M30ZERO_MONTHLY_JSON__</script>
+<script id="fade-combozero-data" type="application/json">__FADE_COMBOZERO_JSON__</script>
+<script id="fade-combozero-monthly-data" type="application/json">__FADE_COMBOZERO_MONTHLY_JSON__</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('viz-data').textContent);
+  const root = document.querySelector('.viz-root');
+  const cs = getComputedStyle(root);
+  const col = (name) => cs.getPropertyValue(name).trim();
+
+  const fmtPct = (v, digits=1) => (v>0?'+':'') + v.toFixed(digits) + '%';
+  const fmtDollar = (v) => (v>=0?'+$':'-$') + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const fmtNum = (v, digits=2) => v.toFixed(digits);
+
+  function parseContract(c, symbol){
+    // O:SPXW260814C07395000 or O:QQQ241016C00466000
+    const m = c.match(/([CP])(\d{8})$/);
+    if(!m) return {right:'?', strike:0};
+    return {right: m[1], strike: parseInt(m[2],10)/1000};
+  }
+
+  let currentUnit = 'dollar'; // 'dollar' | 'pct'
+
+  function scaledVals(s, unit){
+    return unit==='dollar'
+      ? {avg:s.avg_pnl_dollar, median:s.median_pnl_dollar, worst:s.worst_pnl_dollar, best:s.best_pnl_dollar, sum:s.sum_pnl_dollar}
+      : {avg:s.avg_pnl*100, median:s.median_pnl*100, worst:s.worst_pnl*100, best:s.best_pnl*100, sum:s.sum_pnl*100};
+  }
+  function fmtU(v, unit){ return unit==='dollar' ? fmtDollar(v) : fmtPct(v); }
+
+  // ---------------- Scorecards ----------------
+  const scWrap = document.getElementById('scorecards');
+  function renderScorecards(unit){
+    scWrap.innerHTML = '';
+    ['SPX','QQQ'].forEach(sym=>{
+      const s = DATA.summaries[sym];
+      const v = scaledVals(s, unit);
+      const good = v.sum >= 0;
+      const el = document.createElement('div');
+      el.className = 'scorecard';
+      el.innerHTML = `
+        <div class="sym-row">
+          <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+          <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div><div class="msub">${s.calls} calls &middot; ${s.puts} puts</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${(s.hit_rate*100).toFixed(1)}% hit +50% target</div></div>
+          <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtU(v.avg, unit)}</div><div class="msub">median ${fmtU(v.median, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue">${fmtU(v.worst, unit)}</div><div class="msub">best ${fmtU(v.best, unit)} &middot; avg cost $${s.avg_cost_dollar.toFixed(0)}</div></div>
+        </div>`;
+      scWrap.appendChild(el);
+    });
+  }
+
+  document.getElementById('sizing-callout').innerHTML =
+    `<b>Dollar and percent totals tell different stories here, and that's the point, not an error.</b> ` +
+    `The % figures assume equal risk per trade (same $ staked each time); the $ figures assume a flat 1 contract per trade, ` +
+    `so a trade on an expensive day counts for more dollars than a trade on a cheap day. QQQ's premium roughly quadrupled ` +
+    `over the two years (spot ~$480 &rarr; ~$750), so 1-contract sizing happened to overweight QQQ toward its worse stretches: ` +
+    `+${(DATA.summaries.QQQ.sum_pnl*100).toFixed(0)}% on equal risk, but ${fmtDollar(DATA.summaries.QQQ.sum_pnl_dollar)} net on 1 contract/trade &mdash; the sign flips. ` +
+    `SPX stays negative either way, just a different magnitude. Toggle the units above to see both.`;
+
+  // ---------------- Equity chart ----------------
+  const legend = document.getElementById('equity-legend');
+  const equitySub = document.getElementById('equity-sub');
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('equity-chart');
+  const W = 1040, H = 360, padL = 64, padR = 20, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  function dayToTs(d){ return new Date(d+'T00:00:00Z').getTime(); }
+
+  const seriesRaw = {SPX: DATA.cum_series.SPX, QQQ: DATA.cum_series.QQQ};
+  const allDates = Array.from(new Set([].concat(
+    seriesRaw.SPX.map(p=>p.day), seriesRaw.QQQ.map(p=>p.day)
+  ))).sort();
+  const t0 = dayToTs(allDates[0]), t1 = dayToTs(allDates[allDates.length-1]);
+
+  const xScale = (t) => padL + (t-t0)/(t1-t0) * plotW;
+
+  function seriesVal(p, unit){ return unit==='dollar' ? p.cum_dollar : p.cum*100; }
+
+  function stepValueAt(sym, ts, unit){
+    const pts = seriesRaw[sym];
+    let v = 0;
+    for(let i=0;i<pts.length;i++){
+      if(dayToTs(pts[i].day) <= ts){ v = seriesVal(pts[i], unit); } else break;
+    }
+    return v;
+  }
+
+  function fmtMonth(ts){
+    return new Date(ts).toLocaleDateString('en-US', {month:'short', year:'2-digit', timeZone:'UTC'});
+  }
+  function fmtDay(d){
+    const dt = new Date(d+'T00:00:00Z');
+    return dt.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+  }
+  function fmtAxis(v, unit){
+    return unit==='dollar' ? ('$'+Math.round(v).toLocaleString('en-US')) : (v.toFixed(0)+'%');
+  }
+
+  let yScale; // rebuilt per render, used by the mousemove handler closure below
+
+  function renderEquityChart(unit){
+    legend.innerHTML = ['SPX','QQQ'].map(sym=>`<span class="item"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym} cumulative</span>`).join('');
+    equitySub.textContent = unit==='dollar'
+      ? 'Running total in dollars, 1 contract per trade, in trade order'
+      : 'Running sum of trade returns, equal risk per trade, in trade order';
+
+    let yMin = 0, yMax = 0;
+    ['SPX','QQQ'].forEach(sym=> seriesRaw[sym].forEach(p=>{ const v=seriesVal(p,unit); yMin=Math.min(yMin,v); yMax=Math.max(yMax,v); }));
+    const yPad = (yMax-yMin)*0.08 || 5;
+    yMin -= yPad; yMax += yPad;
+    yScale = (v) => padT + (1 - (v-yMin)/(yMax-yMin)) * plotH;
+
+    function buildPath(sym){
+      const pts = seriesRaw[sym];
+      let d = '';
+      d += `M ${xScale(t0).toFixed(1)} ${yScale(0).toFixed(1)} `;
+      let lastY = yScale(0);
+      pts.forEach(p=>{
+        const x = xScale(dayToTs(p.day));
+        const y = yScale(seriesVal(p, unit));
+        d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+        lastY = y;
+      });
+      d += `L ${xScale(t1).toFixed(1)} ${lastY.toFixed(1)} `;
+      return d;
+    }
+
+    let svgHtml = '';
+    const yTickCount = 5;
+    for(let i=0;i<=yTickCount;i++){
+      const v = yMin + (yMax-yMin)*i/yTickCount;
+      const y = yScale(v);
+      svgHtml += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      svgHtml += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtAxis(v, unit)}</text>`;
+    }
+    const xTickCount = 7;
+    for(let i=0;i<=xTickCount;i++){
+      const t = t0 + (t1-t0)*i/xTickCount;
+      const x = xScale(t);
+      svgHtml += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+    }
+    svgHtml += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yScale(0).toFixed(1)}" y2="${yScale(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+
+    svgHtml += `<path d="${buildPath('SPX')}" fill="none" stroke="var(--spx)" stroke-width="2"/>`;
+    svgHtml += `<path d="${buildPath('QQQ')}" fill="none" stroke="var(--qqq)" stroke-width="2"/>`;
+
+    const spxEnd = seriesRaw.SPX[seriesRaw.SPX.length-1];
+    const qqqEnd = seriesRaw.QQQ[seriesRaw.QQQ.length-1];
+    svgHtml += `<circle cx="${xScale(t1).toFixed(1)}" cy="${yScale(seriesVal(spxEnd,unit)).toFixed(1)}" r="3.5" fill="var(--spx)"/>`;
+    svgHtml += `<circle cx="${xScale(t1).toFixed(1)}" cy="${yScale(seriesVal(qqqEnd,unit)).toFixed(1)}" r="3.5" fill="var(--qqq)"/>`;
+
+    svgHtml += `<g id="crosshair" style="opacity:0;">
+      <line id="ch-line" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+      <circle id="ch-spx" r="4.5" fill="var(--spx)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="ch-qqq" r="4.5" fill="var(--qqq)" stroke="var(--surface)" stroke-width="2"/>
+    </g>`;
+    svgHtml += `<rect id="hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+
+    svg.innerHTML = svgHtml;
+
+    const tooltip = document.getElementById('equity-tooltip');
+    const hitArea = document.getElementById('hit-area');
+    const chGroup = document.getElementById('crosshair');
+    const chLine = document.getElementById('ch-line');
+    const chSpx = document.getElementById('ch-spx');
+    const chQqq = document.getElementById('ch-qqq');
+
+    hitArea.addEventListener('mousemove', (ev)=>{
+      const rect = svg.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const t = t0 + (mx-padL)/plotW * (t1-t0);
+      let nearest = allDates[0], best = Infinity;
+      allDates.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+      const nts = dayToTs(nearest);
+      const x = xScale(nts);
+      const spxV = stepValueAt('SPX', nts, unit);
+      const qqqV = stepValueAt('QQQ', nts, unit);
+      chGroup.style.opacity = 1;
+      chLine.setAttribute('x1', x); chLine.setAttribute('x2', x);
+      chSpx.setAttribute('cx', x); chSpx.setAttribute('cy', yScale(spxV));
+      chQqq.setAttribute('cx', x); chQqq.setAttribute('cy', yScale(qqqV));
+      tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--spx)"></span>SPX</span><span class="v">${fmtU(spxV, unit)}</span></div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--qqq)"></span>QQQ</span><span class="v">${fmtU(qqqV, unit)}</span></div>`;
+      const leftPx = (x/W)*rect.width;
+      tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-160) + 'px';
+      tooltip.style.top = '6px';
+      tooltip.classList.add('show');
+    });
+    hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity = 0; tooltip.classList.remove('show'); });
+  }
+
+  renderScorecards(currentUnit);
+  renderEquityChart(currentUnit);
+
+  document.querySelectorAll('#seg-units button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentUnit = btn.dataset.val;
+      renderScorecards(currentUnit);
+      renderEquityChart(currentUnit);
+    });
+  });
+
+  // ---------------- P&L by month ----------------
+  const MONTHLY = JSON.parse(document.getElementById('monthly-data').textContent);
+  const monthlySvg = document.getElementById('monthly-chart');
+  const months = MONTHLY.SPX.map(r=>r.month);
+  let monthlyUnit = 'dollar';
+
+  function monthVal(row, unit){ return unit==='dollar' ? row.sum_dollar : row.sum_pnl*100; }
+  function fmtMonth2(m){
+    const [y,mo] = m.split('-');
+    return new Date(Number(y), Number(mo)-1, 1).toLocaleDateString('en-US',{month:'short', year:'2-digit'});
+  }
+
+  function renderMonthlyChart(unit){
+    const W2 = 1040, H2 = 380, padL2 = 64, padR2 = 16, padT2 = 16, padB2 = 34;
+    const pw = W2 - padL2 - padR2, ph = H2 - padT2 - padB2;
+    const n = months.length;
+    const slot = pw / n;
+    const barW = Math.max(3, slot * 0.36);
+
+    const bySpx = {}, byQqq = {};
+    MONTHLY.SPX.forEach(r=> bySpx[r.month]=r);
+    MONTHLY.QQQ.forEach(r=> byQqq[r.month]=r);
+
+    let vMax = 0;
+    months.forEach(m=>{
+      vMax = Math.max(vMax, Math.abs(monthVal(bySpx[m], unit)), Math.abs(monthVal(byQqq[m], unit)));
+    });
+    vMax = vMax * 1.15 || 1;
+    const yZero = padT2 + ph/2;
+    const yScaleM = (v) => yZero - (v/vMax) * (ph/2);
+
+    let html = '';
+    const yTicks = 4;
+    for(let i=-yTicks/2;i<=yTicks/2;i++){
+      const v = (vMax)*(i/(yTicks/2));
+      const y = yScaleM(v);
+      html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL2-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${unit==='dollar' ? ('$'+Math.round(v).toLocaleString('en-US')) : (v.toFixed(0)+'%')}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL2}" x2="${W2-padR2}" y1="${yZero.toFixed(1)}" y2="${yZero.toFixed(1)}"/>`;
+
+    months.forEach((m,i)=>{
+      const cx = padL2 + i*slot + slot/2;
+      const vS = monthVal(bySpx[m], unit);
+      const vQ = monthVal(byQqq[m], unit);
+      const ySt = yScaleM(vS), yQt = yScaleM(vQ);
+      const xS = cx - barW - 1, xQ = cx + 1;
+      html += `<g class="bar-hover" data-month="${m}" data-sym="SPX" data-val="${vS}">
+        <rect class="bar-rect" x="${xS.toFixed(1)}" y="${Math.min(ySt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-ySt).toFixed(1)}" fill="var(--spx)" rx="2"/>
+        <rect x="${xS.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      html += `<g class="bar-hover" data-month="${m}" data-sym="QQQ" data-val="${vQ}">
+        <rect class="bar-rect" x="${xQ.toFixed(1)}" y="${Math.min(yQt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-yQt).toFixed(1)}" fill="var(--qqq)" rx="2"/>
+        <rect x="${xQ.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      if(i%2===0){
+        html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">${fmtMonth2(m)}</text>`;
+      }
+    });
+
+    monthlySvg.innerHTML = html;
+    const tip = document.getElementById('monthly-tooltip');
+    monthlySvg.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', (ev)=>{
+        const m = g.dataset.month, sym = g.dataset.sym, v = parseFloat(g.dataset.val);
+        const row = sym==='SPX' ? bySpx[m] : byQqq[m];
+        tip.innerHTML = `<div class="t-day">${fmtMonth2(m)} &middot; ${sym}</div>
+          <div class="t-row"><span class="k">net</span><span class="v">${unit==='dollar'?fmtDollar(v):fmtPct(v)}</span></div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${row.n}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${(row.win_rate*100).toFixed(0)}%</span></div>`;
+        const rect = monthlySvg.getBoundingClientRect();
+        const scaleX = W2/rect.width;
+        const bx = g.querySelector('rect').getBBox().x / scaleX;
+        tip.style.left = Math.min(Math.max(bx-60,0), rect.width-160)+'px';
+        tip.style.top = '6px';
+        tip.classList.add('show');
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+
+  renderMonthlyChart(monthlyUnit);
+  document.querySelectorAll('#seg-units-monthly button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units-monthly button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      monthlyUnit = btn.dataset.val;
+      renderMonthlyChart(monthlyUnit);
+    });
+  });
+
+  const bestMonthSpx = months.reduce((best,m)=> MONTHLY.SPX.find(r=>r.month===m).sum_dollar > bySpxLookup(best) ? m : best, months[0]);
+  function bySpxLookup(m){ return MONTHLY.SPX.find(r=>r.month===m).sum_dollar; }
+  const worstMonthSpx = months.reduce((w,m)=> bySpxLookup(m) < bySpxLookup(w) ? m : w, months[0]);
+  const bestMonthQqq = months.reduce((best,m)=> MONTHLY.QQQ.find(r=>r.month===m).sum_dollar > byQqqLookup(best) ? m : best, months[0]);
+  function byQqqLookup(m){ return MONTHLY.QQQ.find(r=>r.month===m).sum_dollar; }
+  const worstMonthQqq = months.reduce((w,m)=> byQqqLookup(m) < byQqqLookup(w) ? m : w, months[0]);
+  document.getElementById('monthly-note').textContent =
+    `SPX: best month ${fmtMonth2(bestMonthSpx)} (${fmtDollar(bySpxLookup(bestMonthSpx))}), worst ${fmtMonth2(worstMonthSpx)} (${fmtDollar(bySpxLookup(worstMonthSpx))}). `+
+    `QQQ: best month ${fmtMonth2(bestMonthQqq)} (${fmtDollar(byQqqLookup(bestMonthQqq))}), worst ${fmtMonth2(worstMonthQqq)} (${fmtDollar(byQqqLookup(worstMonthQqq))}). `+
+    `Hover a bar for that month's trade count and win rate.`;
+
+  // ---------------- Histograms (small multiples) ----------------
+  const histGrid = document.getElementById('hist-grid');
+  const bins = DATA.hist.bins; // start values, e.g. -100,-80,...,40
+  const binWidth = 20;
+  const maxCount = Math.max(...DATA.hist.counts.SPX, ...DATA.hist.counts.QQQ);
+
+  function renderHist(sym){
+    const counts = DATA.hist.counts[sym];
+    const hw = 460, hh = 260, hpL = 40, hpR = 14, hpT = 14, hpB = 34;
+    const pw = hw - hpL - hpR, ph = hh - hpT - hpB;
+    const n = bins.length;
+    const bw = pw / n;
+    const yMax = Math.ceil(maxCount/20)*20;
+    const yS = (c) => hpT + (1 - c/yMax) * ph;
+    let html = '';
+    const ticks = [0, yMax/2, yMax];
+    ticks.forEach(c=>{
+      const y = yS(c);
+      html += `<line class="gridline" x1="${hpL}" x2="${hw-hpR}" y1="${y}" y2="${y}"/>`;
+      html += `<text class="axis-label" x="${hpL-7}" y="${y+3}" text-anchor="end">${c}</text>`;
+    });
+    counts.forEach((c,i)=>{
+      const x = hpL + i*bw + 3;
+      const barW = bw - 6;
+      const y = yS(c);
+      const label = (i===n-1) ? (bins[i]+'+') : (bins[i]+' to '+(parseInt(bins[i])+binWidth));
+      html += `<g class="bar-hover" data-label="${label}" data-count="${c}">
+        <rect class="bar-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(hh-hpB-y).toFixed(1)}" rx="3" fill="var(--${sym.toLowerCase()})" opacity="0.85"/>
+        <rect x="${x.toFixed(1)}" y="${hpT}" width="${barW.toFixed(1)}" height="${ph.toFixed(1)}" fill="transparent"/>
+      </g>`;
+      html += `<text class="axis-label" x="${(x+barW/2).toFixed(1)}" y="${hh-hpB+16}" text-anchor="middle">${i%2===0?bins[i]:''}</text>`;
+    });
+    html += `<line class="axisline" x1="${hpL}" x2="${hw-hpR}" y1="${hh-hpB}" y2="${hh-hpB}"/>`;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend"><span class="item"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym} &middot; ${DATA.summaries[sym].n} trades</span></div>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${hw} ${hh}" style="width:100%; height:auto; display:block;">${html}</svg>
+        <div class="tooltip hist-tip"></div>
+      </div>`;
+    histGrid.appendChild(wrap);
+
+    const tip = wrap.querySelector('.hist-tip');
+    wrap.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        tip.innerHTML = `<div class="t-day">${g.dataset.label}%</div><div class="t-row"><span class="k">trades</span><span class="v">${g.dataset.count}</span></div>`;
+        tip.classList.add('show');
+        tip.style.left = '8px'; tip.style.top = '8px';
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+  renderHist('SPX');
+  renderHist('QQQ');
+
+  const histNote = document.createElement('div');
+  histNote.className = 'hist-note';
+  histNote.style.gridColumn = '1 / -1';
+  histNote.textContent = 'Outcomes cluster at the two ends: most trades either hit the +50% target (right edge) or ride a 0DTE contract down to near zero by the close (left edge) — there is very little middle.';
+  histGrid.appendChild(histNote);
+
+  // ---------------- Exit target sweep ----------------
+  const SWEEP = JSON.parse(document.getElementById('sweep-data').textContent);
+  const sweepGrid = document.getElementById('sweep-grid');
+  const sweepLabels = SWEEP.target_labels;
+  const sweepKeys = SWEEP.targets;
+  const baselineIdx = sweepKeys.indexOf('50');
+
+  function renderSweepChart(metricKey, title, fmt, opts){
+    opts = opts || {};
+    const hw = 460, hh = 260, hpL = 48, hpR = 14, hpT = 16, hpB = 40;
+    const pw = hw - hpL - hpR, ph = hh - hpT - hpB;
+    const n = sweepKeys.length;
+    const xStep = pw / (n - 1);
+    const xAt = (i) => hpL + i * xStep;
+
+    let vMin = Infinity, vMax = -Infinity;
+    ['SPX','QQQ'].forEach(sym=> sweepKeys.forEach(k=>{
+      const v = SWEEP.results[sym][k][metricKey];
+      vMin = Math.min(vMin, v); vMax = Math.max(vMax, v);
+    }));
+    if(opts.zeroFloor) vMin = Math.min(vMin, 0);
+    if(opts.zeroCeil) vMax = Math.max(vMax, 0);
+    const pad = (vMax-vMin)*0.1 || 1;
+    vMin -= pad; vMax += pad;
+    const yAt = (v) => hpT + (1 - (v-vMin)/(vMax-vMin)) * ph;
+
+    let html = '';
+    const yTicks = 4;
+    for(let i=0;i<=yTicks;i++){
+      const v = vMin + (vMax-vMin)*i/yTicks;
+      const y = yAt(v);
+      html += `<line class="gridline" x1="${hpL}" x2="${hw-hpR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${hpL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    if(vMin < 0 && vMax > 0){
+      html += `<line class="axisline" x1="${hpL}" x2="${hw-hpR}" y1="${yAt(0).toFixed(1)}" y2="${yAt(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    }
+    // baseline (50%) marker
+    if(baselineIdx >= 0){
+      const bx = xAt(baselineIdx);
+      html += `<line x1="${bx}" x2="${bx}" y1="${hpT}" y2="${hh-hpB}" stroke="var(--axis)" stroke-width="1" stroke-dasharray="1,3"/>`;
+    }
+    sweepKeys.forEach((k,i)=>{
+      const x = xAt(i);
+      const label = i===n-1 ? 'EOD' : ('+'+k+'%');
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${hh-hpB+16}" text-anchor="middle">${i%2===0?label:''}</text>`;
+    });
+
+    ['SPX','QQQ'].forEach(sym=>{
+      let d = '';
+      sweepKeys.forEach((k,i)=>{
+        const v = SWEEP.results[sym][k][metricKey];
+        const x = xAt(i), y = yAt(v);
+        d += (i===0?'M ':'L ') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      });
+      html += `<path d="${d}" fill="none" stroke="var(--${sym.toLowerCase()})" stroke-width="2"/>`;
+      sweepKeys.forEach((k,i)=>{
+        const v = SWEEP.results[sym][k][metricKey];
+        const x = xAt(i), y = yAt(v);
+        const isBase = i===baselineIdx;
+        html += `<circle class="sweep-pt" data-sym="${sym}" data-k="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isBase?5:3.5}" fill="var(--${sym.toLowerCase()})" stroke="var(--surface)" stroke-width="${isBase?2:1.5}"/>`;
+      });
+    });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend">
+        <span class="item"><span class="swatch" style="background:var(--spx)"></span>SPX</span>
+        <span class="item"><span class="swatch" style="background:var(--qqq)"></span>QQQ</span>
+        <span class="item" style="margin-left:auto; color:var(--text-3);">${title}</span>
+      </div>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${hw} ${hh}" style="width:100%; height:auto; display:block;">${html}</svg>
+        <div class="tooltip sweep-tip"></div>
+      </div>`;
+    sweepGrid.appendChild(wrap);
+
+    const tip = wrap.querySelector('.sweep-tip');
+    wrap.querySelectorAll('.sweep-pt').forEach(pt=>{
+      pt.addEventListener('mouseenter', ()=>{
+        const sym = pt.dataset.sym, k = pt.dataset.k;
+        const idx = sweepKeys.indexOf(k);
+        const v = SWEEP.results[sym][k][metricKey];
+        const lab = sweepLabels[idx];
+        tip.innerHTML = `<div class="t-day">${sym} &middot; target ${lab}</div><div class="t-row"><span class="k">${title}</span><span class="v">${fmt(v)}</span></div>`;
+        tip.classList.add('show');
+        tip.style.left = '8px'; tip.style.top = '8px';
+      });
+      pt.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+
+  renderSweepChart('sum_pnl', 'Net P&L, equal $/trade', (v)=> (v*100).toFixed(0)+'%', {zeroFloor:true, zeroCeil:true});
+  renderSweepChart('win_rate', 'Win rate', (v)=> (v*100).toFixed(0)+'%', {zeroCeil:true});
+
+  const spxBest = sweepKeys.reduce((best,k)=> SWEEP.results.SPX[k].sum_pnl > SWEEP.results.SPX[best].sum_pnl ? k : best, sweepKeys[0]);
+  const qqqBest = sweepKeys.reduce((best,k)=> SWEEP.results.QQQ[k].sum_pnl > SWEEP.results.QQQ[best].sum_pnl ? k : best, sweepKeys[0]);
+  const lbl = (k)=> k==='no_target' ? 'holding to the close' : ('a +'+k+'% target');
+  const signNote = (v)=> v>=0 ? '' : ', still negative';
+  document.getElementById('sweep-note').textContent =
+    `Dashed vertical line marks the +50% baseline used above. Best net P&L in this sweep: SPX at ${lbl(spxBest)} (${(SWEEP.results.SPX[spxBest].sum_pnl*100).toFixed(0)}%${signNote(SWEEP.results.SPX[spxBest].sum_pnl)}), QQQ at ${lbl(qqqBest)} (${(SWEEP.results.QQQ[qqqBest].sum_pnl*100).toFixed(0)}%${signNote(SWEEP.results.QQQ[qqqBest].sum_pnl)}). Win rate falls as the target rises; past a symbol-specific sweet spot, letting trades run further stops paying off as more of the gain round-trips back to zero before exit.`;
+
+  // ---------------- Target close-up: +20% vs +50% ----------------
+  const tcWrap = document.getElementById('target-compare-cards');
+  function compareRow(label, v20, v50, fmt, maxAbs){
+    const w20 = Math.max(4, Math.abs(v20)/maxAbs*100);
+    const w50 = Math.max(4, Math.abs(v50)/maxAbs*100);
+    return `
+      <div class="compare-row">
+        <div class="crow-label">${label}</div>
+        <div class="crow-bars">
+          <div class="compare-bar">
+            <span class="cb-tag">+20%</span>
+            <div class="cb-track"><div class="cb-fill t20" style="width:${w20.toFixed(1)}%"></div></div>
+            <span class="cb-val">${fmt(v20)}</span>
+          </div>
+          <div class="compare-bar">
+            <span class="cb-tag">+50%</span>
+            <div class="cb-track"><div class="cb-fill t50" style="width:${w50.toFixed(1)}%"></div></div>
+            <span class="cb-val">${fmt(v50)}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+  ['SPX','QQQ'].forEach(sym=>{
+    const r20 = SWEEP.results[sym]['20'];
+    const r50 = SWEEP.results[sym]['50'];
+    const maxWin = 100;
+    const maxPct = Math.max(Math.abs(r20.sum_pnl), Math.abs(r50.sum_pnl)) * 100;
+    const maxDollar = Math.max(Math.abs(r20.sum_pnl_dollar), Math.abs(r50.sum_pnl_dollar));
+    const el = document.createElement('div');
+    el.className = 'scorecard';
+    el.innerHTML = `
+      <div class="sym-row">
+        <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+      </div>
+      <div class="compare-rows">
+        ${compareRow('Win rate', r20.win_rate*100, r50.win_rate*100, v=>v.toFixed(1)+'%', maxWin)}
+        ${compareRow('Net %, equal risk', r20.sum_pnl*100, r50.sum_pnl*100, v=>fmtPct(v), maxPct)}
+        ${compareRow('Net $, 1 contract/trade', r20.sum_pnl_dollar, r50.sum_pnl_dollar, v=>fmtDollar(v), maxDollar)}
+      </div>`;
+    tcWrap.appendChild(el);
+  });
+  document.getElementById('target-compare-note').textContent =
+    `+20% lifts win rate sharply on both symbols (SPX ${(SWEEP.results.SPX['20'].win_rate*100).toFixed(0)}% vs ${(SWEEP.results.SPX['50'].win_rate*100).toFixed(0)}%, QQQ ${(SWEEP.results.QQQ['20'].win_rate*100).toFixed(0)}% vs ${(SWEEP.results.QQQ['50'].win_rate*100).toFixed(0)}%) and is an outright improvement for QQQ on every measure. For SPX it's a tradeoff: more frequent, smaller wins exiting early net out to a bit less than the baseline's rarer, bigger ones.`;
+
+  // ---------------- +20% target ledger ----------------
+  const T20 = JSON.parse(document.getElementById('target20-data').textContent);
+  const tradesT20 = T20.trades.map(t=>{
+    const {right, strike} = parseContract(t.contract, t.symbol);
+    return {...t, strike, dir: right==='C'?'call':'put'};
+  });
+
+  let filterSymbolT20 = 'all', filterSignalT20 = 'all', filterOutcomeT20 = 'all';
+  let sortKeyT20 = 'day', sortDirT20 = -1;
+
+  function applyFiltersT20(){
+    return tradesT20.filter(t=>{
+      if(filterSymbolT20!=='all' && t.symbol!==filterSymbolT20) return false;
+      if(filterSignalT20!=='all' && t.dir!==filterSignalT20) return false;
+      if(filterOutcomeT20==='win' && t.pnl_pct<=0) return false;
+      if(filterOutcomeT20==='loss' && t.pnl_pct>0) return false;
+      return true;
+    });
+  }
+
+  function renderLedgerT20(){
+    let rows = applyFiltersT20();
+    rows.sort((a,b)=> sortDirT20 * cmp(a,b,sortKeyT20));
+    const body = document.getElementById('ledger-body-t20');
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Hit +20% target' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.dir}">${t.dir==='call'?'Call':'Put'}</span></td>
+        <td class="num mono">${t.strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.spot.toFixed(2)}</td>
+        <td class="num mono">${t.entry_price.toFixed(2)}</td>
+        <td class="num mono">${t.exit_price.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note-t20').textContent = `${rows.length} of ${tradesT20.length} trades`;
+    document.querySelectorAll('#sec-target-compare thead th').forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKeyT20);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKeyT20) arrow.innerHTML = sortDirT20===1? '&uarr;' : '&darr;';
+    });
+  }
+
+  function wireSegT20(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLedgerT20();
+      });
+    });
+  }
+  wireSegT20('seg-symbol-t20', v=>filterSymbolT20=v);
+  wireSegT20('seg-signal-t20', v=>filterSignalT20=v);
+  wireSegT20('seg-outcome-t20', v=>filterOutcomeT20=v);
+
+  document.querySelectorAll('#sec-target-compare thead th').forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKeyT20===key){ sortDirT20 *= -1; } else { sortKeyT20=key; sortDirT20=-1; }
+      renderLedgerT20();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+
+  renderLedgerT20();
+
+  // ---------------- OTM entry sweep ----------------
+  const OTM = JSON.parse(document.getElementById('otm-data').textContent);
+  const otmGrid = document.getElementById('otm-grid');
+  const otmKeys = OTM.otm_steps; // ["0","1","2","3","5","8","12"]
+
+  function renderOtmChart(metricKey, title, fmt, opts){
+    opts = opts || {};
+    const hw = 460, hh = 260, hpL = 48, hpR = 14, hpT = 16, hpB = 40;
+    const pw = hw - hpL - hpR, ph = hh - hpT - hpB;
+    const n = otmKeys.length;
+    const xStep = pw / (n - 1);
+    const xAt = (i) => hpL + i * xStep;
+
+    let vMin = Infinity, vMax = -Infinity;
+    ['SPX','QQQ'].forEach(sym=> otmKeys.forEach(k=>{
+      const v = OTM.results[sym][k][metricKey];
+      vMin = Math.min(vMin, v); vMax = Math.max(vMax, v);
+    }));
+    if(opts.zeroFloor) vMin = Math.min(vMin, 0);
+    if(opts.zeroCeil) vMax = Math.max(vMax, 0);
+    const pad = (vMax-vMin)*0.1 || 1;
+    vMin -= pad; vMax += pad;
+    const yAt = (v) => hpT + (1 - (v-vMin)/(vMax-vMin)) * ph;
+
+    let html = '';
+    const yTicks = 4;
+    for(let i=0;i<=yTicks;i++){
+      const v = vMin + (vMax-vMin)*i/yTicks;
+      const y = yAt(v);
+      html += `<line class="gridline" x1="${hpL}" x2="${hw-hpR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${hpL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    if(vMin < 0 && vMax > 0){
+      html += `<line class="axisline" x1="${hpL}" x2="${hw-hpR}" y1="${yAt(0).toFixed(1)}" y2="${yAt(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    }
+    const bx = xAt(0);
+    html += `<line x1="${bx}" x2="${bx}" y1="${hpT}" y2="${hh-hpB}" stroke="var(--axis)" stroke-width="1" stroke-dasharray="1,3"/>`;
+    otmKeys.forEach((k,i)=>{
+      const x = xAt(i);
+      const label = k==='0' ? 'ATM' : ('+'+k);
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${hh-hpB+16}" text-anchor="middle">${label}</text>`;
+    });
+
+    ['SPX','QQQ'].forEach(sym=>{
+      let d = '';
+      otmKeys.forEach((k,i)=>{
+        const v = OTM.results[sym][k][metricKey];
+        const x = xAt(i), y = yAt(v);
+        d += (i===0?'M ':'L ') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      });
+      html += `<path d="${d}" fill="none" stroke="var(--${sym.toLowerCase()})" stroke-width="2"/>`;
+      otmKeys.forEach((k,i)=>{
+        const v = OTM.results[sym][k][metricKey];
+        const x = xAt(i), y = yAt(v);
+        const isBase = i===0;
+        html += `<circle class="otm-pt" data-sym="${sym}" data-k="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isBase?5:3.5}" fill="var(--${sym.toLowerCase()})" stroke="var(--surface)" stroke-width="${isBase?2:1.5}"/>`;
+      });
+    });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chartcard';
+    wrap.innerHTML = `
+      <div class="legend">
+        <span class="item"><span class="swatch" style="background:var(--spx)"></span>SPX</span>
+        <span class="item"><span class="swatch" style="background:var(--qqq)"></span>QQQ</span>
+        <span class="item" style="margin-left:auto; color:var(--text-3);">${title}</span>
+      </div>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${hw} ${hh}" style="width:100%; height:auto; display:block;">${html}</svg>
+        <div class="tooltip otm-tip"></div>
+      </div>`;
+    otmGrid.appendChild(wrap);
+
+    const tip = wrap.querySelector('.otm-tip');
+    wrap.querySelectorAll('.otm-pt').forEach(pt=>{
+      pt.addEventListener('mouseenter', ()=>{
+        const sym = pt.dataset.sym, k = pt.dataset.k;
+        const r = OTM.results[sym][k];
+        const lab = k==='0' ? 'ATM' : (k+' strikes OTM');
+        tip.innerHTML = `<div class="t-day">${sym} &middot; ${lab}</div>
+          <div class="t-row"><span class="k">${title}</span><span class="v">${fmt(r[metricKey])}</span></div>
+          <div class="t-row"><span class="k">avg cost</span><span class="v">$${r.avg_entry_price.toFixed(2)}</span></div>
+          <div class="t-row"><span class="k">avg distance</span><span class="v">${r.avg_strike_dist_pct.toFixed(2)}%</span></div>`;
+        tip.classList.add('show');
+        tip.style.left = '8px'; tip.style.top = '8px';
+      });
+      pt.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+
+  renderOtmChart('sum_pnl', 'Net P&L, equal $/trade', (v)=> (v*100).toFixed(0)+'%', {zeroFloor:true, zeroCeil:true});
+  renderOtmChart('win_rate', 'Win rate', (v)=> (v*100).toFixed(0)+'%', {zeroCeil:true});
+
+  const otmSpxBest = otmKeys.reduce((best,k)=> OTM.results.SPX[k].sum_pnl > OTM.results.SPX[best].sum_pnl ? k : best, otmKeys[0]);
+  const otmQqqBest = otmKeys.reduce((best,k)=> OTM.results.QQQ[k].sum_pnl > OTM.results.QQQ[best].sum_pnl ? k : best, otmKeys[0]);
+  const olbl = (k)=> k==='0' ? 'ATM' : ('+'+k+' strikes OTM');
+  document.getElementById('otm-note').textContent =
+    `Dashed line marks ATM (the baseline used above). Best net P&L here: SPX at ${olbl(otmSpxBest)} `+
+    `(${(OTM.results.SPX[otmSpxBest].sum_pnl*100).toFixed(0)}%, avg cost $${OTM.results.SPX[otmSpxBest].avg_entry_price.toFixed(2)}, still negative), `+
+    `QQQ at ${olbl(otmQqqBest)} (${(OTM.results.QQQ[otmQqqBest].sum_pnl*100).toFixed(0)}%, avg cost $${OTM.results.QQQ[otmQqqBest].avg_entry_price.toFixed(2)}). `+
+    `A couple strikes OTM beats ATM for both — cheaper premium makes the same point-move in the underlying a bigger percentage gain. Past ~5-8 strikes the curve gets noisy: contracts there often cost under $0.25, where a single one-cent last-trade tick is a double-digit percent swing, so those points are more tick-size artifact than real edge.`;
+
+  // ---------------- Cheap-OTM strategy variant ----------------
+  const CHEAP = JSON.parse(document.getElementById('cheap-otm-data').textContent);
+  let cheapUnit = 'dollar';
+
+  const scWrapCheap = document.getElementById('scorecards-cheap');
+  function renderScorecardsCheap(unit){
+    scWrapCheap.innerHTML = '';
+    ['SPX','QQQ'].forEach(sym=>{
+      const s = CHEAP.summaries[sym];
+      const v = scaledVals(s, unit);
+      const good = v.sum >= 0;
+      const el = document.createElement('div');
+      el.className = 'scorecard';
+      el.innerHTML = `
+        <div class="sym-row">
+          <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+          <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div><div class="msub">avg ${s.avg_steps_otm.toFixed(1)} strikes OTM</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${(s.hit_rate*100).toFixed(1)}% hit +50% target</div></div>
+          <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtU(v.avg, unit)}</div><div class="msub">median ${fmtU(v.median, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue">${fmtU(v.worst, unit)}</div><div class="msub">best ${fmtU(v.best, unit)} &middot; avg cost $${s.avg_entry_price.toFixed(2)}</div></div>
+        </div>`;
+      scWrapCheap.appendChild(el);
+    });
+  }
+
+  document.getElementById('cheap-callout').innerHTML =
+    `<b>The two symbols land in different places.</b> QQQ is already cheap near the money, so "under $2" only walks `+
+    `~${CHEAP.summaries.QQQ.avg_steps_otm.toFixed(1)} strikes out on average (avg cost $${CHEAP.summaries.QQQ.avg_entry_price.toFixed(2)}) and the result improves on both the ATM baseline and the ATM-sized OTM sweep above: `+
+    `${fmtDollar(CHEAP.summaries.QQQ.sum_pnl_dollar)} net, ${fmtPct(CHEAP.summaries.QQQ.sum_pnl*100)} on equal risk. `+
+    `SPX premium is much richer, so clearing $2 means walking out ~${CHEAP.summaries.SPX.avg_steps_otm.toFixed(1)} strikes on average (avg cost $${CHEAP.summaries.SPX.avg_entry_price.toFixed(2)}) — deep enough that win rate drops to ${(CHEAP.summaries.SPX.win_rate*100).toFixed(0)}% `+
+    `and the percent return gets worse (${fmtPct(CHEAP.summaries.SPX.sum_pnl*100)}). But because each contract risks so much less capital, the <b>dollar</b> loss shrinks a lot: `+
+    `${fmtDollar(CHEAP.summaries.SPX.sum_pnl_dollar)} on 1 contract/trade here, vs ${fmtDollar(DATA.summaries.SPX.sum_pnl_dollar)} buying ATM. Capping the entry price caps the capital at risk, which matters more for SPX than for QQQ.`;
+
+  const legendCheap = document.getElementById('equity-legend-cheap');
+  const svgCheap = document.getElementById('equity-chart-cheap');
+  const seriesCheap = {SPX: CHEAP.cum_series.SPX, QQQ: CHEAP.cum_series.QQQ};
+  const allDatesCheap = Array.from(new Set([].concat(
+    seriesCheap.SPX.map(p=>p.day), seriesCheap.QQQ.map(p=>p.day)
+  ))).sort();
+  const t0c = dayToTs(allDatesCheap[0]), t1c = dayToTs(allDatesCheap[allDatesCheap.length-1]);
+  const xScaleC = (t) => padL + (t-t0c)/(t1c-t0c) * plotW;
+
+  function stepValueAtCheap(sym, ts, unit){
+    const pts = seriesCheap[sym];
+    let v = 0;
+    for(let i=0;i<pts.length;i++){
+      if(dayToTs(pts[i].day) <= ts){ v = seriesVal(pts[i], unit); } else break;
+    }
+    return v;
+  }
+
+  function renderEquityChartCheap(unit){
+    legendCheap.innerHTML = ['SPX','QQQ'].map(sym=>`<span class="item"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym} cumulative</span>`).join('');
+
+    let yMin = 0, yMax = 0;
+    ['SPX','QQQ'].forEach(sym=> seriesCheap[sym].forEach(p=>{ const v=seriesVal(p,unit); yMin=Math.min(yMin,v); yMax=Math.max(yMax,v); }));
+    const yPad = (yMax-yMin)*0.08 || 5;
+    yMin -= yPad; yMax += yPad;
+    const yS = (v) => padT + (1 - (v-yMin)/(yMax-yMin)) * plotH;
+
+    function buildPathC(sym){
+      const pts = seriesCheap[sym];
+      let d = `M ${xScaleC(t0c).toFixed(1)} ${yS(0).toFixed(1)} `;
+      let lastY = yS(0);
+      pts.forEach(p=>{
+        const x = xScaleC(dayToTs(p.day));
+        const y = yS(seriesVal(p, unit));
+        d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+        lastY = y;
+      });
+      d += `L ${xScaleC(t1c).toFixed(1)} ${lastY.toFixed(1)} `;
+      return d;
+    }
+
+    let html = '';
+    const yTickCount = 5;
+    for(let i=0;i<=yTickCount;i++){
+      const v = yMin + (yMax-yMin)*i/yTickCount;
+      const y = yS(v);
+      html += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtAxis(v, unit)}</text>`;
+    }
+    const xTickCount = 7;
+    for(let i=0;i<=xTickCount;i++){
+      const t = t0c + (t1c-t0c)*i/xTickCount;
+      const x = xScaleC(t);
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yS(0).toFixed(1)}" y2="${yS(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    html += `<path d="${buildPathC('SPX')}" fill="none" stroke="var(--spx)" stroke-width="2"/>`;
+    html += `<path d="${buildPathC('QQQ')}" fill="none" stroke="var(--qqq)" stroke-width="2"/>`;
+    const spxEnd = seriesCheap.SPX[seriesCheap.SPX.length-1];
+    const qqqEnd = seriesCheap.QQQ[seriesCheap.QQQ.length-1];
+    html += `<circle cx="${xScaleC(t1c).toFixed(1)}" cy="${yS(seriesVal(spxEnd,unit)).toFixed(1)}" r="3.5" fill="var(--spx)"/>`;
+    html += `<circle cx="${xScaleC(t1c).toFixed(1)}" cy="${yS(seriesVal(qqqEnd,unit)).toFixed(1)}" r="3.5" fill="var(--qqq)"/>`;
+    html += `<g id="crosshair-cheap" style="opacity:0;">
+      <line id="ch-line-cheap" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+      <circle id="ch-spx-cheap" r="4.5" fill="var(--spx)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="ch-qqq-cheap" r="4.5" fill="var(--qqq)" stroke="var(--surface)" stroke-width="2"/>
+    </g>`;
+    html += `<rect id="hit-area-cheap" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+
+    svgCheap.innerHTML = html;
+
+    const tooltip = document.getElementById('equity-tooltip-cheap');
+    const hitArea = document.getElementById('hit-area-cheap');
+    const chGroup = document.getElementById('crosshair-cheap');
+    const chLine = document.getElementById('ch-line-cheap');
+    const chSpx = document.getElementById('ch-spx-cheap');
+    const chQqq = document.getElementById('ch-qqq-cheap');
+
+    hitArea.addEventListener('mousemove', (ev)=>{
+      const rect = svgCheap.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const t = t0c + (mx-padL)/plotW * (t1c-t0c);
+      let nearest = allDatesCheap[0], best = Infinity;
+      allDatesCheap.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+      const nts = dayToTs(nearest);
+      const x = xScaleC(nts);
+      const spxV = stepValueAtCheap('SPX', nts, unit);
+      const qqqV = stepValueAtCheap('QQQ', nts, unit);
+      chGroup.style.opacity = 1;
+      chLine.setAttribute('x1', x); chLine.setAttribute('x2', x);
+      chSpx.setAttribute('cx', x); chSpx.setAttribute('cy', yS(spxV));
+      chQqq.setAttribute('cx', x); chQqq.setAttribute('cy', yS(qqqV));
+      tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--spx)"></span>SPX</span><span class="v">${fmtU(spxV, unit)}</span></div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--qqq)"></span>QQQ</span><span class="v">${fmtU(qqqV, unit)}</span></div>`;
+      const leftPx = (x/W)*rect.width;
+      tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-160) + 'px';
+      tooltip.style.top = '6px';
+      tooltip.classList.add('show');
+    });
+    hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity = 0; tooltip.classList.remove('show'); });
+  }
+
+  function renderLedgerCheap(){
+    const body = document.getElementById('ledger-body-cheap');
+    body.innerHTML = CHEAP.trades.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Hit +50% target' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.signal}">${t.signal==='call'?'Call':'Put'}</span></td>
+        <td class="num mono">${t.strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.steps_otm}</td>
+        <td class="num mono">${t.spot.toFixed(2)}</td>
+        <td class="num mono">${t.entry_price.toFixed(2)}</td>
+        <td class="num mono">${t.exit_price.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  renderScorecardsCheap(cheapUnit);
+  renderEquityChartCheap(cheapUnit);
+  renderLedgerCheap();
+
+  document.querySelectorAll('#seg-units-cheap button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units-cheap button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      cheapUnit = btn.dataset.val;
+      renderScorecardsCheap(cheapUnit);
+      renderEquityChartCheap(cheapUnit);
+    });
+  });
+
+  // ---------------- Shifted-window strategy variant ----------------
+  const SHIFT = JSON.parse(document.getElementById('shifted-data').textContent);
+  let shiftUnit = 'dollar';
+
+  const scWrapShift = document.getElementById('scorecards-shift');
+  function renderScorecardsShift(unit){
+    scWrapShift.innerHTML = '';
+    ['SPX','QQQ'].forEach(sym=>{
+      const s = SHIFT.summaries[sym];
+      const v = scaledVals(s, unit);
+      const good = v.sum >= 0;
+      const el = document.createElement('div');
+      el.className = 'scorecard';
+      el.innerHTML = `
+        <div class="sym-row">
+          <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+          <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div><div class="msub">vs ${DATA.summaries[sym].n} baseline</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${(s.hit_rate*100).toFixed(1)}% hit +50% target</div></div>
+          <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtU(v.avg, unit)}</div><div class="msub">median ${fmtU(v.median, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue">${fmtU(v.worst, unit)}</div><div class="msub">best ${fmtU(v.best, unit)} &middot; avg cost $${s.avg_cost_dollar.toFixed(0)}</div></div>
+        </div>`;
+      scWrapShift.appendChild(el);
+    });
+  }
+
+  document.getElementById('shift-callout').innerHTML =
+    `<b>Moving the window by one minute flips both symbols from net positive to net negative.</b> `+
+    `SPX: ${fmtDollar(DATA.summaries.SPX.sum_pnl_dollar)} baseline &rarr; ${fmtDollar(SHIFT.summaries.SPX.sum_pnl_dollar)} shifted. `+
+    `QQQ: ${fmtDollar(DATA.summaries.QQQ.sum_pnl_dollar)} baseline &rarr; ${fmtDollar(SHIFT.summaries.QQQ.sum_pnl_dollar)} shifted. `+
+    `Win rate drops a couple points on both too. The edge in the baseline rule looks anchored to the 10:00–10:02 window specifically, not just "early in the session" generally — shifting it by even a minute erodes it.`;
+
+  const legendShift = document.getElementById('equity-legend-shift');
+  const svgShift = document.getElementById('equity-chart-shift');
+  const seriesShift = {SPX: SHIFT.cum_series.SPX, QQQ: SHIFT.cum_series.QQQ};
+  const allDatesShift = Array.from(new Set([].concat(
+    seriesShift.SPX.map(p=>p.day), seriesShift.QQQ.map(p=>p.day)
+  ))).sort();
+  const t0sh = dayToTs(allDatesShift[0]), t1sh = dayToTs(allDatesShift[allDatesShift.length-1]);
+  const xScaleSh = (t) => padL + (t-t0sh)/(t1sh-t0sh) * plotW;
+
+  function stepValueAtShift(sym, ts, unit){
+    const pts = seriesShift[sym];
+    let v = 0;
+    for(let i=0;i<pts.length;i++){
+      if(dayToTs(pts[i].day) <= ts){ v = seriesVal(pts[i], unit); } else break;
+    }
+    return v;
+  }
+
+  function renderEquityChartShift(unit){
+    legendShift.innerHTML = ['SPX','QQQ'].map(sym=>`<span class="item"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym} cumulative</span>`).join('');
+
+    let yMin = 0, yMax = 0;
+    ['SPX','QQQ'].forEach(sym=> seriesShift[sym].forEach(p=>{ const v=seriesVal(p,unit); yMin=Math.min(yMin,v); yMax=Math.max(yMax,v); }));
+    const yPad = (yMax-yMin)*0.08 || 5;
+    yMin -= yPad; yMax += yPad;
+    const yS = (v) => padT + (1 - (v-yMin)/(yMax-yMin)) * plotH;
+
+    function buildPathSh(sym){
+      const pts = seriesShift[sym];
+      let d = `M ${xScaleSh(t0sh).toFixed(1)} ${yS(0).toFixed(1)} `;
+      let lastY = yS(0);
+      pts.forEach(p=>{
+        const x = xScaleSh(dayToTs(p.day));
+        const y = yS(seriesVal(p, unit));
+        d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+        lastY = y;
+      });
+      d += `L ${xScaleSh(t1sh).toFixed(1)} ${lastY.toFixed(1)} `;
+      return d;
+    }
+
+    let html = '';
+    const yTickCount = 5;
+    for(let i=0;i<=yTickCount;i++){
+      const v = yMin + (yMax-yMin)*i/yTickCount;
+      const y = yS(v);
+      html += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtAxis(v, unit)}</text>`;
+    }
+    const xTickCount = 7;
+    for(let i=0;i<=xTickCount;i++){
+      const t = t0sh + (t1sh-t0sh)*i/xTickCount;
+      const x = xScaleSh(t);
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yS(0).toFixed(1)}" y2="${yS(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    html += `<path d="${buildPathSh('SPX')}" fill="none" stroke="var(--spx)" stroke-width="2"/>`;
+    html += `<path d="${buildPathSh('QQQ')}" fill="none" stroke="var(--qqq)" stroke-width="2"/>`;
+    const spxEnd = seriesShift.SPX[seriesShift.SPX.length-1];
+    const qqqEnd = seriesShift.QQQ[seriesShift.QQQ.length-1];
+    html += `<circle cx="${xScaleSh(t1sh).toFixed(1)}" cy="${yS(seriesVal(spxEnd,unit)).toFixed(1)}" r="3.5" fill="var(--spx)"/>`;
+    html += `<circle cx="${xScaleSh(t1sh).toFixed(1)}" cy="${yS(seriesVal(qqqEnd,unit)).toFixed(1)}" r="3.5" fill="var(--qqq)"/>`;
+    html += `<g id="crosshair-shift" style="opacity:0;">
+      <line id="ch-line-shift" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+      <circle id="ch-spx-shift" r="4.5" fill="var(--spx)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="ch-qqq-shift" r="4.5" fill="var(--qqq)" stroke="var(--surface)" stroke-width="2"/>
+    </g>`;
+    html += `<rect id="hit-area-shift" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+
+    svgShift.innerHTML = html;
+
+    const tooltip = document.getElementById('equity-tooltip-shift');
+    const hitArea = document.getElementById('hit-area-shift');
+    const chGroup = document.getElementById('crosshair-shift');
+    const chLine = document.getElementById('ch-line-shift');
+    const chSpx = document.getElementById('ch-spx-shift');
+    const chQqq = document.getElementById('ch-qqq-shift');
+
+    hitArea.addEventListener('mousemove', (ev)=>{
+      const rect = svgShift.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const t = t0sh + (mx-padL)/plotW * (t1sh-t0sh);
+      let nearest = allDatesShift[0], best = Infinity;
+      allDatesShift.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+      const nts = dayToTs(nearest);
+      const x = xScaleSh(nts);
+      const spxV = stepValueAtShift('SPX', nts, unit);
+      const qqqV = stepValueAtShift('QQQ', nts, unit);
+      chGroup.style.opacity = 1;
+      chLine.setAttribute('x1', x); chLine.setAttribute('x2', x);
+      chSpx.setAttribute('cx', x); chSpx.setAttribute('cy', yS(spxV));
+      chQqq.setAttribute('cx', x); chQqq.setAttribute('cy', yS(qqqV));
+      tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--spx)"></span>SPX</span><span class="v">${fmtU(spxV, unit)}</span></div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--qqq)"></span>QQQ</span><span class="v">${fmtU(qqqV, unit)}</span></div>`;
+      const leftPx = (x/W)*rect.width;
+      tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-160) + 'px';
+      tooltip.style.top = '6px';
+      tooltip.classList.add('show');
+    });
+    hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity = 0; tooltip.classList.remove('show'); });
+  }
+
+  renderScorecardsShift(shiftUnit);
+  renderEquityChartShift(shiftUnit);
+
+  document.querySelectorAll('#seg-units-shift button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units-shift button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      shiftUnit = btn.dataset.val;
+      renderScorecardsShift(shiftUnit);
+      renderEquityChartShift(shiftUnit);
+    });
+  });
+
+  const tradesShift = SHIFT.trades.map(t=>{
+    const {right, strike} = parseContract(t.contract, t.symbol);
+    return {...t, strike, dir: right==='C'?'call':'put'};
+  });
+  let filterSymbolShift = 'all', filterSignalShift = 'all', filterOutcomeShift = 'all';
+  let sortKeyShift = 'day', sortDirShift = -1;
+
+  function applyFiltersShift(){
+    return tradesShift.filter(t=>{
+      if(filterSymbolShift!=='all' && t.symbol!==filterSymbolShift) return false;
+      if(filterSignalShift!=='all' && t.dir!==filterSignalShift) return false;
+      if(filterOutcomeShift==='win' && t.pnl_pct<=0) return false;
+      if(filterOutcomeShift==='loss' && t.pnl_pct>0) return false;
+      return true;
+    });
+  }
+
+  function renderLedgerShift(){
+    let rows = applyFiltersShift();
+    rows.sort((a,b)=> sortDirShift * cmp(a,b,sortKeyShift));
+    const body = document.getElementById('ledger-body-shift');
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Hit +50% target' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.dir}">${t.dir==='call'?'Call':'Put'}</span></td>
+        <td class="num mono">${t.strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.spot.toFixed(2)}</td>
+        <td class="num mono">${t.entry_price.toFixed(2)}</td>
+        <td class="num mono">${t.exit_price.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note-shift').textContent = `${rows.length} of ${tradesShift.length} trades`;
+    document.querySelectorAll('#sec-shifted thead th').forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKeyShift);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKeyShift) arrow.innerHTML = sortDirShift===1? '&uarr;' : '&darr;';
+    });
+  }
+
+  function wireSegShift(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLedgerShift();
+      });
+    });
+  }
+  wireSegShift('seg-symbol-shift', v=>filterSymbolShift=v);
+  wireSegShift('seg-signal-shift', v=>filterSignalShift=v);
+  wireSegShift('seg-outcome-shift', v=>filterOutcomeShift=v);
+
+  document.querySelectorAll('#sec-shifted thead th').forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKeyShift===key){ sortDirShift *= -1; } else { sortKeyShift=key; sortDirShift=-1; }
+      renderLedgerShift();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+
+  renderLedgerShift();
+
+  // ---------------- Shifted window at +20% target ----------------
+  const SHIFT20 = JSON.parse(document.getElementById('shifted-target20-data').textContent);
+
+  const scWrapShift20 = document.getElementById('shift-target-compare-cards');
+  ['SPX','QQQ'].forEach(sym=>{
+    const r20 = SHIFT20.summaries[sym];
+    const r50 = SHIFT.summaries[sym];
+    const maxWin = 100;
+    const maxPct = Math.max(Math.abs(r20.sum_pnl*100), Math.abs(r50.sum_pnl*100));
+    const maxDollar = Math.max(Math.abs(r20.sum_pnl_dollar), Math.abs(r50.sum_pnl_dollar));
+    const el = document.createElement('div');
+    el.className = 'scorecard';
+    el.innerHTML = `
+      <div class="sym-row">
+        <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+      </div>
+      <div class="compare-rows">
+        ${compareRow('Win rate', r20.win_rate*100, r50.win_rate*100, v=>v.toFixed(1)+'%', maxWin)}
+        ${compareRow('Net %, equal risk', r20.sum_pnl*100, r50.sum_pnl*100, v=>fmtPct(v), maxPct)}
+        ${compareRow('Net $, 1 contract/trade', r20.sum_pnl_dollar, r50.sum_pnl_dollar, v=>fmtDollar(v), maxDollar)}
+      </div>`;
+    scWrapShift20.appendChild(el);
+  });
+  document.getElementById('shift-target-compare-note').textContent =
+    `Tightening to +20% lifts win rate a lot (SPX ${(SHIFT20.summaries.SPX.win_rate*100).toFixed(0)}% vs ${(SHIFT.summaries.SPX.win_rate*100).toFixed(0)}%, QQQ ${(SHIFT20.summaries.QQQ.win_rate*100).toFixed(0)}% vs ${(SHIFT.summaries.QQQ.win_rate*100).toFixed(0)}%) `+
+    `and shrinks the loss on both symbols, but doesn't flip either one positive (SPX ${fmtDollar(SHIFT20.summaries.SPX.sum_pnl_dollar)}, QQQ ${fmtDollar(SHIFT20.summaries.QQQ.sum_pnl_dollar)}). `+
+    `Confirms the problem is the shifted signal itself, not the exit target choice.`;
+
+  const tradesShift20 = SHIFT20.trades.map(t=>{
+    const {right, strike} = parseContract(t.contract, t.symbol);
+    return {...t, strike, dir: right==='C'?'call':'put'};
+  });
+  let filterSymbolShift20 = 'all', filterSignalShift20 = 'all', filterOutcomeShift20 = 'all';
+  let sortKeyShift20 = 'day', sortDirShift20 = -1;
+
+  function applyFiltersShift20(){
+    return tradesShift20.filter(t=>{
+      if(filterSymbolShift20!=='all' && t.symbol!==filterSymbolShift20) return false;
+      if(filterSignalShift20!=='all' && t.dir!==filterSignalShift20) return false;
+      if(filterOutcomeShift20==='win' && t.pnl_pct<=0) return false;
+      if(filterOutcomeShift20==='loss' && t.pnl_pct>0) return false;
+      return true;
+    });
+  }
+
+  function renderLedgerShift20(){
+    let rows = applyFiltersShift20();
+    rows.sort((a,b)=> sortDirShift20 * cmp(a,b,sortKeyShift20));
+    const body = document.getElementById('ledger-body-shift20');
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Hit +20% target' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.dir}">${t.dir==='call'?'Call':'Put'}</span></td>
+        <td class="num mono">${t.strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.spot.toFixed(2)}</td>
+        <td class="num mono">${t.entry_price.toFixed(2)}</td>
+        <td class="num mono">${t.exit_price.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note-shift20').textContent = `${rows.length} of ${tradesShift20.length} trades`;
+    shift20Headers.forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKeyShift20);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKeyShift20) arrow.innerHTML = sortDirShift20===1? '&uarr;' : '&darr;';
+    });
+  }
+
+  function wireSegShift20(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLedgerShift20();
+      });
+    });
+  }
+  wireSegShift20('seg-symbol-shift20', v=>filterSymbolShift20=v);
+  wireSegShift20('seg-signal-shift20', v=>filterSignalShift20=v);
+  wireSegShift20('seg-outcome-shift20', v=>filterOutcomeShift20=v);
+
+  const shift20Headers = document.getElementById('ledger-body-shift20').closest('table').querySelectorAll('thead th');
+  shift20Headers.forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKeyShift20===key){ sortDirShift20 *= -1; } else { sortKeyShift20=key; sortDirShift20=-1; }
+      renderLedgerShift20();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+
+  renderLedgerShift20();
+
+  // ---------------- Range-fade credit spread strategy ----------------
+  const FADE = JSON.parse(document.getElementById('fade-data').textContent);
+  let fadeUnit = 'dollar';
+
+  const scWrapFade = document.getElementById('scorecards-fade');
+  function renderScorecardsFade(unit){
+    scWrapFade.innerHTML = '';
+    ['SPX','QQQ'].forEach(sym=>{
+      const s = FADE.summaries[sym];
+      const v = scaledVals(s, unit);
+      const good = v.sum >= 0;
+      const el = document.createElement('div');
+      el.className = 'scorecard';
+      el.innerHTML = `
+        <div class="sym-row">
+          <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+          <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div><div class="msub">avg credit $${s.avg_credit_dollar.toFixed(0)}</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${(s.hit_rate*100).toFixed(1)}% hit +50% target</div></div>
+          <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtU(v.avg, unit)}</div><div class="msub">median ${fmtU(v.median, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue">${fmtU(v.worst, unit)}</div><div class="msub">best ${fmtU(v.best, unit)} &middot; width ${s.avg_width.toFixed(0)}pt</div></div>
+        </div>`;
+      scWrapFade.appendChild(el);
+    });
+  }
+
+  document.getElementById('fade-callout').innerHTML =
+    `<b>Strongest result in this report.</b> Once one edge of the opening range breaks, the other edge holds as `+
+    `the day's extreme roughly 70&ndash;80% of the time (measured separately on 503 days) &mdash; selling a defined-risk `+
+    `spread against that untouched side converts that persistence into a high win-rate, small-credit trade. `+
+    `Credits are thin ($${FADE.summaries.SPX.avg_credit_dollar.toFixed(0)} SPX, $${FADE.summaries.QQQ.avg_credit_dollar.toFixed(0)} QQQ avg) `+
+    `since the short strike is already meaningfully OTM the moment the trade opens &mdash; so real NBBO fills (not available locally; `+
+    `see the masthead caveat) would eat a larger fraction of this edge than they would for the richer ATM strategies above.`;
+
+  const legendFade = document.getElementById('equity-legend-fade');
+  const svgFade = document.getElementById('equity-chart-fade');
+  const seriesFade = {SPX: FADE.cum_series.SPX, QQQ: FADE.cum_series.QQQ};
+  const allDatesFade = Array.from(new Set([].concat(
+    seriesFade.SPX.map(p=>p.day), seriesFade.QQQ.map(p=>p.day)
+  ))).sort();
+  const t0fd = dayToTs(allDatesFade[0]), t1fd = dayToTs(allDatesFade[allDatesFade.length-1]);
+  const xScaleFd = (t) => padL + (t-t0fd)/(t1fd-t0fd) * plotW;
+
+  function stepValueAtFade(sym, ts, unit){
+    const pts = seriesFade[sym];
+    let v = 0;
+    for(let i=0;i<pts.length;i++){
+      if(dayToTs(pts[i].day) <= ts){ v = seriesVal(pts[i], unit); } else break;
+    }
+    return v;
+  }
+
+  function renderEquityChartFade(unit){
+    legendFade.innerHTML = ['SPX','QQQ'].map(sym=>`<span class="item"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym} cumulative</span>`).join('');
+
+    let yMin = 0, yMax = 0;
+    ['SPX','QQQ'].forEach(sym=> seriesFade[sym].forEach(p=>{ const v=seriesVal(p,unit); yMin=Math.min(yMin,v); yMax=Math.max(yMax,v); }));
+    const yPad = (yMax-yMin)*0.08 || 5;
+    yMin -= yPad; yMax += yPad;
+    const yS = (v) => padT + (1 - (v-yMin)/(yMax-yMin)) * plotH;
+
+    function buildPathFd(sym){
+      const pts = seriesFade[sym];
+      let d = `M ${xScaleFd(t0fd).toFixed(1)} ${yS(0).toFixed(1)} `;
+      let lastY = yS(0);
+      pts.forEach(p=>{
+        const x = xScaleFd(dayToTs(p.day));
+        const y = yS(seriesVal(p, unit));
+        d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+        lastY = y;
+      });
+      d += `L ${xScaleFd(t1fd).toFixed(1)} ${lastY.toFixed(1)} `;
+      return d;
+    }
+
+    let html = '';
+    const yTickCount = 5;
+    for(let i=0;i<=yTickCount;i++){
+      const v = yMin + (yMax-yMin)*i/yTickCount;
+      const y = yS(v);
+      html += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtAxis(v, unit)}</text>`;
+    }
+    const xTickCount = 7;
+    for(let i=0;i<=xTickCount;i++){
+      const t = t0fd + (t1fd-t0fd)*i/xTickCount;
+      const x = xScaleFd(t);
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yS(0).toFixed(1)}" y2="${yS(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    html += `<path d="${buildPathFd('SPX')}" fill="none" stroke="var(--spx)" stroke-width="2"/>`;
+    html += `<path d="${buildPathFd('QQQ')}" fill="none" stroke="var(--qqq)" stroke-width="2"/>`;
+    const spxEnd = seriesFade.SPX[seriesFade.SPX.length-1];
+    const qqqEnd = seriesFade.QQQ[seriesFade.QQQ.length-1];
+    html += `<circle cx="${xScaleFd(t1fd).toFixed(1)}" cy="${yS(seriesVal(spxEnd,unit)).toFixed(1)}" r="3.5" fill="var(--spx)"/>`;
+    html += `<circle cx="${xScaleFd(t1fd).toFixed(1)}" cy="${yS(seriesVal(qqqEnd,unit)).toFixed(1)}" r="3.5" fill="var(--qqq)"/>`;
+    html += `<g id="crosshair-fade" style="opacity:0;">
+      <line id="ch-line-fade" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+      <circle id="ch-spx-fade" r="4.5" fill="var(--spx)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="ch-qqq-fade" r="4.5" fill="var(--qqq)" stroke="var(--surface)" stroke-width="2"/>
+    </g>`;
+    html += `<rect id="hit-area-fade" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+
+    svgFade.innerHTML = html;
+
+    const tooltip = document.getElementById('equity-tooltip-fade');
+    const hitArea = document.getElementById('hit-area-fade');
+    const chGroup = document.getElementById('crosshair-fade');
+    const chLine = document.getElementById('ch-line-fade');
+    const chSpx = document.getElementById('ch-spx-fade');
+    const chQqq = document.getElementById('ch-qqq-fade');
+
+    hitArea.addEventListener('mousemove', (ev)=>{
+      const rect = svgFade.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const t = t0fd + (mx-padL)/plotW * (t1fd-t0fd);
+      let nearest = allDatesFade[0], best = Infinity;
+      allDatesFade.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+      const nts = dayToTs(nearest);
+      const x = xScaleFd(nts);
+      const spxV = stepValueAtFade('SPX', nts, unit);
+      const qqqV = stepValueAtFade('QQQ', nts, unit);
+      chGroup.style.opacity = 1;
+      chLine.setAttribute('x1', x); chLine.setAttribute('x2', x);
+      chSpx.setAttribute('cx', x); chSpx.setAttribute('cy', yS(spxV));
+      chQqq.setAttribute('cx', x); chQqq.setAttribute('cy', yS(qqqV));
+      tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--spx)"></span>SPX</span><span class="v">${fmtU(spxV, unit)}</span></div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--qqq)"></span>QQQ</span><span class="v">${fmtU(qqqV, unit)}</span></div>`;
+      const leftPx = (x/W)*rect.width;
+      tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-160) + 'px';
+      tooltip.style.top = '6px';
+      tooltip.classList.add('show');
+    });
+    hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity = 0; tooltip.classList.remove('show'); });
+  }
+
+  renderScorecardsFade(fadeUnit);
+  renderEquityChartFade(fadeUnit);
+
+  document.querySelectorAll('#seg-units-fade button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units-fade button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      fadeUnit = btn.dataset.val;
+      renderScorecardsFade(fadeUnit);
+      renderEquityChartFade(fadeUnit);
+    });
+  });
+
+  let filterSymbolFade = 'all', filterSideFade = 'all', filterOutcomeFade = 'all';
+  let sortKeyFade = 'day', sortDirFade = -1;
+
+  function applyFiltersFade(){
+    return FADE.trades.filter(t=>{
+      if(filterSymbolFade!=='all' && t.symbol!==filterSymbolFade) return false;
+      if(filterSideFade!=='all' && t.broken_side!==filterSideFade) return false;
+      if(filterOutcomeFade==='win' && t.pnl_pct<=0) return false;
+      if(filterOutcomeFade==='loss' && t.pnl_pct>0) return false;
+      return true;
+    });
+  }
+
+  function renderLedgerFade(){
+    let rows = applyFiltersFade();
+    rows.sort((a,b)=> sortDirFade * cmp(a,b,sortKeyFade));
+    const body = document.getElementById('ledger-body-fade');
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Hit +50% target' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.broken_side==='high'?'put':'call'}">${t.broken_side==='high'?'High broke':'Low broke'}</span></td>
+        <td><span class="dir-pill ${t.sold_type==='C'?'put':'call'}">Sold ${t.sold_type==='C'?'call':'put'}</span></td>
+        <td class="num mono">${t.short_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.long_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.net_credit.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note-fade').textContent = `${rows.length} of ${FADE.trades.length} trades`;
+    fadeHeaders.forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKeyFade);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKeyFade) arrow.innerHTML = sortDirFade===1? '&uarr;' : '&darr;';
+    });
+  }
+
+  function wireSegFade(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLedgerFade();
+      });
+    });
+  }
+  wireSegFade('seg-symbol-fade', v=>filterSymbolFade=v);
+  wireSegFade('seg-side-fade', v=>filterSideFade=v);
+  wireSegFade('seg-outcome-fade', v=>filterOutcomeFade=v);
+
+  const fadeHeaders = document.getElementById('ledger-body-fade').closest('table').querySelectorAll('thead th');
+  fadeHeaders.forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKeyFade===key){ sortDirFade *= -1; } else { sortKeyFade=key; sortDirFade=-1; }
+      renderLedgerFade();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+
+  renderLedgerFade();
+
+  // ---------------- Range-fade credit spread strategy (optimized) ----------------
+  const FADEOPT = JSON.parse(document.getElementById('fadeopt-data').textContent);
+  let fadeoptUnit = 'dollar';
+
+  const scWrapFadeopt = document.getElementById('scorecards-fadeopt');
+  function renderScorecardsFadeopt(unit){
+    scWrapFadeopt.innerHTML = '';
+    ['SPX','QQQ'].forEach(sym=>{
+      const s = FADEOPT.summaries[sym];
+      const v = scaledVals(s, unit);
+      const good = v.sum >= 0;
+      const el = document.createElement('div');
+      el.className = 'scorecard';
+      el.innerHTML = `
+        <div class="sym-row">
+          <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+          <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div><div class="msub">avg credit $${s.avg_credit_dollar.toFixed(0)}</div></div>
+          <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${(s.hit_rate*100).toFixed(1)}% hit +50% target</div></div>
+          <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtU(v.avg, unit)}</div><div class="msub">median ${fmtU(v.median, unit)}</div></div>
+          <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue">${fmtU(v.worst, unit)}</div><div class="msub">best ${fmtU(v.best, unit)} &middot; width ${s.avg_width.toFixed(0)}pt</div></div>
+        </div>`;
+      scWrapFadeopt.appendChild(el);
+    });
+  }
+
+  document.getElementById('fadeopt-callout').innerHTML =
+    `vs. the unoptimized version above: SPX ${fmtDollar(FADE.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(FADEOPT.summaries.SPX.sum_pnl_dollar)} `+
+    `(win rate ${(FADE.summaries.SPX.win_rate*100).toFixed(1)}% &rarr; ${(FADEOPT.summaries.SPX.win_rate*100).toFixed(1)}%), `+
+    `QQQ ${fmtDollar(FADE.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(FADEOPT.summaries.QQQ.sum_pnl_dollar)} `+
+    `(win rate ${(FADE.summaries.QQQ.win_rate*100).toFixed(1)}% &rarr; ${(FADEOPT.summaries.QQQ.win_rate*100).toFixed(1)}%). `+
+    `SPX's wider 40pt spread caps a bigger worst-case loss (${fmtDollar(FADEOPT.summaries.SPX.worst_pnl_dollar)} vs ${fmtDollar(FADE.summaries.SPX.worst_pnl_dollar)}) in exchange for the larger credit.`;
+
+  const legendFadeopt = document.getElementById('equity-legend-fadeopt');
+  const svgFadeopt = document.getElementById('equity-chart-fadeopt');
+  const seriesFadeopt = {SPX: FADEOPT.cum_series.SPX, QQQ: FADEOPT.cum_series.QQQ};
+  const allDatesFadeopt = Array.from(new Set([].concat(
+    seriesFadeopt.SPX.map(p=>p.day), seriesFadeopt.QQQ.map(p=>p.day)
+  ))).sort();
+  const t0fo = dayToTs(allDatesFadeopt[0]), t1fo = dayToTs(allDatesFadeopt[allDatesFadeopt.length-1]);
+  const xScaleFo = (t) => padL + (t-t0fo)/(t1fo-t0fo) * plotW;
+
+  function stepValueAtFadeopt(sym, ts, unit){
+    const pts = seriesFadeopt[sym];
+    let v = 0;
+    for(let i=0;i<pts.length;i++){
+      if(dayToTs(pts[i].day) <= ts){ v = seriesVal(pts[i], unit); } else break;
+    }
+    return v;
+  }
+
+  function renderEquityChartFadeopt(unit){
+    legendFadeopt.innerHTML = ['SPX','QQQ'].map(sym=>`<span class="item"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym} cumulative</span>`).join('');
+
+    let yMin = 0, yMax = 0;
+    ['SPX','QQQ'].forEach(sym=> seriesFadeopt[sym].forEach(p=>{ const v=seriesVal(p,unit); yMin=Math.min(yMin,v); yMax=Math.max(yMax,v); }));
+    const yPad = (yMax-yMin)*0.08 || 5;
+    yMin -= yPad; yMax += yPad;
+    const yS = (v) => padT + (1 - (v-yMin)/(yMax-yMin)) * plotH;
+
+    function buildPathFo(sym){
+      const pts = seriesFadeopt[sym];
+      let d = `M ${xScaleFo(t0fo).toFixed(1)} ${yS(0).toFixed(1)} `;
+      let lastY = yS(0);
+      pts.forEach(p=>{
+        const x = xScaleFo(dayToTs(p.day));
+        const y = yS(seriesVal(p, unit));
+        d += `L ${x.toFixed(1)} ${lastY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `;
+        lastY = y;
+      });
+      d += `L ${xScaleFo(t1fo).toFixed(1)} ${lastY.toFixed(1)} `;
+      return d;
+    }
+
+    let html = '';
+    const yTickCount = 5;
+    for(let i=0;i<=yTickCount;i++){
+      const v = yMin + (yMax-yMin)*i/yTickCount;
+      const y = yS(v);
+      html += `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtAxis(v, unit)}</text>`;
+    }
+    const xTickCount = 7;
+    for(let i=0;i<=xTickCount;i++){
+      const t = t0fo + (t1fo-t0fo)*i/xTickCount;
+      const x = xScaleFo(t);
+      html += `<text class="axis-label" x="${x.toFixed(1)}" y="${H-padB+18}" text-anchor="middle">${fmtMonth(t)}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL}" x2="${W-padR}" y1="${yS(0).toFixed(1)}" y2="${yS(0).toFixed(1)}" stroke-dasharray="2,3"/>`;
+    html += `<path d="${buildPathFo('SPX')}" fill="none" stroke="var(--spx)" stroke-width="2"/>`;
+    html += `<path d="${buildPathFo('QQQ')}" fill="none" stroke="var(--qqq)" stroke-width="2"/>`;
+    const spxEnd = seriesFadeopt.SPX[seriesFadeopt.SPX.length-1];
+    const qqqEnd = seriesFadeopt.QQQ[seriesFadeopt.QQQ.length-1];
+    html += `<circle cx="${xScaleFo(t1fo).toFixed(1)}" cy="${yS(seriesVal(spxEnd,unit)).toFixed(1)}" r="3.5" fill="var(--spx)"/>`;
+    html += `<circle cx="${xScaleFo(t1fo).toFixed(1)}" cy="${yS(seriesVal(qqqEnd,unit)).toFixed(1)}" r="3.5" fill="var(--qqq)"/>`;
+    html += `<g id="crosshair-fadeopt" style="opacity:0;">
+      <line id="ch-line-fadeopt" x1="0" x2="0" y1="${padT}" y2="${H-padB}" stroke="var(--axis)" stroke-width="1"/>
+      <circle id="ch-spx-fadeopt" r="4.5" fill="var(--spx)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="ch-qqq-fadeopt" r="4.5" fill="var(--qqq)" stroke="var(--surface)" stroke-width="2"/>
+    </g>`;
+    html += `<rect id="hit-area-fadeopt" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+
+    svgFadeopt.innerHTML = html;
+
+    const tooltip = document.getElementById('equity-tooltip-fadeopt');
+    const hitArea = document.getElementById('hit-area-fadeopt');
+    const chGroup = document.getElementById('crosshair-fadeopt');
+    const chLine = document.getElementById('ch-line-fadeopt');
+    const chSpx = document.getElementById('ch-spx-fadeopt');
+    const chQqq = document.getElementById('ch-qqq-fadeopt');
+
+    hitArea.addEventListener('mousemove', (ev)=>{
+      const rect = svgFadeopt.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const mx = (ev.clientX - rect.left) * scaleX;
+      const t = t0fo + (mx-padL)/plotW * (t1fo-t0fo);
+      let nearest = allDatesFadeopt[0], best = Infinity;
+      allDatesFadeopt.forEach(d=>{ const diff = Math.abs(dayToTs(d)-t); if(diff<best){best=diff; nearest=d;} });
+      const nts = dayToTs(nearest);
+      const x = xScaleFo(nts);
+      const spxV = stepValueAtFadeopt('SPX', nts, unit);
+      const qqqV = stepValueAtFadeopt('QQQ', nts, unit);
+      chGroup.style.opacity = 1;
+      chLine.setAttribute('x1', x); chLine.setAttribute('x2', x);
+      chSpx.setAttribute('cx', x); chSpx.setAttribute('cy', yS(spxV));
+      chQqq.setAttribute('cx', x); chQqq.setAttribute('cy', yS(qqqV));
+      tooltip.innerHTML = `<div class="t-day">${fmtDay(nearest)}</div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--spx)"></span>SPX</span><span class="v">${fmtU(spxV, unit)}</span></div>
+        <div class="t-row"><span class="k"><span class="dot" style="background:var(--qqq)"></span>QQQ</span><span class="v">${fmtU(qqqV, unit)}</span></div>`;
+      const leftPx = (x/W)*rect.width;
+      tooltip.style.left = Math.min(Math.max(leftPx-75,0), rect.width-160) + 'px';
+      tooltip.style.top = '6px';
+      tooltip.classList.add('show');
+    });
+    hitArea.addEventListener('mouseleave', ()=>{ chGroup.style.opacity = 0; tooltip.classList.remove('show'); });
+  }
+
+  // -- monthly P&L for the optimized fade spread --
+  const FADEOPT_MONTHLY = JSON.parse(document.getElementById('fadeopt-monthly-data').textContent);
+  const monthlySvgFadeopt = document.getElementById('monthly-chart-fadeopt');
+  const monthsFadeopt = FADEOPT_MONTHLY.SPX.map(r=>r.month);
+
+  function renderMonthlyChartFadeopt(unit){
+    const W2 = 1040, H2 = 380, padL2 = 64, padR2 = 16, padT2 = 16, padB2 = 34;
+    const pw = W2 - padL2 - padR2, ph = H2 - padT2 - padB2;
+    const n = monthsFadeopt.length;
+    const slot = pw / n;
+    const barW = Math.max(3, slot * 0.36);
+
+    const bySpx = {}, byQqq = {};
+    FADEOPT_MONTHLY.SPX.forEach(r=> bySpx[r.month]=r);
+    FADEOPT_MONTHLY.QQQ.forEach(r=> byQqq[r.month]=r);
+
+    let vMax = 0;
+    monthsFadeopt.forEach(m=>{
+      vMax = Math.max(vMax, Math.abs(monthVal(bySpx[m], unit)), Math.abs(monthVal(byQqq[m], unit)));
+    });
+    vMax = vMax * 1.15 || 1;
+    const yZero = padT2 + ph/2;
+    const yScaleM = (v) => yZero - (v/vMax) * (ph/2);
+
+    let html = '';
+    const yTicks = 4;
+    for(let i=-yTicks/2;i<=yTicks/2;i++){
+      const v = (vMax)*(i/(yTicks/2));
+      const y = yScaleM(v);
+      html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      html += `<text class="axis-label" x="${padL2-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${unit==='dollar' ? ('$'+Math.round(v).toLocaleString('en-US')) : (v.toFixed(0)+'%')}</text>`;
+    }
+    html += `<line class="axisline" x1="${padL2}" x2="${W2-padR2}" y1="${yZero.toFixed(1)}" y2="${yZero.toFixed(1)}"/>`;
+
+    monthsFadeopt.forEach((m,i)=>{
+      const cx = padL2 + i*slot + slot/2;
+      const vS = monthVal(bySpx[m], unit);
+      const vQ = monthVal(byQqq[m], unit);
+      const ySt = yScaleM(vS), yQt = yScaleM(vQ);
+      const xS = cx - barW - 1, xQ = cx + 1;
+      html += `<g class="bar-hover" data-month="${m}" data-sym="SPX" data-val="${vS}">
+        <rect class="bar-rect" x="${xS.toFixed(1)}" y="${Math.min(ySt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-ySt).toFixed(1)}" fill="var(--spx)" rx="2"/>
+        <rect x="${xS.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      html += `<g class="bar-hover" data-month="${m}" data-sym="QQQ" data-val="${vQ}">
+        <rect class="bar-rect" x="${xQ.toFixed(1)}" y="${Math.min(yQt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-yQt).toFixed(1)}" fill="var(--qqq)" rx="2"/>
+        <rect x="${xQ.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+      </g>`;
+      if(i%2===0){
+        html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">${fmtMonth2(m)}</text>`;
+      }
+    });
+
+    monthlySvgFadeopt.innerHTML = html;
+    const tip = document.getElementById('monthly-tooltip-fadeopt');
+    monthlySvgFadeopt.querySelectorAll('.bar-hover').forEach(g=>{
+      g.addEventListener('mouseenter', ()=>{
+        const m = g.dataset.month, sym = g.dataset.sym, v = parseFloat(g.dataset.val);
+        const row = sym==='SPX' ? bySpx[m] : byQqq[m];
+        tip.innerHTML = `<div class="t-day">${fmtMonth2(m)} &middot; ${sym}</div>
+          <div class="t-row"><span class="k">net</span><span class="v">${unit==='dollar'?fmtDollar(v):fmtPct(v)}</span></div>
+          <div class="t-row"><span class="k">trades</span><span class="v">${row.n}</span></div>
+          <div class="t-row"><span class="k">win rate</span><span class="v">${(row.win_rate*100).toFixed(0)}%</span></div>`;
+        const rect = monthlySvgFadeopt.getBoundingClientRect();
+        const scaleX = W2/rect.width;
+        const bx = g.querySelector('rect').getBBox().x / scaleX;
+        tip.style.left = Math.min(Math.max(bx-60,0), rect.width-160)+'px';
+        tip.style.top = '6px';
+        tip.classList.add('show');
+      });
+      g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+    });
+  }
+
+  const fadeoptBySpxM = {}; FADEOPT_MONTHLY.SPX.forEach(r=> fadeoptBySpxM[r.month]=r);
+  const fadeoptByQqqM = {}; FADEOPT_MONTHLY.QQQ.forEach(r=> fadeoptByQqqM[r.month]=r);
+  const fadeoptBestSpxM = monthsFadeopt.reduce((best,m)=> fadeoptBySpxM[m].sum_dollar > fadeoptBySpxM[best].sum_dollar ? m : best, monthsFadeopt[0]);
+  const fadeoptWorstSpxM = monthsFadeopt.reduce((w,m)=> fadeoptBySpxM[m].sum_dollar < fadeoptBySpxM[w].sum_dollar ? m : w, monthsFadeopt[0]);
+  document.getElementById('monthly-note-fadeopt').textContent =
+    `SPX: best month ${fmtMonth2(fadeoptBestSpxM)} (${fmtDollar(fadeoptBySpxM[fadeoptBestSpxM].sum_dollar)}), worst ${fmtMonth2(fadeoptWorstSpxM)} (${fmtDollar(fadeoptBySpxM[fadeoptWorstSpxM].sum_dollar)}). `+
+    `Hover a bar for that month's trade count and win rate.`;
+
+  renderScorecardsFadeopt(fadeoptUnit);
+  renderEquityChartFadeopt(fadeoptUnit);
+  renderMonthlyChartFadeopt(fadeoptUnit);
+
+  document.querySelectorAll('#seg-units-fadeopt button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-units-fadeopt button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      fadeoptUnit = btn.dataset.val;
+      renderScorecardsFadeopt(fadeoptUnit);
+      renderEquityChartFadeopt(fadeoptUnit);
+      renderMonthlyChartFadeopt(fadeoptUnit);
+    });
+  });
+
+  let filterSymbolFadeopt = 'all', filterSideFadeopt = 'all', filterOutcomeFadeopt = 'all';
+  let sortKeyFadeopt = 'day', sortDirFadeopt = -1;
+
+  function applyFiltersFadeopt(){
+    return FADEOPT.trades.filter(t=>{
+      if(filterSymbolFadeopt!=='all' && t.symbol!==filterSymbolFadeopt) return false;
+      if(filterSideFadeopt!=='all' && t.broken_side!==filterSideFadeopt) return false;
+      if(filterOutcomeFadeopt==='win' && t.pnl_pct<=0) return false;
+      if(filterOutcomeFadeopt==='loss' && t.pnl_pct>0) return false;
+      return true;
+    });
+  }
+
+  function renderLedgerFadeopt(){
+    let rows = applyFiltersFadeopt();
+    rows.sort((a,b)=> sortDirFadeopt * cmp(a,b,sortKeyFadeopt));
+    const body = document.getElementById('ledger-body-fadeopt');
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Hit +50% target' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.broken_side==='high'?'put':'call'}">${t.broken_side==='high'?'High broke':'Low broke'}</span></td>
+        <td><span class="dir-pill ${t.sold_type==='C'?'put':'call'}">Sold ${t.sold_type==='C'?'call':'put'}</span></td>
+        <td class="num mono">${t.short_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.long_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.net_credit.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note-fadeopt').textContent = `${rows.length} of ${FADEOPT.trades.length} trades`;
+    fadeoptHeaders.forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKeyFadeopt);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKeyFadeopt) arrow.innerHTML = sortDirFadeopt===1? '&uarr;' : '&darr;';
+    });
+  }
+
+  function wireSegFadeopt(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLedgerFadeopt();
+      });
+    });
+  }
+  wireSegFadeopt('seg-symbol-fadeopt', v=>filterSymbolFadeopt=v);
+  wireSegFadeopt('seg-side-fadeopt', v=>filterSideFadeopt=v);
+  wireSegFadeopt('seg-outcome-fadeopt', v=>filterOutcomeFadeopt=v);
+
+  const fadeoptHeaders = document.getElementById('ledger-body-fadeopt').closest('table').querySelectorAll('thead th');
+  fadeoptHeaders.forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKeyFadeopt===key){ sortDirFadeopt *= -1; } else { sortKeyFadeopt=key; sortDirFadeopt=-1; }
+      renderLedgerFadeopt();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+
+  renderLedgerFadeopt();
+
+  // ---------------- Range-fade: further tests (naked / 30-min / combo) ----------------
+  function makeFadeVariant(dataId, suffix, rowFn, monthlyDataId){
+    const DATA2 = JSON.parse(document.getElementById(dataId).textContent);
+    let unit = 'dollar';
+    const scWrap = document.getElementById('scorecards-'+suffix);
+    const MONTHLY2 = JSON.parse(document.getElementById(monthlyDataId).textContent);
+    const monthsV = MONTHLY2.SPX.map(r=>r.month);
+    const monthlySvgV = document.getElementById('monthly-chart-'+suffix);
+
+    function renderMonthly(){
+      const W2 = 1040, H2 = 380, padL2 = 64, padR2 = 16, padT2 = 16, padB2 = 34;
+      const pw = W2 - padL2 - padR2, ph = H2 - padT2 - padB2;
+      const n = monthsV.length;
+      const slot = pw / n;
+      const barW = Math.max(3, slot * 0.36);
+      const bySpx = {}, byQqq = {};
+      MONTHLY2.SPX.forEach(r=> bySpx[r.month]=r);
+      MONTHLY2.QQQ.forEach(r=> byQqq[r.month]=r);
+      let vMax = 0;
+      monthsV.forEach(m=>{ vMax = Math.max(vMax, Math.abs(monthVal(bySpx[m], unit)), Math.abs(monthVal(byQqq[m], unit))); });
+      vMax = vMax * 1.15 || 1;
+      const yZero = padT2 + ph/2;
+      const yScaleM = (v) => yZero - (v/vMax) * (ph/2);
+      let html = '';
+      const yTicks = 4;
+      for(let i=-yTicks/2;i<=yTicks/2;i++){
+        const v = (vMax)*(i/(yTicks/2));
+        const y = yScaleM(v);
+        html += `<line class="gridline" x1="${padL2}" x2="${W2-padR2}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+        html += `<text class="axis-label" x="${padL2-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${unit==='dollar' ? ('$'+Math.round(v).toLocaleString('en-US')) : (v.toFixed(0)+'%')}</text>`;
+      }
+      html += `<line class="axisline" x1="${padL2}" x2="${W2-padR2}" y1="${yZero.toFixed(1)}" y2="${yZero.toFixed(1)}"/>`;
+      monthsV.forEach((m,i)=>{
+        const cx = padL2 + i*slot + slot/2;
+        const vS = monthVal(bySpx[m], unit), vQ = monthVal(byQqq[m], unit);
+        const ySt = yScaleM(vS), yQt = yScaleM(vQ);
+        const xS = cx - barW - 1, xQ = cx + 1;
+        html += `<g class="bar-hover" data-month="${m}" data-sym="SPX" data-val="${vS}">
+          <rect class="bar-rect" x="${xS.toFixed(1)}" y="${Math.min(ySt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-ySt).toFixed(1)}" fill="var(--spx)" rx="2"/>
+          <rect x="${xS.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+        </g>`;
+        html += `<g class="bar-hover" data-month="${m}" data-sym="QQQ" data-val="${vQ}">
+          <rect class="bar-rect" x="${xQ.toFixed(1)}" y="${Math.min(yQt,yZero).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(yZero-yQt).toFixed(1)}" fill="var(--qqq)" rx="2"/>
+          <rect x="${xQ.toFixed(1)}" y="${padT2}" width="${barW.toFixed(1)}" height="${ph}" fill="transparent"/>
+        </g>`;
+        if(i%2===0){ html += `<text class="axis-label" x="${cx.toFixed(1)}" y="${H2-padB2+16}" text-anchor="middle">${fmtMonth2(m)}</text>`; }
+      });
+      monthlySvgV.innerHTML = html;
+      const tip = document.getElementById('monthly-tooltip-'+suffix);
+      monthlySvgV.querySelectorAll('.bar-hover').forEach(g=>{
+        g.addEventListener('mouseenter', ()=>{
+          const m = g.dataset.month, sym = g.dataset.sym, v = parseFloat(g.dataset.val);
+          const row = sym==='SPX' ? bySpx[m] : byQqq[m];
+          tip.innerHTML = `<div class="t-day">${fmtMonth2(m)} &middot; ${sym}</div>
+            <div class="t-row"><span class="k">net</span><span class="v">${unit==='dollar'?fmtDollar(v):fmtPct(v)}</span></div>
+            <div class="t-row"><span class="k">trades</span><span class="v">${row.n}</span></div>
+            <div class="t-row"><span class="k">win rate</span><span class="v">${(row.win_rate*100).toFixed(0)}%</span></div>`;
+          const rect = monthlySvgV.getBoundingClientRect();
+          const scaleX = W2/rect.width;
+          const bx = g.querySelector('rect').getBBox().x / scaleX;
+          tip.style.left = Math.min(Math.max(bx-60,0), rect.width-160)+'px';
+          tip.style.top = '6px';
+          tip.classList.add('show');
+        });
+        g.addEventListener('mouseleave', ()=> tip.classList.remove('show'));
+      });
+      const bestM = monthsV.reduce((best,m)=> bySpx[m].sum_dollar > bySpx[best].sum_dollar ? m : best, monthsV[0]);
+      const worstM = monthsV.reduce((w,m)=> bySpx[m].sum_dollar < bySpx[w].sum_dollar ? m : w, monthsV[0]);
+      document.getElementById('monthly-note-'+suffix).textContent =
+        `SPX: best month ${fmtMonth2(bestM)} (${fmtDollar(bySpx[bestM].sum_dollar)}), worst ${fmtMonth2(worstM)} (${fmtDollar(bySpx[worstM].sum_dollar)}).`;
+    }
+
+    function renderScorecards(){
+      scWrap.innerHTML = '';
+      ['SPX','QQQ'].forEach(sym=>{
+        const s = DATA2.summaries[sym];
+        const v = scaledVals(s, unit);
+        const good = v.sum >= 0;
+        const el = document.createElement('div');
+        el.className = 'scorecard';
+        el.innerHTML = `
+          <div class="sym-row">
+            <div class="sym"><span class="swatch" style="background:var(--${sym.toLowerCase()})"></span>${sym}</div>
+            <div class="netpill ${good?'good':'bad'}">${good?'▲':'▼'} ${fmtU(v.sum, unit)} net</div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric"><div class="mlabel">Trades</div><div class="mvalue">${s.n}</div></div>
+            <div class="metric"><div class="mlabel">Win rate</div><div class="mvalue">${(s.win_rate*100).toFixed(1)}%</div><div class="msub">${(s.hit_rate*100).toFixed(1)}% hit +50% target</div></div>
+            <div class="metric"><div class="mlabel">Avg / trade</div><div class="mvalue">${fmtU(v.avg, unit)}</div><div class="msub">median ${fmtU(v.median, unit)}</div></div>
+            <div class="metric"><div class="mlabel">Worst trade</div><div class="mvalue">${fmtU(v.worst, unit)}</div><div class="msub">best ${fmtU(v.best, unit)}</div></div>
+          </div>`;
+        scWrap.appendChild(el);
+      });
+    }
+
+    let filterSymbol='all', filterSide='all', filterOutcome='all', sortKey='day', sortDir=-1;
+    function applyFilters(){
+      return DATA2.trades.filter(t=>{
+        if(filterSymbol!=='all' && t.symbol!==filterSymbol) return false;
+        if(filterSide!=='all' && t.broken_side!==filterSide) return false;
+        if(filterOutcome==='win' && t.pnl_pct<=0) return false;
+        if(filterOutcome==='loss' && t.pnl_pct>0) return false;
+        return true;
+      });
+    }
+    const body = document.getElementById('ledger-body-'+suffix);
+    const headers = body.closest('table').querySelectorAll('thead th');
+    function renderLedger(){
+      let rows = applyFilters();
+      rows.sort((a,b)=> sortDir * cmp(a,b,sortKey));
+      body.innerHTML = rows.map(rowFn).join('');
+      document.getElementById('count-note-'+suffix).textContent = `${rows.length} of ${DATA2.trades.length} trades`;
+      headers.forEach(th=>{
+        th.classList.toggle('sorted', th.dataset.key===sortKey);
+        const arrow = th.querySelector('.arrow');
+        if(th.dataset.key===sortKey) arrow.innerHTML = sortDir===1? '&uarr;' : '&darr;';
+      });
+    }
+
+    function wireSeg(id, setter){
+      document.querySelectorAll(`#${id} button`).forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          setter(btn.dataset.val);
+          renderLedger();
+        });
+      });
+    }
+    wireSeg('seg-symbol-'+suffix, v=>filterSymbol=v);
+    wireSeg('seg-side-'+suffix, v=>filterSide=v);
+    wireSeg('seg-outcome-'+suffix, v=>filterOutcome=v);
+    headers.forEach(th=>{
+      th.setAttribute('tabindex','0');
+      th.addEventListener('click', ()=>{
+        const key = th.dataset.key;
+        if(sortKey===key){ sortDir *= -1; } else { sortKey=key; sortDir=-1; }
+        renderLedger();
+      });
+      th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+    });
+
+    document.querySelectorAll('#seg-units-'+suffix+' button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('#seg-units-'+suffix+' button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        unit = btn.dataset.val;
+        renderScorecards();
+        renderMonthly();
+      });
+    });
+
+    renderScorecards();
+    renderLedger();
+    renderMonthly();
+    return DATA2;
+  }
+
+  const rowFnLeg = (t)=>{
+    const pnlClass = t.pnl_pct>0?'pos':'neg';
+    const reasonClass = t.hit_target? 'target':'eod';
+    const reasonText = t.hit_target? 'Hit +50% target' : 'Closed at EOD';
+    return `<tr>
+      <td class="mono">${t.day}</td>
+      <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+      <td><span class="dir-pill ${t.broken_side==='high'?'put':'call'}">${t.broken_side==='high'?'High broke':'Low broke'}</span></td>
+      <td><span class="dir-pill ${t.sold_type==='C'?'put':'call'}">Sold ${t.sold_type==='C'?'call':'put'}</span></td>
+      <td class="num mono">${t.short_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+      <td class="num mono">${t.entry_price.toFixed(2)}</td>
+      <td class="num mono">${t.exit_price.toFixed(2)}</td>
+      <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+      <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+      <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+    </tr>`;
+  };
+  const rowFnSpread = (t)=>{
+    const pnlClass = t.pnl_pct>0?'pos':'neg';
+    const reasonClass = t.hit_target? 'target':'eod';
+    const reasonText = t.hit_target? 'Hit +50% target' : 'Closed at EOD';
+    return `<tr>
+      <td class="mono">${t.day}</td>
+      <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+      <td><span class="dir-pill ${t.broken_side==='high'?'put':'call'}">${t.broken_side==='high'?'High broke':'Low broke'}</span></td>
+      <td><span class="dir-pill ${t.sold_type==='C'?'put':'call'}">Sold ${t.sold_type==='C'?'call':'put'}</span></td>
+      <td class="num mono">${t.short_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+      <td class="num mono">${t.long_strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+      <td class="num mono">${t.net_credit.toFixed(2)}</td>
+      <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+      <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+      <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+    </tr>`;
+  };
+
+  const NAKED = makeFadeVariant('fade-naked-data', 'naked', rowFnLeg, 'fade-naked-monthly-data');
+  const M30 = makeFadeVariant('fade-m30-data', 'm30', rowFnSpread, 'fade-m30-monthly-data');
+  const COMBO = makeFadeVariant('fade-combo-data', 'combo', rowFnLeg, 'fade-combo-monthly-data');
+
+  document.getElementById('naked-callout').innerHTML =
+    `vs. the optimized spread: SPX ${fmtDollar(FADEOPT.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(NAKED.summaries.SPX.sum_pnl_dollar)}, `+
+    `QQQ ${fmtDollar(FADEOPT.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(NAKED.summaries.QQQ.sum_pnl_dollar)}. `+
+    `SPX more than doubles by keeping the full premium instead of paying for a hedge &mdash; but risk is no longer capped; `+
+    `a future trade could lose more than any single loss seen in this sample.`;
+  document.getElementById('m30-callout').innerHTML =
+    `vs. the optimized spread: SPX ${fmtDollar(FADEOPT.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(M30.summaries.SPX.sum_pnl_dollar)} `+
+    `(${FADEOPT.summaries.SPX.n}&rarr;${M30.summaries.SPX.n} trades), QQQ ${fmtDollar(FADEOPT.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(M30.summaries.QQQ.sum_pnl_dollar)} `+
+    `(${FADEOPT.summaries.QQQ.n}&rarr;${M30.summaries.QQQ.n} trades). Win rate improves further on both, but net $ drops for both &mdash; `+
+    `waiting for 30-min confirmation means entering later, after more of the move has already happened, leaving less room for the credit to decay in your favor.`;
+  document.getElementById('combo-callout').innerHTML =
+    `vs. the optimized spread: SPX ${fmtDollar(FADEOPT.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(COMBO.summaries.SPX.sum_pnl_dollar)}, `+
+    `QQQ ${fmtDollar(FADEOPT.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(COMBO.summaries.QQQ.sum_pnl_dollar)}. `+
+    `The two changes don't simply add up: for SPX this lands between the two individual variants, not above both; for QQQ it's worse than either change alone.`;
+
+  document.getElementById('fadetests-summary').innerHTML =
+    `<b>No single variant wins for both symbols.</b> SPX's best net $ is the naked (1-min) version (${fmtDollar(NAKED.summaries.SPX.sum_pnl_dollar)}); `+
+    `QQQ's best stays the original optimized spread (${fmtDollar(FADEOPT.summaries.QQQ.sum_pnl_dollar)}), which beats all three variants tested here. `+
+    `The protective leg costs SPX more than it's worth in this sample, but still looks worthwhile for QQQ given its much thinner credits.`;
+
+  // ---------------- Range-fade: zero-out exit variants ----------------
+  const ZERO = makeFadeVariant('fade-zero-data', 'zero', rowFnSpread, 'fade-zero-monthly-data');
+  const NAKEDZERO = makeFadeVariant('fade-nakedzero-data', 'nakedzero', rowFnLeg, 'fade-nakedzero-monthly-data');
+  const M30ZERO = makeFadeVariant('fade-m30zero-data', 'm30zero', rowFnSpread, 'fade-m30zero-monthly-data');
+  const COMBOZERO = makeFadeVariant('fade-combozero-data', 'combozero', rowFnLeg, 'fade-combozero-monthly-data');
+
+  document.getElementById('zero-callout').innerHTML =
+    `vs. the 50%-target optimized spread: SPX ${fmtDollar(FADEOPT.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(ZERO.summaries.SPX.sum_pnl_dollar)}, `+
+    `QQQ ${fmtDollar(FADEOPT.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(ZERO.summaries.QQQ.sum_pnl_dollar)}. `+
+    `Win rate dips a few points on both (fewer early partial wins banked), but holding the full premium on the ~85-89% of trades `+
+    `that do fully decay more than makes up for it.`;
+  document.getElementById('nakedzero-callout').innerHTML =
+    `vs. naked at the 50% target: SPX ${fmtDollar(NAKED.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(NAKEDZERO.summaries.SPX.sum_pnl_dollar)}, `+
+    `QQQ ${fmtDollar(NAKED.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(NAKEDZERO.summaries.QQQ.sum_pnl_dollar)}. `+
+    `Best single SPX result in this whole report &mdash; but remember this combination has no hedge AND no early exit, `+
+    `so it carries the most uncapped exposure of anything tested.`;
+  document.getElementById('m30zero-callout').innerHTML =
+    `vs. 30-min confirmation at the 50% target: SPX ${fmtDollar(M30.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(M30ZERO.summaries.SPX.sum_pnl_dollar)}, `+
+    `QQQ ${fmtDollar(M30.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(M30ZERO.summaries.QQQ.sum_pnl_dollar)}.`;
+  document.getElementById('combozero-callout').innerHTML =
+    `vs. the naked+30-min combo at the 50% target: SPX ${fmtDollar(COMBO.summaries.SPX.sum_pnl_dollar)} &rarr; ${fmtDollar(COMBOZERO.summaries.SPX.sum_pnl_dollar)}, `+
+    `QQQ ${fmtDollar(COMBO.summaries.QQQ.sum_pnl_dollar)} &rarr; ${fmtDollar(COMBOZERO.summaries.QQQ.sum_pnl_dollar)}.`;
+
+  document.getElementById('fadezero-summary').innerHTML =
+    `<b>Across every variant tested in this report (8 combinations of leg/confirmation/exit), the two best are both zero-out exits:</b> `+
+    `SPX's best is naked + 1-min + zero-out (${fmtDollar(NAKEDZERO.summaries.SPX.sum_pnl_dollar)}), QQQ's best is the optimized spread + zero-out (${fmtDollar(ZERO.summaries.QQQ.sum_pnl_dollar)}). `+
+    `Letting a 0DTE position decay fully rather than taking a partial profit early is the single change with the most consistent upside in this dataset &mdash; `+
+    `it beat the 50%-target version in every one of the four structural variants, for both symbols, without exception.`;
+
+  // ---------------- Ledger ----------------
+  const trades = DATA.trades.map(t=>{
+    const {right, strike} = parseContract(t.contract, t.symbol);
+    return {...t, strike, dir: right==='C'?'call':'put'};
+  });
+
+  let filterSymbol = 'all', filterSignal = 'all', filterOutcome = 'all';
+  let sortKey = 'day', sortDir = -1;
+
+  function applyFilters(){
+    return trades.filter(t=>{
+      if(filterSymbol!=='all' && t.symbol!==filterSymbol) return false;
+      if(filterSignal!=='all' && t.dir!==filterSignal) return false;
+      if(filterOutcome==='win' && t.pnl_pct<=0) return false;
+      if(filterOutcome==='loss' && t.pnl_pct>0) return false;
+      return true;
+    });
+  }
+
+  function cmp(a,b,key){
+    let av=a[key], bv=b[key];
+    if(key==='hit_target'){ av=a.hit_target?1:0; bv=b.hit_target?1:0; }
+    if(typeof av==='string') return av.localeCompare(bv);
+    return av-bv;
+  }
+
+  function renderLedger(){
+    let rows = applyFilters();
+    rows.sort((a,b)=> sortDir * cmp(a,b,sortKey));
+    const body = document.getElementById('ledger-body');
+    body.innerHTML = rows.map(t=>{
+      const pnlClass = t.pnl_pct>0?'pos':'neg';
+      const reasonClass = t.hit_target? 'target':'eod';
+      const reasonText = t.hit_target? 'Hit +50% target' : 'Closed at EOD';
+      return `<tr>
+        <td class="mono">${t.day}</td>
+        <td><span class="sym-badge"><span class="dot" style="background:var(--${t.symbol.toLowerCase()})"></span>${t.symbol}</span></td>
+        <td><span class="dir-pill ${t.dir}">${t.dir==='call'?'Call':'Put'}</span></td>
+        <td class="num mono">${t.strike.toFixed(t.symbol==='SPX'?0:2)}</td>
+        <td class="num mono">${t.spot.toFixed(2)}</td>
+        <td class="num mono">${t.entry_price.toFixed(2)}</td>
+        <td class="num mono">${t.exit_price.toFixed(2)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtDollar(t.pnl_dollar)}</td>
+        <td class="num mono pnl ${pnlClass}">${fmtPct(t.pnl_pct)}</td>
+        <td><span class="exitreason ${reasonClass}">${reasonText}</span></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('count-note').textContent = `${rows.length} of ${trades.length} trades`;
+    document.querySelectorAll('thead th').forEach(th=>{
+      th.classList.toggle('sorted', th.dataset.key===sortKey);
+      const arrow = th.querySelector('.arrow');
+      if(th.dataset.key===sortKey) arrow.innerHTML = sortDir===1? '&uarr;' : '&darr;';
+    });
+  }
+
+  function wireSeg(id, setter){
+    document.querySelectorAll(`#${id} button`).forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(btn.dataset.val);
+        renderLedger();
+      });
+    });
+  }
+  wireSeg('seg-symbol', v=>filterSymbol=v);
+  wireSeg('seg-signal', v=>filterSignal=v);
+  wireSeg('seg-outcome', v=>filterOutcome=v);
+
+  document.querySelectorAll('thead th').forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortKey===key){ sortDir *= -1; } else { sortKey=key; sortDir = (key==='day')? -1 : -1; }
+      renderLedger();
+    });
+    th.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+  });
+
+  renderLedger();
+})();
+</script>

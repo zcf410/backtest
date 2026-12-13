@@ -1,0 +1,102 @@
+[
+  [
+    "2026-10-29",
+    {
+      "day": "2026-10-29",
+      "symbol": "QQQ",
+      "spot": 715.66,
+      "EM_pct": 0.79,
+      "short_call": 723.0,
+      "long_call": 733.0,
+      "short_put": 708.0,
+      "long_put": 698.0,
+      "net_credit": 1.04,
+      "exit_val": 2.86,
+      "pnl_pct": -175.0,
+      "pnl_dollar": -182.0,
+      "hit_target": false,
+      "exit_reason": "eod"
+    },
+    null
+  ],
+  [
+    "2026-10-30",
+    {
+      "day": "2026-10-30",
+      "symbol": "QQQ",
+      "spot": 698.36,
+      "EM_pct": 0.75,
+      "short_call": 705.0,
+      "long_call": 715.0,
+      "short_put": 691.0,
+      "long_put": 681.0,
+      "net_credit": 0.95,
+      "exit_val": 0.59,
+      "pnl_pct": 37.9,
+      "pnl_dollar": 36.0,
+      "hit_target": false,
+      "exit_reason": "eod"
+    },
+    null
+  ],
+  [
+    "2026-11-02",
+    {
+      "day": "2026-11-02",
+      "symbol": "QQQ",
+      "spot": 695.11,
+      "EM_pct": 0.68,
+      "short_call": 701.0,
+      "long_call": 711.0,
+      "short_put": 688.0,
+      "long_put": 678.0,
+      "net_credit": 0.83,
+      "exit_val": 3.06,
+      "pnl_pct": -268.7,
+      "pnl_dollar": -223.0,
+      "hit_target": false,
+      "exit_reason": "eod"
+    },
+    null
+  ],
+  [
+    "2026-11-03",
+    {
+      "day": "2026-11-03",
+      "symbol": "QQQ",
+      "spot": 684.09,
+      "EM_pct": 0.87,
+      "short_call": 692.0,
+      "long_call": 702.0,
+      "short_put": 676.0,
+      "long_put": 666.0,
+      "net_credit": 1.05,
+      "exit_val": 0.05,
+      "pnl_pct": 95.2,
+      "pnl_dollar": 100.0,
+      "hit_target": false,
+      "exit_reason": "eod"
+    },
+    null
+  ],
+  [
+    "2026-11-04",
+    {
+      "day": "2026-11-04",
+      "symbol": "QQQ",
+      "spot": 699.1,
+      "EM_pct": 0.81,
+      "short_call": 706.0,
+      "long_call": 716.0,
+      "short_put": 691.0,
+      "long_put": 681.0,
+      "net_credit": 1.05,
+      "exit_val": 0.35,
+      "pnl_pct": 66.7,
+      "pnl_dollar": 70.0,
+      "hit_target": false,
+      "exit_reason": "eod"
+    },
+    null
+  ]
+]
