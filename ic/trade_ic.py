@@ -174,7 +174,9 @@ POLL_SECS = 20
 IDLE_POLL_SECS = 300            # how often to check in while outside market hours
 RECONNECT_WAIT_SECS = 60        # backoff between reconnect attempts if TWS drops or isn't reachable
 FILL_POLL_TIMEOUT = 90          # seconds to actively wait for a submitted order to fill before moving on
-ENTRY_RETRY_MAX = 2             # extra attempts after the first unfilled try (total up to 3 submissions)
+ENTRY_RETRY_MAX = 9             # extra attempts after the first unfilled try (total up to 10 submissions) --
+                                 # raised from 2 (2026-12-15) after the overlay gave up after only 3 tries
+                                 # on a fast-moving day (SPX -70pts intraday) and never got filled
 ENTRY_RETRY_CONCESSION = 0.05   # credit given up per retry to improve fill odds (per-contract option price)
 ENTRY_RECONNECT_RETRY_MAX = 2   # extra reconnect-and-resubmit cycles after the normal retries above are all
                                  # exhausted (total up to 3 more submissions, each on a freshly reconnected
@@ -527,6 +529,41 @@ def contract_price(c):
     if c.get('last'):
         return c['last']
     return c.get('day_close')
+
+
+def ibkr_live_net_credit(ib, leg_pairs, wait_secs=2.0):
+    """Conservative (sell-at-bid, buy-at-ask) net credit computed from LIVE IBKR quotes for
+    already-qualified (real conId) contracts, used to re-price the order right before
+    submission instead of trusting OWL's chain snapshot for the final number. Confirmed live
+    2026-12-16: OWL quoted this exact condor at $1.90 credit while the real IBKR market was
+    ~$3.50 -- a big enough gap that TWS's own price-reasonability check (Error 202, "limit
+    price at or more aggressive than X... closer to the current market price of Y") rejected
+    every single retry attempt (10 concessions down to $1.35, plus 2 reconnect-retries, all
+    cancelled within ~1s of submission -- see the exported TWS log from that day). OWL stays
+    the source of truth for STRIKE SELECTION (delta/IV, no clean IBKR-native equivalent), but
+    the actual order price now comes from here whenever IBKR has a live two-sided quote on
+    every leg; if any leg's bid/ask isn't available, returns None and the caller falls back to
+    the OWL-derived credit (same behavior as before this fix -- never blocks entry outright
+    over a live-quote hiccup).
+    leg_pairs: list of (short_contract, long_contract) tuples, e.g. one pair per side of a
+    condor, or a single pair for a 2-leg vertical."""
+    tickers = [(ib.reqMktData(s, '', False, False), ib.reqMktData(l, '', False, False)) for s, l in leg_pairs]
+    ib.sleep(wait_secs)
+    total, ok = 0.0, True
+    for s_t, l_t in tickers:
+        s_bid = s_t.bid if s_t.bid == s_t.bid and s_t.bid > 0 else None
+        l_ask = l_t.ask if l_t.ask == l_t.ask and l_t.ask > 0 else None
+        if s_bid is None or l_ask is None:
+            ok = False
+        else:
+            total += (s_bid - l_ask)
+    for s_t, l_t in tickers:
+        try:
+            ib.cancelMktData(s_t.contract)
+            ib.cancelMktData(l_t.contract)
+        except Exception:
+            pass
+    return round(total, 2) if ok else None
 
 
 def contract_delta(c, spot, T, right):
@@ -1010,6 +1047,24 @@ def try_enter(ib, symbol, state: DayState):
         log.error(f'{symbol}: leg qualification failed ({e}); will retry next poll.')
         return
 
+    ibkr_credit = ibkr_live_net_credit(ib, [(legs['short_call'], legs['long_call']),
+                                             (legs['short_put'], legs['long_put'])])
+    if ibkr_credit is not None and ibkr_credit > 0:
+        if abs(ibkr_credit - net_credit) > 0.10:
+            log.warning(f'{symbol}: OWL quoted {net_credit:.2f} credit but live IBKR shows {ibkr_credit:.2f} -- '
+                        f'using the IBKR price for the order (OWL can be stale enough to get rejected by '
+                        f'TWS\'s own price-reasonability check otherwise, see ibkr_live_net_credit docstring).')
+            add_note(state, f'{symbol}: entry re-priced from OWL {net_credit:.2f} to IBKR {ibkr_credit:.2f}.')
+        net_credit = ibkr_credit
+    else:
+        # OWL kept as backup data source (2026-12-16) -- IBKR is preferred whenever it has a
+        # live two-sided quote on all 4 legs, but a live-quote hiccup shouldn't cost an entire
+        # entry opportunity. Falling back to OWL here doesn't reopen the Error-202 hole by
+        # itself: that was caused by OWL being stale relative to a market IBKR could see fine,
+        # which is exactly the case this branch does NOT cover (no IBKR data to compare
+        # against at all).
+        log.info(f'{symbol}: no live two-sided IBKR quote on all 4 legs -- falling back to OWL credit {net_credit:.2f}.')
+
     state.entered = True
     state.position = {
         'short_call': short_call_c['strike'], 'long_call': long_call_c['strike'],
@@ -1258,6 +1313,17 @@ def try_enter_overlay(ib, symbol, state: DayState):
     except Exception as e:
         log.error(f'{symbol}: overlay leg qualification failed ({e}); will retry next poll.')
         return
+
+    ibkr_credit = ibkr_live_net_credit(ib, [(legs['short'], legs['long'])])
+    if ibkr_credit is not None and ibkr_credit > 0:
+        if abs(ibkr_credit - net_credit) > 0.10:
+            log.warning(f'{symbol}: overlay OWL quoted {net_credit:.2f} credit but live IBKR shows {ibkr_credit:.2f} -- '
+                        f'using the IBKR price for the order.')
+            add_note(state, f'{symbol}: overlay entry re-priced from OWL {net_credit:.2f} to IBKR {ibkr_credit:.2f}.')
+        net_credit = ibkr_credit
+    else:
+        # OWL kept as backup data source -- see the main-sleeve version of this check for why.
+        log.info(f'{symbol}: overlay no live two-sided IBKR quote on both legs -- falling back to OWL credit {net_credit:.2f}.')
 
     trade = None
     filled, avg_price = False, None
@@ -1746,6 +1812,7 @@ def serialize_state(sym, st: DayState, use_gex_map=USE_GEX):
         'day_resolved': st.day_resolved,
         'entered': st.entered,
         'closed': st.closed,
+        'open_spot': st.open_spot,
         'position': pos,
         'notes': st.notes,
     }
@@ -1809,14 +1876,40 @@ def main():
         for key, states_map in (('symbols', states_dict), ('overlay_symbols', overlay_dict)):
             for sym, st in states_map.items():
                 sym_persisted = persisted.get(key, {}).get(sym)
-                if not sym_persisted or not sym_persisted.get('closed'):
+                if not sym_persisted:
                     continue
-                st.closed = True
-                st.entered = bool(sym_persisted.get('entered'))
-                st.entry_filled = bool((sym_persisted.get('position') or {}).get('entry_filled'))
-                st.exit_filled = bool((sym_persisted.get('position') or {}).get('exit_filled'))
-                log.info(f'{sym} [{key}]: startup recovery -- STATUS_FILE shows already closed today; '
-                         f'not re-entering this sleeve.')
+
+                # Always recover open_spot when we have it -- maybe_record_open_spot has no
+                # memory of "already captured the real 09:30 open earlier today" across a
+                # restart, and will otherwise re-capture whatever the CURRENT spot happens to
+                # be as a bogus "open", producing a degenerate (open==spot) direction signal.
+                # Confirmed live 2026-12-15: a restart at 13:34 ET did exactly this, entering
+                # an unintended overlay position. Restoring the real value here closes that
+                # hole regardless of what else below applies.
+                persisted_open_spot = sym_persisted.get('open_spot')
+                if persisted_open_spot is not None and st.open_spot is None:
+                    st.open_spot = persisted_open_spot
+
+                pos_persisted = sym_persisted.get('position') or {}
+                if sym_persisted.get('closed'):
+                    st.closed = True
+                    st.entered = bool(sym_persisted.get('entered'))
+                    st.entry_filled = bool(pos_persisted.get('entry_filled'))
+                    st.exit_filled = bool(pos_persisted.get('exit_filled'))
+                    log.info(f'{sym} [{key}]: startup recovery -- STATUS_FILE shows already closed today; '
+                             f'not re-entering this sleeve.')
+                elif sym_persisted.get('entered') and not pos_persisted.get('entry_filled'):
+                    # Entry was attempted and the bot gave up after exhausting retries without
+                    # ever actually filling (see try_enter_overlay's "Giving up for today" path)
+                    # -- there's no real broker position for reconcile_existing_positions* to
+                    # find, so it's safe to mark this sleeve done for today without blocking
+                    # reconciliation of a genuinely still-open position (that case is NOT
+                    # touched here: closed=False + entry_filled=True falls through, leaving
+                    # state.entered=False so try_enter_overlay's own reconcile call still runs
+                    # and finds/restores it normally, same as before this fix).
+                    st.entered = True
+                    log.info(f'{sym} [{key}]: startup recovery -- STATUS_FILE shows entry was attempted '
+                             f'and abandoned (never filled) today; not retrying again.')
 
     load_resolved_today_from_status(states, overlay_states)
     write_status(False, None, states, overlay_states, extra_note='Connecting to TWS...')

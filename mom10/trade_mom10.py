@@ -44,18 +44,23 @@ NBBO-backtested over the same 2-year history:
             it used to be. The main loop polls every 2s (instead of the
             usual 15s) from 10:03:45 to 10:04:15 ET so entry isn't delayed
             up to a full 15s after the window opens.
-  Exit:     A GTD (good-til-date, expiring 15:30 ET) LIMIT SELL at
-            entry_price * 1.20 is placed on IBKR's books immediately after
-            entry fills (2026-12-09) -- this rests on the exchange and fills
-            on its own in real time whenever the bid reaches it, with NO
-            dependence on this bot continuing to poll/run. The bot still
-            needs to come back near/after 15:30 to notice an unfilled TP
-            and flatten it at market (a clock-time condition isn't something
-            IBKR can attach to a single static order), but that's a much
-            lower bar than the old architecture's every-15s bid-polling for
-            the entire holding period -- a bot crash, an expired OWL token,
-            or a dropped connection mid-day no longer risks missing a real
-            target fill, only delays this process's own bookkeeping of it.
+  Exit:     Active polling, every POLL_SECS (30s) -- check_exit_one fetches
+            a fresh bid (OWL/IBKR, each backing up the other -- see
+            _fresh_quote) and market-sells the instant bid >= entry_price *
+            1.20, or at the 15:30 ET flatten if target is never reached.
+            (2026-12-09 through 2026-12-15 this used a resting GTD limit-
+            sell order placed on IBKR's books right after entry instead, so
+            the target fill didn't depend on this bot continuing to poll --
+            reverted back to active polling on 2026-12-15: the GTD design's
+            exact-fill-at-target economics gave up roughly half the
+            backtested P&L, since a bid that's merely checked periodically
+            typically overshoots the target by the time it's observed, and
+            a resting limit order can't capture that overshoot the way a
+            market sell on a polled check can. Knowingly reintroduces the
+            dependency the GTD design removed: if this bot is down or OWL/
+            IBKR are both unreachable exactly when price crosses target and
+            comes back down before the next successful poll, that catch is
+            missed and the position rides to the 15:30 fallback instead.)
 
   NOT implemented: the live mom10_plan notes describe an additional
   15:00-15:30 early-exit condition ("反向缠论背驰" -- a reversal/divergence
@@ -201,11 +206,10 @@ SPX_MIN_COST = 10.0         # 2026-11-19: SPX-only entry floor (skip if ask < $1
 TRADE_DOLLARS = 1000
 EOD_FLATTEN_TIME = dtime(15, 30)   # matches documented 15:30 hard fallback
 MARKET_CLOSE = dtime(16, 0)
-POLL_SECS = 120            # 2026-12-09: relaxed from 15s now that the +20% target is a resting
-                           # GTD limit order (see place_take_profit) instead of something this loop
-                           # has to catch by polling a quote -- this cadence now only needs to be
-                           # fast enough to notice a TP fill for bookkeeping and to not overshoot
-                           # EOD_FLATTEN_TIME by much, neither of which needs 15s precision.
+POLL_SECS = 30             # 2026-12-15: this IS the target-check cadence again now that the
+                           # resting-GTD-take-profit design has been reverted (see module
+                           # docstring's Exit: section) -- check_exit_one polls a fresh quote
+                           # every POLL_SECS and market-sells the instant bid crosses target.
 IDLE_POLL_SECS = 300       # how often to check in while outside market hours
 RECONNECT_WAIT_SECS = 60   # backoff between reconnect attempts if TWS drops or isn't reachable
 FILL_TIMEOUT_SECS = 30
@@ -694,10 +698,8 @@ def try_enter(ib, symbol, state: DayState):
                             f'the cancel lost the race; using the larger confirmed quantity.')
                 fill_qty, fill_avg_price = recheck
             state.entered = True
-            tp_trade = place_take_profit(ib, symbol, c, fill_qty, fill_avg_price * TARGET_MULT, today.strftime('%Y-%m-%d'))
             state.positions.append({'contract': c, 'qty': fill_qty, 'entry_price': fill_avg_price, 'right': state.right,
-                                     'strike': strike, 'entry_time': now_ny().strftime('%H:%M:%S'), 'day': today.strftime('%Y-%m-%d'),
-                                     'tp_trade': tp_trade})
+                                     'strike': strike, 'entry_time': now_ny().strftime('%H:%M:%S'), 'day': today.strftime('%Y-%m-%d')})
             add_note(state, f'Entry filled (broker-verified) @ {fill_avg_price:.2f}')
             return
         log.error(f'{symbol}: entry order did not fill within {FILL_TIMEOUT_SECS}s '
@@ -711,90 +713,8 @@ def try_enter(ib, symbol, state: DayState):
     log.info(f'{symbol}: ENTRY FILLED {contracts_n}x {symbol} {strike}{state.right} @ {fill_price:.2f}')
     add_note(state, f'Entry filled @ {fill_price:.2f}')
     state.entered = True
-    tp_trade = place_take_profit(ib, symbol, c, contracts_n, fill_price * TARGET_MULT, today.strftime('%Y-%m-%d'))
     state.positions.append({'contract': c, 'qty': contracts_n, 'entry_price': fill_price, 'right': state.right,
-                             'strike': strike, 'entry_time': now_ny().strftime('%H:%M:%S'), 'day': today.strftime('%Y-%m-%d'),
-                             'tp_trade': tp_trade})
-
-
-def _gtd_string(day_str, cutoff_time):
-    """IBKR's goodTillDate, as UTC in 'yyyymmdd-HH:mm:ss' form (the dash-separated UTC
-    notation TWS's own Error 343 message documents as an alternative to the 'yyyymmdd
-    HH:mm:ss {TimeZone}' form). Confirmed live 2026-12-10: the 'US/Eastern' timezone-name
-    form was rejected outright with Error 343 ("date, time, or time-zone entered is
-    invalid"), silently killing the take-profit order at submission with no fill and no
-    further polling to catch it -- the position then ran unmanaged (the resting order was
-    assumed to be "on the books" per the log line right after placing it) until the 15:30
-    EOD fallback, well past where the +20% target should have closed it. Converting to UTC
-    up front sidesteps whatever in this TWS build doesn't like the named-timezone form."""
-    year, month, day = (int(x) for x in day_str.split('-'))
-    local_dt = datetime(year, month, day, cutoff_time.hour, cutoff_time.minute, cutoff_time.second, tzinfo=NY)
-    utc_dt = local_dt.astimezone(ZoneInfo('UTC'))
-    return utc_dt.strftime('%Y%m%d-%H:%M:%S')
-
-
-def round_to_tick(price):
-    """US listed equity/index options trade in $0.05 increments below $3.00 and $0.10 at/above
-    it (SPX/SPXW included). Confirmed live 2026-12-11: entry_price*TARGET_MULT (28.80*1.20=
-    34.56) isn't a valid tick, and TWS's Error 110 ("price does not conform to the minimum
-    price variation") rejected the take-profit order at submission -- same root cause
-    already fixed this way in ic/trade_ic.py and credit_spread/trade_ivp_BS.py, missed here
-    when this bot's own take-profit order was added. Unlike Error 343 (goodTillDate format),
-    this one leaves the order stuck at 'PendingSubmit' forever rather than transitioning to
-    'Cancelled' -- see the PendingSubmit staleness check below, which is the other half of
-    this fix."""
-    tick = 0.10 if abs(price) >= 3 else 0.05
-    return round(round(price / tick) * tick, 2)
-
-
-def place_take_profit(ib, symbol, contract, qty, target_price, day_str):
-    """Place the resting GTD limit sell that does the +20% target exit on its
-    own, in real time, independent of this process continuing to run. Expires
-    at EOD_FLATTEN_TIME (15:30) -- if nothing fills by then, IBKR cancels it
-    on its own, though check_exit_one doesn't rely on that and will cancel
-    explicitly too before flattening, same belt-and-suspenders pattern as
-    everywhere else in this file.
-
-    Verifies the order actually went live rather than trusting placeOrder() not
-    raising -- confirmed live 2026-12-10 that a malformed goodTillDate got the order
-    rejected (Error 343) and cancelled in the same second it was submitted, with
-    nothing here noticing; the position then ran completely unmanaged until the
-    15:30 EOD fallback, well past where it should have hit its +20% target. One
-    retry with a fresh order is attempted if the first comes back dead; if that
-    also fails, the caller gets the (dead) trade back and check_exit_one's own
-    dead-TP detection is the last line of defense."""
-    tick_price = round_to_tick(target_price)
-    order = LimitOrder('SELL', qty, tick_price)
-    order.tif = 'GTD'
-    order.goodTillDate = _gtd_string(day_str, EOD_FLATTEN_TIME)
-    order.orderRef = ORDER_REF
-    trade = ib.placeOrder(contract, order)
-    ib.sleep(1.5)
-    # 'PendingSubmit' still stuck after 1.5s is just as dead as an explicit Cancelled --
-    # confirmed live 2026-12-11: Error 110 (bad tick) rejected an order instantly but it
-    # never transitioned past PendingSubmit for the rest of the day, so a status-equality
-    # check alone would have missed it (and did, before this fix).
-    if trade.orderStatus.status in ('Cancelled', 'ApiCancelled', 'Inactive', 'PendingSubmit'):
-        log.error(f'{symbol}: take-profit GTD order came back {trade.orderStatus.status} '
-                  f'(still stuck, not yet accepted) after submission (price={tick_price}, '
-                  f'goodTillDate={order.goodTillDate!r}) -- retrying once with a fresh order.')
-        try:
-            ib.cancelOrder(order)
-        except Exception:
-            pass
-        order2 = LimitOrder('SELL', qty, tick_price)
-        order2.tif = 'GTD'
-        order2.goodTillDate = _gtd_string(day_str, EOD_FLATTEN_TIME)
-        order2.orderRef = ORDER_REF
-        trade = ib.placeOrder(contract, order2)
-        ib.sleep(1.5)
-        if trade.orderStatus.status in ('Cancelled', 'ApiCancelled', 'Inactive', 'PendingSubmit'):
-            log.error(f'{symbol}: take-profit GTD retry ALSO came back {trade.orderStatus.status} -- '
-                      f'this position has no resting target order; check_exit_one will poll for it instead.')
-            return trade
-    log.info(f'{symbol}: take-profit GTD limit SELL {qty}x @ {target_price:.2f} placed '
-             f'(expires {order.goodTillDate}, status={trade.orderStatus.status}) -- resting on the books.')
-    return trade
+                             'strike': strike, 'entry_time': now_ny().strftime('%H:%M:%S'), 'day': today.strftime('%Y-%m-%d')})
 
 
 def _check_real_fill(ib, conid):
@@ -811,16 +731,45 @@ def _check_real_fill(ib, conid):
 
 
 def _fresh_quote(ib, symbol, pos):
-    """One-off quote, used only as an exit-price estimate in the rare
-    broker-verified-but-unconfirmed-price fallback paths below -- NOT used
-    for the target check anymore (that's the resting GTD order's job)."""
-    if USE_OWL_DATA:
-        today = now_ny().strftime('%Y%m%d')
-        trading_class = 'SPXW' if symbol == 'SPX' else symbol
+    """One-off quote, used both as the active-poll target check in
+    check_exit_one and as an exit-price estimate in the broker-verified
+    fallback paths. OWL and IBKR back each other up here (2026-12-15):
+    try whichever source USE_OWL_DATA prefers first, and if it raises or
+    comes back with no usable bid, fall back to the other source rather
+    than treating one source's outage (an expired OWL token, IBKR market
+    data not subscribed, a network blip) as 'no quote at all' -- that
+    matters more now that this function is polled every POLL_SECS instead
+    of only near EOD."""
+    trading_class = 'SPXW' if symbol == 'SPX' else symbol
+    today = now_ny().strftime('%Y%m%d')
+
+    def via_owl():
         occ = occ_symbol(symbol, trading_class, today, pos['strike'], pos['right'])
         return owl_quote(occ)
-    return ib_quote(ib, symbol, 'SPXW' if symbol == 'SPX' else symbol, now_ny().strftime('%Y%m%d'),
-                     pos['strike'], pos['right'])
+
+    def via_ib():
+        return ib_quote(ib, symbol, trading_class, today, pos['strike'], pos['right'])
+
+    primary, fallback, primary_name, fallback_name = (
+        (via_owl, via_ib, 'OWL', 'IBKR') if USE_OWL_DATA else (via_ib, via_owl, 'IBKR', 'OWL')
+    )
+    try:
+        q = primary()
+    except Exception as e:
+        log.warning(f'{symbol}: {primary_name} quote failed ({e}); trying {fallback_name} fallback.')
+        q = None
+    if q and q.get('bid') is not None:
+        return q
+    try:
+        q2 = fallback()
+    except Exception as e:
+        log.warning(f'{symbol}: {fallback_name} fallback quote also failed ({e}).')
+        q2 = None
+    if q2 and q2.get('bid') is not None:
+        log.info(f'{symbol}: {primary_name} quote had no usable bid -- using {fallback_name} '
+                 f'fallback instead (bid={q2["bid"]}).')
+        return q2
+    return q or {'bid': None, 'ask': None}
 
 
 def check_exit_one(ib, symbol, state: DayState, pos):
@@ -829,149 +778,48 @@ def check_exit_one(ib, symbol, state: DayState, pos):
     state.positions, False if it's still open (nothing to do yet, or a
     flatten order was submitted but hasn't filled -- retried next poll).
 
-    The +20% target is no longer checked by polling a quote here -- it's a
-    resting GTD limit SELL placed by try_enter right after entry (see
-    place_take_profit), which fills on its own in real time regardless of
-    whether this bot is even running. This function's job is just to (a)
-    notice when that order has filled, so the trade gets recorded, and
-    (b) handle the 15:30 EOD fallback for whatever hasn't filled by then --
-    a clock-time condition IBKR has no single static order type for."""
+    2026-12-15: reverted from a resting-GTD-take-profit design back to
+    active polling (see module docstring's Exit: section for why) -- this
+    function now does the target check itself, every POLL_SECS, via
+    _fresh_quote (OWL/IBKR backing each other up) and market-sells the
+    instant bid crosses target, or at the 15:30 EOD fallback otherwise."""
     if pos.get('dry_run'):
         # Dry-run diagnostic path (live-account connection): no IBKR contract
         # was built, so there's nothing to re-quote via IBKR; OWL isn't used
         # here either since USE_OWL_DATA is False on the live account.
         return False
 
-    tp_trade = pos.get('tp_trade')
-
-    # Always poll a fresh quote against target here, regardless of what the resting GTD
-    # order's local status claims -- don't trust that status as the only signal. Confirmed
-    # live 2026-12-10: a malformed goodTillDate got the order rejected (Error 343) and
-    # cancelled in the same second it was submitted; this function used to only check for
-    # a dead order's status before falling back to active polling, which is exactly the
-    # kind of trust in local order state that's bitten this codebase before (see the
-    # Error-10349/10147 false-cancel notes elsewhere in this file and in ic/trade_ic.py) --
-    # the order can look "live" locally while already dead at the broker, or vice versa.
-    # Polling unconditionally means a dead/lying TP order is never the only thing standing
-    # between a position and its target.
-    if tp_trade is None or tp_trade.orderStatus.status != 'Filled':
-        q = _fresh_quote(ib, symbol, pos)
-        bid = q.get('bid') if q else None
-        target_price = pos.get('entry_price', 0) * TARGET_MULT
-        if bid is not None and bid >= target_price:
-            # If the resting TP order is confirmed still ACTIVE at the broker (not dead,
-            # not filled), don't race it with a second SELL -- it's already working this
-            # exact target and will catch the fill on its own; firing a fallback order on
-            # top of a live one risks the double-sell/naked-short failure mode documented
-            # at this function's EOD flatten branch below (confirmed live 2026-11-10).
-            # Only fall through to the fallback flatten when the TP order is NOT actively
-            # resting (None, or a terminal non-filled status) -- the only time it's
-            # actually this function's job to act instead of the resting order's.
-            #
-            # 'PendingSubmit' deliberately excluded from the trusted set: confirmed live
-            # 2026-12-11 that Error 110 (bad tick) rejected a TP order instantly but it
-            # stayed at 'PendingSubmit' forever rather than transitioning to 'Cancelled' --
-            # place_take_profit's own creation-time check now catches that specific case,
-            # but trusting bare PendingSubmit here too would silently reopen the same hole
-            # for any later failure that gets stuck the same way. PreSubmitted/Submitted are
-            # post-acceptance states a healthy order reaches within ~1s (see the entry
-            # order's own fill log) -- only those count as real proof of life.
-            if tp_trade is not None and tp_trade.orderStatus.status in ('PreSubmitted', 'Submitted', 'ApiPending'):
-                pass  # TP order is live and working the target itself -- do nothing this poll.
-            else:
-                # Broker-verify the position is still actually open before selling -- the
-                # resting TP order may have just filled concurrently with this poll (or
-                # between polls), and submitting a second SELL on top of that would flip a
-                # long position into a naked short.
-                real_qty = _real_position_qty(ib, pos['contract'].conId)
-                if real_qty is not None and real_qty <= 0:
-                    add_note(state, f'{symbol}: target reached but broker already shows flat -- '
-                                     f'resting TP order must have just filled; will pick that up next poll.')
-                else:
-                    log.warning(f'{symbol}: bid {bid:.2f} has reached target {target_price:.2f} -- flattening at '
-                                f'market now (resting TP order status={tp_trade.orderStatus.status if tp_trade else None}).')
-                    order = MarketOrder('SELL', pos['qty'])
-                    order.tif = 'DAY'
-                    order.orderRef = ORDER_REF
-                    trade = ib.placeOrder(pos['contract'], order)
-                    avg_price = wait_fill(ib, trade)
-                    if avg_price is not None:
-                        pnl_dollar = (avg_price - pos['entry_price']) * 100 * pos['qty']
-                        pnl_pct = (avg_price - pos['entry_price']) / pos['entry_price'] * 100
-                        log.info(f'{symbol}: target-reached fallback flatten FILLED {pos["qty"]}x @ {avg_price:.2f} '
-                                 f'pnl=${pnl_dollar:+.0f} ({pnl_pct:+.1f}%)')
-                        add_note(state, f'Target-reached fallback exit @ {avg_price:.2f}, pnl=${pnl_dollar:+.0f}')
-                        if tp_trade is not None:
-                            try:
-                                ib.cancelOrder(tp_trade.order)
-                            except Exception:
-                                pass
-                        append_live_trade({
-                            'day': pos.get('day', now_ny().strftime('%Y-%m-%d')), 'symbol': symbol, 'right': pos['right'],
-                            'strike': pos['strike'], 'entry_price': round(pos['entry_price'], 2),
-                            'exit_price': round(avg_price, 2), 'contracts': pos['qty'], 'pnl_pct': round(pnl_pct, 1),
-                            'pnl_dollar': round(pnl_dollar, 2), 'hit_target': True,
-                            'entry_time': pos.get('entry_time', ''), 'exit_time': now_ny().strftime('%H:%M:%S'),
-                        })
-                        return True
-                    # No confirmed fill -- fall through to the Filled-check and EOD-window
-                    # handling below rather than leaving the position untouched this cycle.
-
-    if tp_trade is not None and tp_trade.orderStatus.status == 'Filled':
-        fill_price = tp_trade.orderStatus.avgFillPrice
-        pnl_dollar = (fill_price - pos['entry_price']) * 100 * pos['qty']
-        pnl_pct = (fill_price - pos['entry_price']) / pos['entry_price'] * 100
-        log.info(f'{symbol}: TAKE-PROFIT FILLED {pos["qty"]}x {symbol} {pos["strike"]}{pos["right"]} @ {fill_price:.2f} '
-                 f'(resting GTD limit order, filled on its own -- no polling needed) '
-                 f'pnl=${pnl_dollar:+.0f} ({pnl_pct:+.1f}%)')
-        add_note(state, f'Take-profit filled @ {fill_price:.2f}, pnl=${pnl_dollar:+.0f}')
-        append_live_trade({
-            'day': pos.get('day', now_ny().strftime('%Y-%m-%d')), 'symbol': symbol, 'right': pos['right'],
-            'strike': pos['strike'], 'entry_price': round(pos['entry_price'], 2),
-            'exit_price': round(fill_price, 2), 'contracts': pos['qty'], 'pnl_pct': round(pnl_pct, 1),
-            'pnl_dollar': round(pnl_dollar, 2), 'hit_target': True,
-            'entry_time': pos.get('entry_time', ''), 'exit_time': now_ny().strftime('%H:%M:%S'),
-        })
-        return True
-
-    if now_ny().time() < EOD_FLATTEN_TIME:
-        # Still before the hard cutoff and the resting order hasn't filled --
-        # nothing for this bot to actively do, the order keeps working on its own.
-        return False
-
-    reason = '15:30 EOD flatten window (take-profit GTD did not fill in time)'
-    hit_target = False
-
-    # Cancel the resting TP before flattening at market -- it may also have already
-    # auto-expired on IBKR's side (GTD past its goodTillDate); cancelOrder on an
-    # already-inactive order is a harmless no-op either way.
-    if tp_trade is not None:
-        try:
-            ib.cancelOrder(tp_trade.order)
-        except Exception:
-            pass
-        ib.sleep(1)  # let the cancel register before checking the real broker position below
-
     q = _fresh_quote(ib, symbol, pos)
+    bid = q.get('bid') if q else None
+    target_price = pos.get('entry_price', 0) * TARGET_MULT
 
-    # A previous flatten attempt for this exact contract may still be live or may have already
-    # filled for real despite a local 'Cancelled' report -- don't blindly submit another SELL
-    # on top of it. Confirmed live on 2026-11-10: this exact gap let a duplicate SELL flip a
-    # long SPX position (+3x 7540C, +1x 7535C) into a naked short (-3x/-1x), which IBKR's margin
-    # engine only caught on a THIRD attempt to sell even more. Check the real broker position
-    # before submitting.
+    if bid is not None and bid >= target_price:
+        reason = f'target reached (bid {bid:.2f} >= {target_price:.2f})'
+        hit_target = True
+    elif now_ny().time() >= EOD_FLATTEN_TIME:
+        reason = '15:30 EOD flatten window'
+        hit_target = False
+    else:
+        return False  # nothing to do yet -- retry next poll
+
+    # Broker-verify the position is still actually open before selling -- a previous
+    # attempt for this exact contract may still be live or may have already filled for
+    # real despite a local 'Cancelled' report. Confirmed live on 2026-11-10: this exact
+    # gap let a duplicate SELL flip a long SPX position (+3x 7540C, +1x 7535C) into a
+    # naked short (-3x/-1x), which IBKR's margin engine only caught on a THIRD attempt
+    # to sell even more. Check the real broker position before submitting.
     real_qty = _real_position_qty(ib, pos['contract'].conId)
     if real_qty is not None and real_qty <= 0:
-        # q['bid'] can itself be None (no usable quote right now) even though the
-        # broker confirms the position is flat -- fall back to entry_price rather
-        # than crash on a None subtraction; this only affects the logged/estimated
-        # pnl figure, not anything already executed at the broker.
-        exit_price = q['bid'] if q['bid'] is not None else pos['entry_price']
+        # bid can itself be None (no usable quote right now) even though the broker
+        # confirms the position is flat -- fall back to entry_price rather than crash
+        # on a None subtraction; this only affects the logged/estimated pnl figure,
+        # not anything already executed at the broker.
+        exit_price = bid if bid is not None else pos['entry_price']
         pnl_dollar = (exit_price - pos['entry_price']) * 100 * pos['qty']
         pnl_pct = (exit_price - pos['entry_price']) / pos['entry_price'] * 100
-        log.warning(f'{symbol}: broker position for {pos["strike"]}{pos["right"]} is already flat or short '
-                    f'(qty={real_qty}) before submitting a new flatten order -- NOT selling more; treating as '
-                    f'closed @ {exit_price:.2f} (estimated from last quote, no confirmed fill price).')
+        log.warning(f'{symbol}: {reason} but broker already shows flat/short (qty={real_qty}) before '
+                    f'submitting a new flatten order -- NOT selling more; treating as closed @ '
+                    f'{exit_price:.2f} (estimated from last quote, no confirmed fill price).')
         add_note(state, f'Exit filled (broker-verified, pre-existing) @ {exit_price:.2f}, pnl=${pnl_dollar:+.0f}')
         append_live_trade({
             'day': pos.get('day', now_ny().strftime('%Y-%m-%d')), 'symbol': symbol, 'right': pos['right'],
@@ -982,27 +830,12 @@ def check_exit_one(ib, symbol, state: DayState, pos):
         })
         return True
 
-    # The resting TP can have PARTIALLY filled before expiring/being cancelled here (the
-    # market traded through part of the limit order's size but not all of it before EOD) --
-    # flattening the original full pos['qty'] in that case would oversell and flip the
-    # remainder into a naked short. Sell only what's actually still held.
-    already_filled_qty = 0.0
-    tp_fill_price = None
-    remaining_qty = pos['qty']
-    if real_qty is not None and real_qty > 0:
-        remaining_qty = real_qty
-        if real_qty < pos['qty']:
-            already_filled_qty = pos['qty'] - real_qty
-            tp_fill_price = tp_trade.orderStatus.avgFillPrice if tp_trade is not None else None
-            log.warning(f'{symbol}: take-profit PARTIALLY filled before EOD -- {already_filled_qty:.0f}x already '
-                        f'sold via TP{f" @ {tp_fill_price:.2f}" if tp_fill_price else ""}, flattening the '
-                        f'remaining {remaining_qty:.0f}x at market instead of the original {pos["qty"]}x.')
-
-    order = MarketOrder('SELL', remaining_qty)
+    qty = real_qty if (real_qty is not None and real_qty > 0) else pos['qty']
+    order = MarketOrder('SELL', qty)
     order.tif = 'DAY'   # see entry order above -- same Error-10349 exposure on an unset TIF
     order.orderRef = ORDER_REF
     trade = ib.placeOrder(pos['contract'], order)
-    log.info(f'{symbol}: FLATTEN {remaining_qty:.0f}x {pos["strike"]}{pos["right"]} ({reason}) order submitted, waiting for fill...')
+    log.info(f'{symbol}: FLATTEN {qty:.0f}x {pos["strike"]}{pos["right"]} ({reason}) order submitted, waiting for fill...')
     fill_price = wait_fill(ib, trade)
     if fill_price is None:
         # Same false-'Cancelled' artifact as the entry side (Error 10349) -- verify against the
@@ -1010,10 +843,8 @@ def check_exit_one(ib, symbol, state: DayState, pos):
         ib.sleep(2)
         real_qty_after = _real_position_qty(ib, pos['contract'].conId)
         if real_qty_after is not None and real_qty_after <= 0:
-            exit_price = q['bid'] if q['bid'] is not None else pos['entry_price']
-            pnl_dollar = (exit_price - pos['entry_price']) * 100 * remaining_qty
-            if already_filled_qty and tp_fill_price is not None:
-                pnl_dollar += (tp_fill_price - pos['entry_price']) * 100 * already_filled_qty
+            exit_price = bid if bid is not None else pos['entry_price']
+            pnl_dollar = (exit_price - pos['entry_price']) * 100 * qty
             pnl_pct = (exit_price - pos['entry_price']) / pos['entry_price'] * 100
             log.warning(f'{symbol}: flatten order status unclear (local={trade.orderStatus.status}) but broker '
                         f'position is now flat/short (qty={real_qty_after}) -- using that, NOT submitting a '
@@ -1031,28 +862,18 @@ def check_exit_one(ib, symbol, state: DayState, pos):
                    f'{FILL_TIMEOUT_SECS}s (status={trade.orderStatus.status}); will keep retrying next poll.')
         return False
 
-    # Blend in the already-filled TP leg's pnl, if there was a partial fill (see above).
-    pnl_dollar = (fill_price - pos['entry_price']) * 100 * remaining_qty
-    if already_filled_qty and tp_fill_price is not None:
-        pnl_dollar += (tp_fill_price - pos['entry_price']) * 100 * already_filled_qty
-    pnl_pct = pnl_dollar / (pos['entry_price'] * 100 * pos['qty']) * 100
-    log.info(f'{symbol}: EXIT FILLED {pos["qty"]}x {symbol} {pos["strike"]}{pos["right"]} '
-             f'({f"{already_filled_qty:.0f}x TP @ {tp_fill_price:.2f} + " if already_filled_qty else ""}'
-             f'{remaining_qty:.0f}x flatten @ {fill_price:.2f}) '
+    pnl_dollar = (fill_price - pos['entry_price']) * 100 * qty
+    pnl_pct = (fill_price - pos['entry_price']) / pos['entry_price'] * 100
+    log.info(f'{symbol}: EXIT FILLED {qty:.0f}x {symbol} {pos["strike"]}{pos["right"]} @ {fill_price:.2f} '
              f'({reason}) pnl=${pnl_dollar:+.0f} ({pnl_pct:+.1f}%)')
     add_note(state, f'Exit filled @ {fill_price:.2f}, pnl=${pnl_dollar:+.0f}')
-
-    # Blended effective exit price across both legs, for the ledger's single exit_price column.
-    effective_exit_price = ((tp_fill_price * already_filled_qty + fill_price * remaining_qty) / pos['qty']
-                             if already_filled_qty and tp_fill_price is not None else fill_price)
-
     append_live_trade({
         'day': pos.get('day', now_ny().strftime('%Y-%m-%d')),
         'symbol': symbol,
         'right': pos['right'],
         'strike': pos['strike'],
         'entry_price': round(pos['entry_price'], 2),
-        'exit_price': round(effective_exit_price, 2),
+        'exit_price': round(fill_price, 2),
         'contracts': pos['qty'],
         'pnl_pct': round(pnl_pct, 1),
         'pnl_dollar': round(pnl_dollar, 2),
@@ -1075,23 +896,6 @@ def _real_position_qty(ib, conid):
     except Exception as e:
         log.error(f'_real_position_qty: failed to fetch positions ({e}).')
         return None
-
-
-def _find_resting_tp(ib, conid):
-    """An active (not filled/cancelled) SELL LIMIT order on this exact contract,
-    tagged with our own ORDER_REF -- used by reconcile_existing_positions to
-    re-attach a take-profit order placed by a prior instance of this same bot
-    (same clientId) instead of blindly placing a second one on top of it."""
-    try:
-        open_trades = ib.reqAllOpenOrders()
-    except Exception as e:
-        log.warning(f'_find_resting_tp: reqAllOpenOrders failed ({e}); will place a fresh TP instead.')
-        return None
-    for t in open_trades:
-        if (t.contract.conId == conid and t.order.action == 'SELL' and t.order.orderRef == ORDER_REF
-                and t.orderStatus.status not in ('Filled', 'Cancelled', 'ApiCancelled', 'Inactive')):
-            return t
-    return None
 
 
 def check_exit(ib, symbol, state: DayState):
@@ -1171,26 +975,12 @@ def reconcile_existing_positions(ib, states, today_str):
         right = c.right
         strike = c.strike
 
-        # A reconciled position needs its own resting take-profit GTD limit order --
-        # without one, check_exit_one has nothing to check until the 15:30 fallback,
-        # leaving it completely unmanaged for however long remains of the morning/
-        # afternoon. Look for one this process (or a prior instance, same clientId)
-        # already has resting on the books before placing a fresh one, so a restart
-        # never ends up with two TP orders live for the same position.
-        tp_trade = _find_resting_tp(ib, c.conId)
-        if tp_trade is not None:
-            log.info(f'{sym}: found an already-resting take-profit GTD order for {strike}{right} '
-                     f'(orderId={tp_trade.order.orderId}) -- re-attaching instead of placing a new one.')
-        else:
-            tp_trade = place_take_profit(ib, sym, c, qty, entry_price * TARGET_MULT, today_str)
-            log.info(f'{sym}: no resting take-profit found for the reconciled {strike}{right} position -- placed a fresh one.')
-
         st.entered = True
         st.right = right
         st.signal_resolved = True
         st.positions.append({
             'contract': c, 'qty': qty, 'entry_price': round(entry_price, 2), 'right': right,
-            'strike': strike, 'entry_time': 'reconciled', 'day': today_str, 'tp_trade': tp_trade,
+            'strike': strike, 'entry_time': 'reconciled', 'day': today_str,
         })
         msg = (f'{sym}: RECONCILED existing position from a prior instance -- '
                f'{qty}x {strike}{right} @ {entry_price:.2f} (now under normal exit management)')
@@ -1212,7 +1002,6 @@ def serialize_state(sym, st: DayState):
             'qty': p.get('qty'),
             'entry_price': p.get('entry_price'),
             'theoretical_dollar_target': (p.get('entry_price') or 0) * 0.20 * 100 * (p.get('qty') or 0),
-            'tp_order_status': p['tp_trade'].orderStatus.status if p.get('tp_trade') is not None else None,
         }
         for p in st.positions
     ]

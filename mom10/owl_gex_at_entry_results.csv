@@ -1,0 +1,121 @@
+day,net_gex_1003,spot_1003,row_time,error
+2024-10-16,5.1161,5817.17,10:03,
+2024-10-17,-2.5171,5851.88,10:03,
+2024-10-24,5.7121,5811.06,10:03,
+2024-10-25,25.3793,5856.02,10:03,
+2024-10-28,1.9095,5832.21,10:03,
+2024-11-01,9.8966,5748.11,10:03,
+2024-11-05,28.0961,5758.69,10:03,
+2024-11-06,-1.1823,5880.11,10:03,
+2024-11-12,1.8866,5997.25,10:03,
+2024-11-13,-5.6746,5976.44,10:03,
+2024-11-15,-27.7325,5894.27,10:03,
+2024-11-18,6.8193,5879.56,10:03,
+2024-11-19,6.8125,5865.98,10:03,
+2024-11-20,-16.8274,5880.39,10:03,
+2024-11-22,12.5613,5960.79,10:03,
+2024-11-26,4.6863,5997.98,10:03,
+2024-12-19,-12.3681,5900.0,10:03,
+2024-12-20,6.5812,5861.88,10:03,
+2024-12-26,16.3334,6026.54,10:03,
+2024-12-27,-32.5781,5971.26,10:03,
+2025-01-03,21.0001,5915.27,10:03,
+2025-01-06,31.394,6005.47,10:03,
+2025-01-07,-17.601,5963.22,10:03,
+2025-01-08,2.204,5907.03,10:03,
+2025-01-10,-31.0907,5825.72,10:03,
+2025-01-14,3.9767,5854.45,10:03,
+2025-01-27,-2.7909,5997.78,10:03,
+2025-01-28,25.2313,6026.66,10:03,
+2025-01-30,3.1405,6057.56,10:03,
+2025-01-31,25.9595,6107.07,10:03,
+2025-02-05,-2.7714,6011.97,10:03,
+2025-02-07,-12.0547,6069.14,10:03,
+2025-02-10,19.6153,6063.38,10:03,
+2025-02-12,2.0637,6019.07,10:03,
+2025-02-13,20.3443,6070.17,10:03,
+2025-02-20,-9.2882,6099.05,10:03,
+2025-02-24,-42.2289,5984.03,10:03,
+2025-02-25,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-02-26,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-02-27,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-02-28,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-03,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-05,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-06,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-07,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-10,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-11,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-13,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-14,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-17,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-19,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-20,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-21,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-03-25,2.1862,5768.46,10:03,
+2025-03-27,19.1199,5708.11,10:03,
+2025-04-02,18.7105,5623.32,10:03,
+2025-04-03,-8.4244,5457.89,10:03,
+2025-04-07,2.7342,4975.23,10:03,
+2025-04-11,0.7112,5271.74,10:03,
+2025-04-14,5.6007,5452.89,10:03,
+2025-04-15,8.0353,5440.5,10:03,
+2025-04-17,4.009,5303.78,10:03,
+2025-04-21,-9.0362,5183.61,10:03,
+2025-04-24,12.422,5416.16,10:03,
+2025-04-28,2.2509,5528.6,10:03,
+2025-04-29,15.7967,5538.42,10:03,
+2025-05-01,10.0984,5626.91,10:03,
+2025-05-02,10.2379,5662.9,10:03,
+2025-05-06,-1.0399,5599.42,10:03,
+2025-05-07,5.2479,5627.98,10:03,
+2025-05-08,3.842,5660.23,10:03,
+2025-05-12,6.099,5811.04,10:03,
+2025-05-13,25.2826,5873.53,10:03,
+2025-05-15,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-05-16,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-05-19,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-05-20,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-05-21,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-05-22,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-05-23,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-05-28,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-02,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-03,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-04,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-05,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-06,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-09,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-11,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-13,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-17,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-06-18,13.8068,6001.3,10:03,
+2025-06-23,43.8205,5999.75,10:03,
+2025-06-25,14.9255,6104.96,10:03,
+2025-07-07,1.6316,6253.36,10:03,
+2025-07-08,-4.286,6223.89,10:03,
+2025-07-09,32.6071,6263.77,10:03,
+2025-07-18,3.3192,6304.35,10:03,
+2025-07-22,-30.7437,6286.47,10:03,
+2025-07-30,5.223,6377.03,10:03,
+2025-07-31,33.1087,6414.42,10:03,
+2025-08-04,49.5441,6310.47,10:03,
+2025-08-05,-8.3495,6322.9,10:03,
+2025-08-06,31.7487,6322.35,10:03,
+2025-08-07,15.3404,6375.28,10:03,
+2025-08-08,49.3195,6381.74,10:03,
+2025-08-12,14.6991,6398.47,10:03,
+2025-08-15,-4.3941,6458.53,10:03,
+2025-08-19,30.7803,6455.49,10:03,
+2025-08-21,22.5199,6382.01,10:03,
+2025-08-22,55.0998,6449.36,10:03,
+2025-08-28,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-08-29,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-02,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-04,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-05,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-11,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-17,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-18,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-24,,,owl_get failed: HTTP Error 429: Too Many Requests
+2025-09-25,,,owl_get failed: HTTP Error 429: Too Many Requests

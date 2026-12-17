@@ -31,3 +31,7 @@ fade/status.json
 mom10/status_mom10.json
 mom10/live_ledger_data.json
 credit_spread/paper_state.json
+
+# per-session runtime lock, not source code -- whichever session last touched
+# the scheduler holds this, churns on every session switch
+.claude/scheduled_tasks.lock
